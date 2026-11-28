@@ -14,6 +14,8 @@ interface Props {
   onPickDevice?:(id:string)=>void;
   onPickPort?:(deviceId:string,portId:string)=>void;
   onConnectPorts?:(fromId:string,fromPort:string,toId:string,toPort:string)=>void;
+  portEditing?:boolean;
+  onMovePort?:(deviceId:string,portId:string,side:StudioPort["side"],height:number)=>void;
   onPickLine?:(id:string)=>void;
   onPickLineSensor?:(lineId:string,sensorId:string)=>void;
   onMoveDevice?:(id:string,x:number,y:number)=>void;
@@ -23,7 +25,7 @@ interface Props {
   onAddWaypoint?:(lineId:string,p:XY)=>void;
 }
 const W=1100,H=710;
-type Drag = {type:"device"|"resize"|"waypoint"|"port";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string};
+type Drag = {type:"device"|"resize"|"waypoint"|"port"|"port-adjust";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
 function sensorName(entityId:string,states:Props["states"]):string {
@@ -74,7 +76,7 @@ function Equipment({device,states,index}:{device:StudioDevice;states:Props["stat
 }
 export function StudioDiagram({
   plant,states,editing=false,selectedDevice,selectedLine,
-  onPickDevice,onPickPort,onConnectPorts,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
+  onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
@@ -105,8 +107,9 @@ export function StudioDiagram({
     e.stopPropagation();
     const at=point(e as unknown as React.PointerEvent<SVGSVGElement>);
     if(!at)return;
-    drag.current={type:"port",id:device.id,portId:port.id,start:at,origin:at};
-    setWire({from:portPoint(device,port),to:at});
+    const adjusting=portEditing&&selectedDevice===device.id;
+    drag.current={type:adjusting?"port-adjust":"port",id:device.id,portId:port.id,start:at,origin:at};
+    if(!adjusting)setWire({from:portPoint(device,port),to:at});
     svgRef.current?.setPointerCapture(e.pointerId);
   }
   function finishPort(e:React.PointerEvent<SVGSVGElement>,active:Drag){
@@ -133,6 +136,21 @@ export function StudioDiagram({
     const active=drag.current,p=point(e);
     if(!active||!p)return;
     if(active.type==="port"){setWire(w=>w?{...w,to:p}:null);return;}
+    if(active.type==="port-adjust"&&active.portId){
+      const d=plant.devices.find(d=>d.id===active.id);
+      if(!d)return;
+      const distances=[
+        {side:"left" as const,v:Math.abs(p.x-d.x)},
+        {side:"right" as const,v:Math.abs(p.x-(d.x+d.width))},
+        {side:"top" as const,v:Math.abs(p.y-d.y)},
+        {side:"bottom" as const,v:Math.abs(p.y-(d.y+d.height))}
+      ];
+      distances.sort((a,b)=>a.v-b.v);
+      const side=distances[0].side;
+      const ratio=(side==="left"||side==="right")?(p.y-d.y)/d.height:(p.x-d.x)/d.width;
+      onMovePort?.(d.id,active.portId,side,Math.round(clamp(ratio*100,0,100)));
+      return;
+    }
     const dx=p.x-active.start.x,dy=p.y-active.start.y;
     if(active.type==="device")onMoveDevice?.(active.id,clamp(active.origin.x+dx,0,W-60),clamp(active.origin.y+dy,0,H-60));
     if(active.type==="resize")onResizeDevice?.(active.id,clamp((active.width||120)+dx,65,420),clamp((active.height||130)+dy,70,440));
@@ -183,7 +201,7 @@ export function StudioDiagram({
       {editing&&<rect x={d.type==="gebaude"?0:0} y={0} width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
-        return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" onPointerDown={e=>startPort(e,d,port)}>
+        return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" style={{cursor:portEditing&&selectedDevice===d.id?"move":"crosshair"}} onPointerDown={e=>startPort(e,d,port)}>
           <circle r="11" fill="transparent" />
           <circle r="6" fill={port.medium==="electric"?"#e1ba72":port.role==="return"?"#58a1db":"#e36c57"} stroke="#122232" strokeWidth="2"/>
         </g>;
