@@ -34,6 +34,10 @@ interface Props {
   onPickFreeLine?:(id:string)=>void;
   selectedFreeLine?:string|null;
   onMoveFreePoint?:(lineId:string,index:number,p:XY)=>void;
+  drawing?:boolean;
+  drawingPoints?:XY[];
+  onDrawPoint?:(point:XY)=>void;
+  onDrawStroke?:(points:XY[])=>void;
 }
 const W=1100,H=710;
 type Drag = {type:"device"|"resize"|"waypoint"|"port"|"port-adjust"|"addon"|"free-point";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string;addonId?:string};
@@ -123,10 +127,13 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
 export function StudioDiagram({
   plant,states,hass,onOpenSensor,onOpenDevice,editing=false,selectedDevice,selectedLine,
   onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint,
-  onMoveHouseAddon,onPickHouseAddon,onPickFreeLine,selectedFreeLine,onMoveFreePoint
+  onMoveHouseAddon,onPickHouseAddon,onPickFreeLine,selectedFreeLine,onMoveFreePoint,
+  drawing=false,drawingPoints=[],onDrawPoint,onDrawStroke
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
+  const sketch=useRef<{start:XY;points:XY[];moved:boolean}|null>(null);
+  const [sketchPoints,setSketchPoints]=useState<XY[]>([]);
   const [wire,setWire]=useState<{from:XY;to:XY}|null>(null);
   // In view mode frame the user's actual scene, not an always-empty 1100x710
   // editor canvas. Editor stays fixed so device coordinates never change.
@@ -155,6 +162,46 @@ export function StudioDiagram({
     p.x=evt.clientX;p.y=evt.clientY;
     const result=p.matrixTransform(matrix.inverse());
     return{x:result.x,y:result.y};
+  }
+  function drawDown(e:React.PointerEvent<SVGRectElement>){
+    if(!drawing||e.button!==0)return;
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    if(!p)return;
+    e.stopPropagation();
+    const pt={x:Math.round(clamp(p.x,0,W)),y:Math.round(clamp(p.y,0,H))};
+    sketch.current={start:pt,points:[pt],moved:false};
+    setSketchPoints([pt]);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function drawMove(e:React.PointerEvent<SVGRectElement>){
+    const active=sketch.current;
+    if(!drawing||!active)return;
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    if(!p)return;
+    const pt={x:Math.round(clamp(p.x,0,W)),y:Math.round(clamp(p.y,0,H))};
+    if(Math.hypot(pt.x-active.start.x,pt.y-active.start.y)>8)active.moved=true;
+    const last=active.points[active.points.length-1];
+    if(Math.hypot(pt.x-last.x,pt.y-last.y)>=12&&active.points.length<40){
+      active.points.push(pt);
+      setSketchPoints([...active.points]);
+    }
+  }
+  function drawUp(e:React.PointerEvent<SVGRectElement>){
+    const active=sketch.current;
+    if(!active)return;
+    e.stopPropagation();
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+    sketch.current=null;
+    setSketchPoints([]);
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    const end=p?{x:Math.round(clamp(p.x,0,W)),y:Math.round(clamp(p.y,0,H))}:active.start;
+    if(active.moved){
+      const last=active.points[active.points.length-1];
+      if(Math.hypot(end.x-last.x,end.y-last.y)>=3&&active.points.length<40)active.points.push(end);
+      if(active.points.length>=2)onDrawStroke?.(active.points);
+    }else{
+      onDrawPoint?.(active.start);
+    }
   }
   function begin(e:React.PointerEvent,id:string,type:Drag["type"],index?:number){
     if(!editing)return;
@@ -320,6 +367,16 @@ export function StudioDiagram({
       </g>)}
     </g>)}
     {/* Attached equipment and sensor chips are a final transparent interaction layer. */}
+    {/* Drawing surface is deliberately on top of the house image and equipment. */}
+    {editing&&drawing&&<g>
+      {drawingPoints.length>0&&<polyline points={drawingPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" pointerEvents="none"/>}
+      {drawingPoints.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5" fill="#77e2ff" stroke="#0a1c2a" strokeWidth="2" pointerEvents="none"/>)}
+      {sketchPoints.length>1&&<polyline points={sketchPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>}
+      <rect x="0" y="0" width={W} height={H} fill="transparent" style={{cursor:"crosshair",touchAction:"none"}}
+        onPointerDown={drawDown} onPointerMove={drawMove} onPointerUp={drawUp}
+        onPointerCancel={()=>{sketch.current=null;setSketchPoints([]);}}/>
+    </g>}
+
     {plant.devices.filter(d=>d.type==="wohnhaus").flatMap(d=>(d.houseAddons||[]).filter(a=>a.enabled!==false&&a.kind!=="pv").map(a=><g key={d.id+"-"+a.id}
       transform={`translate(${d.x+d.width*a.x/100},${d.y+(d.height-29)*a.y/100})`}
       onPointerDown={e=>beginAddon(e,d,a.id)}
