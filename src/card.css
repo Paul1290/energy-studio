@@ -43,3 +43,13 @@ ha-card{display:block;overflow:hidden;background:var(--es-bg);color:var(--es-tex
 .es-config-help,.es-config-feedback{color:#aabed0;font-size:11px;line-height:1.55}
 .es-config-feedback{color:#81d1ab}
 @media(max-width:520px){.es-card-fields{grid-template-columns:1fr}}
+
+.es-head-right{display:flex;align-items:center;gap:12px}
+.es-open-editor{display:flex;gap:6px;align-items:center;background:#38506a;color:#ecf4fb;border:1px solid #587694;padding:7px 11px;border-radius:7px;font:inherit;font-size:11px;cursor:pointer}
+.es-open-editor:hover{background:#4b6580}
+.es-studio-diagram{padding:10px 6px}
+.es-studio-diagram .es-studio-svg{width:100%;height:auto;max-height:none}
+.es-modal-dialog{width:min(97vw,1760px);max-width:97vw;height:min(95dvh,1100px);max-height:95dvh;margin:auto;padding:0;border:1px solid #536478;border-radius:15px;box-shadow:0 40px 130px #000b;background:#141e2b;color:#e5edf5}
+.es-modal-dialog::backdrop{background:#030912cc;backdrop-filter:blur(4px)}
+.es-modal-dialog[open]{display:flex;flex-direction:column}
+@container(max-width:520px){.es-open-editor{font-size:0;padding:7px}.es-open-editor svg{width:17px;height:17px}}
