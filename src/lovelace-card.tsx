@@ -126,7 +126,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     </div>}
     {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
     {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states}/></div>}
-    {plant.devices.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{value(d.id)}</small></div>)}</div>
+    {plant.devices.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{value(d.id)}</small></div>)}</div>}
     <div className="es-hint">{status||"Individuelle Komponenten und Leitungen über „Bearbeiten“ anpassen. Änderungen werden aktuell nur in diesem Browser gespeichert."}</div>
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
       {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
