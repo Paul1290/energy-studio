@@ -1,5 +1,7 @@
 import React, { useRef, useState } from "react";
 import { EquipmentArt } from "./EquipmentArt";
+import { SensorMark } from "./SensorMark";
+import type { SensorFocus, SensorHass } from "./SensorDetails";
 import {
   type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type XY,
   linePoints, nearestFraction, portPoint, readTemperature, temperatureColor
@@ -8,6 +10,8 @@ import {
 interface Props {
   plant: StudioPlant;
   states?: Record<string,{state:string}>;
+  hass?: SensorHass;
+  onOpenSensor?:(focus:SensorFocus)=>void;
   editing?: boolean;
   selectedDevice?: string|null;
   selectedLine?: string|null;
@@ -41,7 +45,7 @@ function sensorName(entityId:string,states:Props["states"]):string {
   const reading=readTemperature(states,entityId);
   return reading===null?"–":reading.toFixed(1).replace(/\.0$/,"")+"°";
 }
-function TemperatureTank({device,index,states}:{device:StudioDevice;index:number;states:Props["states"]}) {
+function TemperatureTank({device,index,states,hass,onOpenSensor}:{device:StudioDevice;index:number;states:Props["states"];hass?:SensorHass;onOpenSensor?:Props["onOpenSensor"]}) {
   const grad="es-gradient-"+index;
   const readings=device.temperatures
     .map(t=>({height:t.height,value:readTemperature(states,t.entityId),id:t.id,label:t.label}))
@@ -67,11 +71,11 @@ function TemperatureTank({device,index,states}:{device:StudioDevice;index:number
     <ellipse cx={device.width*.5} cy={12+tankHeight} rx={device.width*.23} ry="7" fill="#425b73"/>
     {readings.map(t=><g key={t.id} transform={`translate(${device.width*.5},${16+t.height/100*(tankHeight-8)})`}>
       <path d={`M-${device.width*.2} 0H${device.width*.2}`} stroke="#fff" strokeOpacity=".22" strokeDasharray="3 4"/>
-      <text x="0" y="-3" textAnchor="middle" fill="#fff" stroke="#1b2633" strokeWidth="2.4" paintOrder="stroke" fontWeight="bold" fontSize={Math.max(9,Math.min(14,device.width*.115))}>{sensorName(t.id?device.temperatures.find(p=>p.id===t.id)?.entityId||"":"",states)}</text>
+      <g transform="translate(0,-4)"><SensorMark entityId={device.temperatures.find(p=>p.id===t.id)?.entityId||""} label={t.label} display={device.temperatures.find(p=>p.id===t.id)?.display||"value"} hass={hass} insideTank onOpen={()=>onOpenSensor?.({entityId:device.temperatures.find(p=>p.id===t.id)?.entityId||"",label:device.name+" · "+t.label})}/></g>
     </g>)}
   </g>;
 }
-function Equipment({device,states,index}:{device:StudioDevice;states:Props["states"];index:number}) {
+function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;states:Props["states"];index:number;hass?:SensorHass;onOpenSensor?:Props["onOpenSensor"]}) {
   const tank=device.type==="schichtspeicher"||device.type==="warmwasserspeicher";
   const building=device.type==="gebaude";
   const value=readTemperature(states,device.entityId||"");
@@ -90,13 +94,13 @@ function Equipment({device,states,index}:{device:StudioDevice;states:Props["stat
   }
   return <g>
     <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
-    {tank?<TemperatureTank device={device} states={states} index={index}/>:<EquipmentArt device={device}/>}
+    {tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:<EquipmentArt device={device}/>}
     <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
-    {value!==null&&<g transform={`translate(${device.width/2},${device.height-9})`}><GlassChip value={value.toFixed(1)+"°"} accent={temperatureColor(value)}/></g>}
+    {device.entityId&&<g transform={`translate(${device.width/2},${device.height-9})`}><SensorMark entityId={device.entityId} label={device.name} display={device.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:device.entityId||"",label:device.name})}/></g>}
   </g>;
 }
 export function StudioDiagram({
-  plant,states,editing=false,selectedDevice,selectedLine,
+  plant,states,hass,onOpenSensor,editing=false,selectedDevice,selectedLine,
   onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
@@ -207,7 +211,7 @@ export function StudioDiagram({
           const p=nearestFraction(points,s.position);
           const val=readTemperature(states,s.entityId);
           return <g key={s.id} transform={`translate(${p.x},${p.y})`} onPointerDown={e=>{if(!editing)return;e.stopPropagation();onPickLine?.(line.id);onPickLineSensor?.(line.id,s.id);}} className={editing?"es-studio-sensor-edit":""}>
-            <GlassChip value={val===null?"–":val.toFixed(1)+"°"} subtitle={s.label} accent={val===null?"#9eb5c5":temperatureColor(val)} width={78}/>
+            <SensorMark entityId={s.entityId} label={s.label} display={s.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:s.entityId,label:s.label,display:s.display})}/>
           </g>;
         })}
         {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
@@ -216,7 +220,7 @@ export function StudioDiagram({
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
     {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":""}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
-      <Equipment device={d} states={states} index={i}/>
+      <Equipment device={d} states={states} index={i} hass={hass} onOpenSensor={editing?undefined:onOpenSensor}/>
       {editing&&<rect x={d.type==="gebaude"?0:0} y={0} width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
