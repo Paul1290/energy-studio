@@ -226,8 +226,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             <label>Position {p.height}%<input type="range" min="0" max="100" step="1" value={p.height} onChange={e=>patchPort(p.id,{height:Number(e.target.value)})}/></label>
           </div>)}
           <button type="button" onClick={addPort}>＋ Anschluss</button></div>}
-          {isTank(device.type)&&<>
-            <h4>Temperaturen im Speicher ({device.temperatures.length})</h4>
+          {isTank(device.type)&&<details className="studio-accordion"><summary>🌡 Temperaturen ({device.temperatures.length})</summary>
             {device.temperatures.map(t=><div className="studio-subpanel" key={t.id}>
               <div className="studio-subhead"><strong>{t.label}</strong><button type="button" onClick={()=>patchDevice({temperatures:device.temperatures.filter(p=>p.id!==t.id)})} title="Messpunkt entfernen">×</button></div>
               <label>Name<input value={t.label} onChange={e=>patchTemperature(t.id,{label:e.target.value})}/></label>
@@ -238,7 +237,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
               <label>Messhöhe {t.height}% (0% oben)<input type="range" min="0" max="100" step="1" value={t.height} onChange={e=>patchTemperature(t.id,{height:Number(e.target.value)})}/></label>
             </div>)}
             <button type="button" onClick={()=>patchDevice({temperatures:[...device.temperatures,{id:id(),label:"Zusätzlicher Messpunkt",height:50,entityId:""}]})}>＋ Temperaturmesspunkt</button>
-          </>}
+          </details>}
           <button type="button" className="studio-danger" onClick={remove}>✕ Löschen</button>
         </div>:line?<div className="studio-inspector-form">
           <p className="studio-kind">Separate {line.medium==="electric"?"Stromleitung":"Heizungsleitung"}</p>
@@ -250,7 +249,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
           <button type="button" onClick={()=>{const a=draft.devices.find(d=>d.id===line.fromId),b=draft.devices.find(d=>d.id===line.toId);patchLine({waypoints:[...line.waypoints,{x:((a?.x||0)+(b?.x||400))/2,y:((a?.y||0)+(b?.y||200))/2}]})}}>＋ Wegpunkt</button>
           <button type="button" onClick={()=>patchLine({waypoints:[]})}>Wegpunkte zurücksetzen</button>
           {line.waypoints.map((p,i)=><div className="studio-subpanel studio-subhead" key={i}><span>{i+1}: {Math.round(p.x)} / {Math.round(p.y)}</span><button type="button" onClick={()=>patchLine({waypoints:line.waypoints.filter((_,k)=>k!==i)})}>×</button></div>)}
-          <h4>Sensoren an Leitung ({line.sensors.length})</h4>
+          <details className="studio-accordion"><summary>◎ Sensoren ({line.sensors.length})</summary>
           <button type="button" onClick={()=>patchLine(addSensor(line))}>＋ Sensor an Leitung</button>
           {line.sensors.map(s=><div className="studio-subpanel" key={s.id}>
             <div className="studio-subhead"><strong>{s.label}</strong><button type="button" onClick={()=>patchLine({sensors:line.sensors.filter(p=>p.id!==s.id)})}>×</button></div>
@@ -261,6 +260,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             </select></label>
             <label>Position auf Leitung {Math.round(s.position*100)}%<input type="range" min="0" max="100" value={Math.round(s.position*100)} onChange={e=>patchSensor(s.id,{position:Number(e.target.value)/100})}/></label>
           </div>)}
+</details>
           <button type="button" className="studio-danger" onClick={remove}>✕ Löschen</button>
         </div>:<p className="studio-empty">Wähle ein Objekt oder eine Leitung. Klicke für eine neue Verbindung erst auf einen Anschluss und danach auf einen passenden zweiten Anschluss.</p>}
         <datalist id="studio-entities">{available.map(([name,state])=><option key={name} value={name} label={state.attributes?.friendly_name||name}/>)}</datalist>
