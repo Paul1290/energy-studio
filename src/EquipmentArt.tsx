@@ -73,7 +73,7 @@ export function EquipmentArt({device:d}:Props){
       <rect x="0" y="15" width="70" height="57" rx="5" fill="#4b6175" stroke="#9daebc"/>
       <rect x="11" y="23" width="31" height="37" rx="4" fill="#202c39" stroke="#8195a3"/>
       <path d="M26 54Q8 40 25 31Q22 42 32 41Q44 48 26 54Z" fill={flame}/>
-      <circle cx="56" cy="29" r="4" fill="#80c7a6"/>
+      {d.showStatus!==false&&<circle cx="56" cy="29" r="4" fill="#80c7a6"/>}
       <path d="M50 55H63M50 61H63" stroke="#adc1ce" strokeWidth="2"/>
     </g>;
   }
@@ -81,7 +81,7 @@ export function EquipmentArt({device:d}:Props){
     return <g transform={`translate(${cx},${cy-5}) scale(${type==="pumpe"?.70:.78})`}>
       <path d="M-51 -8H-27V12H-51M51 -8H27V12H51" fill="#7e98a9"/>
       <circle r="31" fill="#17283c" fillOpacity=".75" stroke="#b8d5ea" strokeOpacity=".44" strokeWidth="1.8"/><circle r="23" fill="#40596c" fillOpacity=".7" stroke="#c6e2f1" strokeOpacity=".25" strokeWidth="1.5"/>
-      {type==="pumpe"?<><path d="M-13 -13L17 0L-13 13Z" fill="#e1eff8" fillOpacity=".9"/><circle r="6" fill="#39556c"/><circle cx="19" cy="-19" r="4" fill="#7ccbad"/></>:
+      {type==="pumpe"?<><path d="M-13 -13L17 0L-13 13Z" fill="#e1eff8" fillOpacity=".9"/><circle r="6" fill="#39556c"/>{d.showStatus!==false&&<circle cx="19" cy="-19" r="4" fill="#7ccbad"/>}</>:
       <><path d="M-20 -17L20 17M20 -17L-20 17" stroke="#d0dce5" strokeWidth="5"/><circle r="8" fill="#405769"/></>}
       <ellipse cx="-8" cy="-9" rx="12" ry="6" fill="#ffffff" fillOpacity=".12"/>
     </g>;

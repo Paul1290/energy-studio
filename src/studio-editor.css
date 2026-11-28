@@ -71,3 +71,7 @@
 .studio-view-picker>strong{font-size:11px;color:#b9cddd}
 .studio-view-picker label{display:flex;align-items:center;gap:10px;cursor:pointer;color:#d5e4ef;font-size:12px}
 .studio-view-picker input[type=checkbox]{width:15px;height:15px;accent-color:#9cbdde}
+
+.studio-setting-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#243648;border:1px solid #3c5269;border-radius:8px}.studio-setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#7cadcf}
+.studio-inspector h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#91aac0}
+.studio-inspector-form{gap:10px}

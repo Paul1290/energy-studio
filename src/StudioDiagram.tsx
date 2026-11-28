@@ -94,7 +94,11 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
   }
   return <g>
     <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
-    {tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:<EquipmentArt device={device}/>}
+    {tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:
+      <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)}
+        viewBox="0 0 140 115" preserveAspectRatio="none" overflow="hidden">
+        <EquipmentArt device={{...device,width:140,height:130}}/>
+      </svg>}
     <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
     {device.entityId&&<g transform={`translate(${device.width/2},${device.height-9})`}><SensorMark entityId={device.entityId} label={device.name} display={device.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:device.entityId||"",label:device.name})}/></g>}
   </g>;

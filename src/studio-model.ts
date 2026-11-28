@@ -35,6 +35,7 @@ export interface StudioDevice {
   parentId?: string; // Building container membership (absolute canvas coordinates)
   views?: StudioView[]; // explicit HA page assignments
   display?: SensorStyle;
+  showStatus?: boolean;
 }
 export interface XY {x:number;y:number}
 export interface LineSensor {
@@ -182,6 +183,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.parentId!==undefined&&typeof d.parentId!=="string")throw Error("Ungültige Gebäudezuordnung");
     if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
+    if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
     const portIds=new Set<string>();
     for(const port of d.ports){
       if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||
