@@ -113,7 +113,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
     }catch(error){setMessage(error instanceof Error?error.message:"Verbindung nicht möglich");}
   };
   const selectLine=(lineId:string)=>{setSelectedLine(lineId);setSelected(null);setShowInspector(true);};
-  const chooseDevice=(deviceId:string)=>{setSelected(deviceId);setSelectedLine(null);setSelectedSensor(null);setShowInspector(true);};
+  const chooseDevice=(deviceId:string)=>{setSelected(deviceId);setSelectedLine(null);setShowInspector(true);};
   return <div className="studio-editor">
     <div className="studio-toolbar">
       <div className="studio-toolbar-title"><strong>ENERGY STUDIO</strong><span>EDITOR</span></div>
