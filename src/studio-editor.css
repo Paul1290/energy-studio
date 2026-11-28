@@ -123,3 +123,113 @@
 .studio-house-settings>small{font-size:10px;line-height:1.6}
 .es-studio-svg.editing{background:radial-gradient(ellipse at center,#1d2333 0%,#141826 75%)}
 .studio-canvas{background:radial-gradient(ellipse at center,#1c2030,#111522)}
+
+/* v0.9.1 — modern, readable interface (editor). System fonts, no remote assets. */
+.studio-editor{
+  font-family:Inter,"Segoe UI Variable","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  letter-spacing:0;
+  color:#e7edf5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.studio-toolbar{
+  padding:15px 19px;
+  gap:9px;
+  background:linear-gradient(180deg,#1d2939,#172231);
+  border-bottom:1px solid #29394a;
+}
+.studio-toolbar-title strong{font-size:16px;letter-spacing:.75px;font-weight:750}
+.studio-toolbar-title span{font-size:12px;letter-spacing:.4px}
+.studio-toolbar-count{font-size:12px;color:#a6b9c9}
+.studio-editor button,.studio-editor .studio-import{
+  font-size:13px;
+  font-weight:550;
+  padding:10px 12px;
+  min-height:40px;
+  border-radius:11px;
+  border:1px solid #385063;
+  background:linear-gradient(180deg,#293b4d,#233344);
+  color:#e5edf5;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.studio-editor button:hover,.studio-editor .studio-import:hover{background:#345065;border-color:#5e8190}
+.studio-editor button:focus-visible,.studio-editor input:focus-visible,.studio-editor select:focus-visible,.studio-editor textarea:focus-visible{outline:2px solid #83c8c0;outline-offset:2px}
+.studio-editor .studio-save,.studio-editor button.studio-save{
+  background:#477a6d;border-color:#6aab91;color:#f5fff9;font-weight:700;
+}
+.studio-editor button.studio-save:hover{background:#569281}
+.studio-editor button.studio-close{border-color:#66515d;background:#332b39}
+.studio-palette{width:274px;padding:18px 14px;background:#172333}
+.studio-inspector{width:336px;padding:18px 17px;background:#172333}
+.studio-palette h3,.studio-inspector h3{
+  font-size:17px;font-weight:725;letter-spacing:-.25px;line-height:1.4;margin-bottom:15px;
+}
+.studio-palette-count{font-size:12px;padding:3px 8px}
+.studio-palette .studio-search{
+  min-height:44px;font-size:14px;padding:10px 12px;border-radius:12px;
+}
+.studio-category-nav{gap:7px;margin-bottom:19px}
+.studio-category-nav button,.studio-editor .studio-category-nav button{
+  font-size:12px;font-weight:580;min-height:43px;padding:10px 9px;
+  border-radius:10px;background:#203044;
+}
+.studio-category-nav button.active,.studio-editor .studio-category-nav button.active{
+  background:#23453f;border-color:#538778;color:#d9f9e9;
+}
+.studio-catalog{gap:20px}
+.studio-catalog-section h4,.studio-inspector h4{
+  font-size:11px;letter-spacing:.7px;font-weight:750;color:#a4b9c8;
+}
+.studio-catalog-items{gap:7px}
+.studio-catalog-items button,.studio-editor .studio-catalog-items button{
+  padding:12px 10px;min-height:48px;font-size:13px;font-weight:570;
+  background:#1e3041;border:1px solid #35485a;border-radius:11px;
+}
+.studio-item-symbol{font-size:20px;width:28px;color:#a5d4cb}
+.studio-item-add{font-size:18px}
+.studio-work-header{padding:13px 17px;background:#182638;gap:12px}
+.studio-work-header strong{font-size:15px;font-weight:700}
+.studio-work-header span{font-size:12px}
+.studio-message{padding:12px 16px;font-size:12px;line-height:1.5;min-height:44px}
+.studio-inspector-form{gap:13px}
+.studio-inspector-form>label,.studio-subpanel label,.studio-addon>label,.studio-sidebar-editor label{
+  font-size:13px;color:#c1d0dd;gap:7px;line-height:1.4;
+}
+.studio-inspector-form input,.studio-inspector-form select,.studio-inspector-form textarea,
+.studio-subpanel input,.studio-subpanel select,.studio-subpanel textarea{
+  font-size:14px;min-height:43px;padding:10px 11px;background:#111e2c;
+  border:1px solid #43576a;border-radius:10px;color:#edf4fb;
+}
+.studio-inspector-form input[type=range],.studio-subpanel input[type=range]{min-height:24px;padding:0;accent-color:#79c7af}
+.studio-inspector-form input[type=checkbox],.studio-subpanel input[type=checkbox]{
+  min-height:20px;width:20px;height:20px;accent-color:#79c7af;
+}
+.studio-inspector-form input[type=file],.studio-subpanel input[type=file]{font-size:12px}
+.studio-inspector-form h4,.studio-legend h4{font-size:12px;font-weight:740;margin:16px 0 0}
+.studio-kind{font-size:13px;font-weight:660;background:#24374a;border:1px solid #354c5d;padding:11px 12px;border-radius:10px}
+.studio-columns{gap:10px}
+.studio-subpanel{padding:13px;gap:11px;border-radius:12px;background:#1f3042;border-color:#3b4e60}
+.studio-subhead strong{font-size:13px}
+.studio-setting-row{padding:12px 13px;border-radius:11px}
+.studio-accordion{padding:11px;border-radius:12px;gap:10px;background:#1d3043}
+.studio-accordion>summary{font-size:13px;padding:10px 6px}
+.studio-editor .studio-addon-actions button{font-size:12px;min-height:48px;padding:9px}
+.studio-house-settings>strong{font-size:14px}
+.studio-house-settings>small,.studio-sidebar-editor small,.studio-palette p{
+  font-size:12px;line-height:1.6;color:#adc0cd;
+}
+.studio-empty{font-size:13px;line-height:1.7}
+.studio-image-loaded{font-size:12px}
+.studio-editor .studio-subhead button{font-size:17px;min-height:32px}
+@media(max-width:1100px){
+  .studio-palette{width:245px}
+  .studio-inspector{width:300px}
+}
+@media(max-width:750px){
+  .studio-toolbar{padding:10px}
+  .studio-palette{position:absolute;width:min(290px,86vw);top:0;bottom:0;z-index:5}
+  .studio-inspector{position:absolute;width:min(332px,90vw);top:0;bottom:0;z-index:5}
+  .studio-toolbar-title strong{font-size:14px}
+}

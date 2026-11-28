@@ -157,3 +157,76 @@ ha-card{background:linear-gradient(140deg,#171927,#141725 65%,#131825);border-co
   .es-flow-sidebar{width:100%!important;border-radius:9px 9px 0 0;max-height:270px}
   .es-flow-canvas .es-diagram{min-height:180px}
 }
+
+/* v0.9.1 — calm typography, clearer dashboard and readable detail sheets */
+:host{
+  font-family:Inter,"Segoe UI Variable","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.es-head{padding:18px 23px 15px}
+.es-brand{font-size:17px;letter-spacing:.2px;font-weight:750;gap:11px}
+.es-status{font-size:12px}
+.es-page-name{font-size:12px;letter-spacing:.3px;text-transform:none;font-weight:650;color:#b8c6d5;padding:0 23px 16px}
+.es-storage-state{font-size:12px}
+.es-open-editor,.es-flow-sidebar-toggle{
+  min-height:39px;font-size:13px;border-radius:11px;padding:9px 13px;
+  background:#26394d;border-color:#3d566d;gap:8px;
+}
+.es-open-editor:hover,.es-flow-sidebar-toggle:hover{background:#324e60;border-color:#689c9f}
+.es-flow-layout{gap:13px;margin:2px 14px 16px}
+.es-flow-sidebar{padding:17px 12px 14px;border-radius:14px;gap:11px;min-width:0}
+.es-flow-sidebar-head{font-size:15px;letter-spacing:-.1px}
+.es-flow-sidebar-subtitle,.es-flow-sidebar-empty{font-size:12px}
+.es-flow-sidebar-list{gap:7px;max-height:430px}
+.es-flow-sidebar-item{padding:10px;gap:10px;min-height:60px;border-radius:11px;background:#1e3042}
+.es-flow-sidebar-icon{padding:8px;border-radius:9px}
+.es-flow-sidebar-item-title{font-size:13px;font-weight:650;line-height:1.35}
+.es-flow-sidebar-item-title small{font-size:11px;margin-top:3px;color:#9eb4c6}
+.es-flow-sidebar-item strong{font-size:12px;max-width:95px}
+.es-flow-sidebar-block h4{font-size:12px}
+.es-flow-sidebar-addon{font-size:12px;padding:11px 5px}
+.es-flow-sidebar-addon b{font-size:12px}
+.es-flow-sidebar-bottom{font-size:10px}
+.es-flow-sidebar-time,.es-flow-sidebar-text{padding:14px}
+.es-flow-sidebar-time{font-size:13px}
+.es-flow-sidebar-time strong{font-size:20px}
+.es-flow-sidebar-text strong{font-size:13px}
+.es-flow-sidebar-text p{font-size:12px}
+.es-object-sheet{font-size:14px;font-family:inherit}
+.es-object-head{padding:24px}
+.es-object-head small{font-size:12px;letter-spacing:.8px}
+.es-object-head h2{font-size:24px;letter-spacing:-.35px}
+.es-object-head span{font-size:13px}
+.es-object-scroll{padding:20px 24px 36px}
+.es-object-scroll h3{font-size:15px;margin-top:24px}
+.es-object-stat{font-size:14px;padding:14px 9px}
+.es-object-stat strong{font-size:14px}
+.es-object-note{font-size:12px;line-height:1.6}
+.es-sensor-title h3{font-size:22px}
+.es-sensor-title small{font-size:12px}
+.es-sensor-primary span{font-size:13px}
+.es-sensor-primary strong{font-size:30px}
+.es-sensor-meta span{font-size:13px}
+.es-sensor-subtitle button{font-size:12px}
+.es-sensor-foot,.es-sensor-note{font-size:12px}
+.es-mobile-row{font-size:13px}
+.es-hint{font-size:12px}
+.es-start-empty strong{font-size:18px}
+.es-start-empty span,.es-start-empty button{font-size:14px}
+.es-editor{font-family:inherit;font-size:14px}
+.es-editor label{font-size:13px}
+.es-editor input,.es-editor select{font-size:14px;min-height:42px}
+.es-editor small{font-size:12px}
+:host button:focus-visible,:host input:focus-visible,:host select:focus-visible{
+  outline:2px solid #80d5bf;outline-offset:2px;
+}
+@container(max-width:620px){
+  .es-head{padding:15px 14px 12px}
+  .es-brand{font-size:15px}
+  .es-page-name{padding:0 14px 12px;font-size:12px}
+  .es-flow-layout{margin:0 8px 10px}
+  .es-flow-sidebar{padding:12px}
+  .es-flow-sidebar-item{min-height:52px}
+}
