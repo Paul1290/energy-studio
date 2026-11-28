@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build && npm run build:card",
+    "preview": "vite preview",
+    "build:card": "vite build --config vite.card.config.ts"
   },
   "dependencies": {
     "@xyflow/react": "^12.9.2",
