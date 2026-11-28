@@ -1,4 +1,5 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
+import { EquipmentArt } from "./EquipmentArt";
 import { TEMPLATES } from "./model";
 import {
   type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type XY,
@@ -13,6 +14,7 @@ interface Props {
   selectedLine?: string|null;
   onPickDevice?:(id:string)=>void;
   onPickPort?:(deviceId:string,portId:string)=>void;
+  onConnectPorts?:(fromId:string,fromPort:string,toId:string,toPort:string)=>void;
   onPickLine?:(id:string)=>void;
   onPickLineSensor?:(lineId:string,sensorId:string)=>void;
   onMoveDevice?:(id:string,x:number,y:number)=>void;
@@ -21,9 +23,8 @@ interface Props {
   onAddWaypoint?:(lineId:string,p:XY)=>void;
 }
 const W=1100,H=710;
-type Drag = {type:"device"|"resize"|"waypoint";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number};
+type Drag = {type:"device"|"resize"|"waypoint"|"port";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
-const uid=(s:string)=>s.replace(/[^\w-]/g,"_");
 
 function sensorName(entityId:string,states:Props["states"]):string {
   const reading=readTemperature(states,entityId);
@@ -60,26 +61,24 @@ function TemperatureTank({device,index,states}:{device:StudioDevice;index:number
   </g>;
 }
 function Equipment({device,states,index}:{device:StudioDevice;states:Props["states"];index:number}) {
-  const type=TEMPLATES.find(t=>t.id===device.type);
   const tank=device.type==="schichtspeicher"||device.type==="warmwasserspeicher";
-  const icon=type?.kind==="electric"?"⚡":type?.kind==="heat"?"♨":type?.kind==="hydraulic"?"↻":"⌂";
+  const building=device.type==="gebaude";
   const value=readTemperature(states,device.entityId||"");
+  if(building)return <EquipmentArt device={device}/>;
   return <g>
-    <rect width={device.width} height={device.height} rx="12" fill="#233344" fillOpacity=".42" stroke="#7890a3" strokeOpacity=".20"/>
-    {tank?<TemperatureTank device={device} states={states} index={index}/>:<g>
-      <rect x={device.width*.28} y="12" width={device.width*.44} height={Math.max(31,device.height*.44)} rx="10" fill={type?.kind==="electric"?"#625832":"#54473f"} fillOpacity=".7"/>
-      <text x={device.width/2} y={device.height*.34} fill="#e1c192" fontSize={Math.max(24,Math.min(43,device.width*.28))} textAnchor="middle">{icon}</text>
-    </g>}
+    <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
+    {tank?<TemperatureTank device={device} states={states} index={index}/>:<EquipmentArt device={device}/>}
     <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
     <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#a9bfd0" fontSize="11">{value===null?"":value.toFixed(1)+" °C"}</text>
   </g>;
 }
 export function StudioDiagram({
   plant,states,editing=false,selectedDevice,selectedLine,
-  onPickDevice,onPickPort,onPickLine,onPickLineSensor,onMoveDevice,onResizeDevice,onMoveWaypoint,onAddWaypoint
+  onPickDevice,onPickPort,onConnectPorts,onPickLine,onPickLineSensor,onMoveDevice,onResizeDevice,onMoveWaypoint,onAddWaypoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
+  const [wire,setWire]=useState<{from:XY;to:XY}|null>(null);
   function point(evt:React.PointerEvent<SVGSVGElement>):XY|null{
     const matrix=svgRef.current?.getScreenCTM();
     if(!matrix||!svgRef.current)return null;
@@ -101,15 +100,46 @@ export function StudioDiagram({
       width:d?.width,height:d?.height};
     svgRef.current?.setPointerCapture(e.pointerId);
   }
+  function startPort(e:React.PointerEvent<SVGGElement>,device:StudioDevice,port:StudioPort){
+    if(!editing)return;
+    e.stopPropagation();
+    const at=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    if(!at)return;
+    drag.current={type:"port",id:device.id,portId:port.id,start:at,origin:at};
+    setWire({from:portPoint(device,port),to:at});
+    svgRef.current?.setPointerCapture(e.pointerId);
+  }
+  function finishPort(e:React.PointerEvent<SVGSVGElement>,active:Drag){
+    const p=point(e);
+    let joined=false;
+    if(p&&active.portId){
+      for(const device of plant.devices){
+        for(const port of device.ports){
+          const q=portPoint(device,port);
+          if(device.id!==active.id&&Math.hypot(p.x-q.x,p.y-q.y)<19){
+            onConnectPorts?.(active.id,active.portId,device.id,port.id);
+            joined=true;break;
+          }
+        }
+        if(joined)break;
+      }
+    }
+    if(!joined&&Math.hypot((p?.x||0)-active.start.x,(p?.y||0)-active.start.y)<14){
+      onPickPort?.(active.id,active.portId);
+    }
+    setWire(null);
+  }
   function move(e:React.PointerEvent<SVGSVGElement>){
     const active=drag.current,p=point(e);
     if(!active||!p)return;
+    if(active.type==="port"){setWire(w=>w?{...w,to:p}:null);return;}
     const dx=p.x-active.start.x,dy=p.y-active.start.y;
     if(active.type==="device")onMoveDevice?.(active.id,clamp(active.origin.x+dx,0,W-60),clamp(active.origin.y+dy,0,H-60));
     if(active.type==="resize")onResizeDevice?.(active.id,clamp((active.width||120)+dx,65,420),clamp((active.height||130)+dy,70,440));
     if(active.type==="waypoint"&&active.index!==undefined)onMoveWaypoint?.(active.id,active.index,{x:clamp(active.origin.x+dx,0,W),y:clamp(active.origin.y+dy,0,H)});
   }
   function stop(e:React.PointerEvent<SVGSVGElement>){
+    if(drag.current?.type==="port")finishPort(e,drag.current);
     drag.current=null;
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
@@ -137,13 +167,14 @@ export function StudioDiagram({
         {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
       </g>;
     })}
-    {plant.devices.map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":""}>
+    {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
+    {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":""}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
       <Equipment device={d} states={states} index={i}/>
-      {editing&&<rect width={d.width} height={d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
+      {editing&&<rect x={d.type==="gebaude"?0:0} y={0} width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
-        return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" onPointerDown={e=>{e.stopPropagation();onPickPort?.(d.id,port.id);}}>
+        return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" onPointerDown={e=>startPort(e,d,port)}>
           <circle r="11" fill="transparent" />
           <circle r="6" fill={port.medium==="electric"?"#e1ba72":port.role==="return"?"#58a1db":"#e36c57"} stroke="#122232" strokeWidth="2"/>
         </g>;
