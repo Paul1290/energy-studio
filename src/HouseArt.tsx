@@ -46,32 +46,6 @@ function SolarArray({a}:{a:HouseAddon}){
   </g>;
 }
 
-function AttachedEquipment({a}:{a:HouseAddon}){
-  // The device is anchored to the brickwork, instead of floating as an overlay.
-  const x=58+Math.min(100,a.x)*1.76,y=174+Math.min(100,a.y)*.45;
-  if(a.kind==="wallbox")return <g aria-label={a.label} transform={`translate(${x},${y})`}>
-    <ellipse cx="0" cy="5" rx="9" ry="3" fill="#192b34" opacity=".45"/>
-    <rect x="-7" y="-24" width="14" height="22" rx="4" fill="#263e4c" stroke="#9eb1ac" strokeWidth="1.4"/>
-    <rect x="-4" y="-20" width="8" height="8" rx="2" fill="#466a6e"/>
-    <circle cx="0" cy="-16" r="2" fill="#8bd6b4"/>
-    <path d="M7 -10q8 5 2 14" stroke="#273a45" fill="none" strokeWidth="2.3" strokeLinecap="round"/>
-  </g>;
-  if(a.kind==="klima")return <g aria-label={a.label} transform={`translate(${x},${y})`}>
-    <ellipse cx="2" cy="5" rx="17" ry="5" fill="#172832" opacity=".32"/>
-    <path d="M-15 -16l5 -3h29l-4 3Z" fill="#a2b3b6"/>
-    <path d="M15 -16l4 -3v20l-4 4Z" fill="#526f78"/>
-    <rect x="-15" y="-16" width="30" height="21" rx="2" fill="#829aa3" stroke="#d0d5ca" strokeWidth="1"/>
-    <circle cx="0" cy="-6" r="8" fill="#2c4553" stroke="#536f7a" strokeWidth="2"/>
-    {Array.from({length:4},(_,i)=><path key={i} d="M0 -12Q6 -12 4 -6L0 -6Z" fill="#9cb1b8" transform={`rotate(${i*90} 0 -6)`}/>)}
-  </g>;
-  return <g aria-label={a.label} transform={`translate(${x},${y})`}>
-    <ellipse rx="12" ry="4" fill="#192c33" opacity=".4"/>
-    <rect x="-10" y="-28" width="20" height="29" rx="6" fill="#607985" stroke="#c1c6be" strokeWidth="1.5"/>
-    <rect x="-7" y="-24" width="14" height="22" rx="4" fill="#a66c5a" opacity=".72"/>
-    <path d="M-7 -9h14M-7 -17h14" stroke="#e9b18a" strokeWidth="1" opacity=".6"/>
-  </g>;
-}
-
 export function HouseArt({device:d}:{device:StudioDevice}){
   const addons=(d.houseAddons||[]).filter(a=>a.enabled!==false);
   const solar=addons.filter(a=>a.kind==="pv");
