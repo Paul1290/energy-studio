@@ -367,16 +367,6 @@ export function StudioDiagram({
       </g>)}
     </g>)}
     {/* Attached equipment and sensor chips are a final transparent interaction layer. */}
-    {/* Drawing surface is deliberately on top of the house image and equipment. */}
-    {editing&&drawing&&<g>
-      {drawingPoints.length>0&&<polyline points={drawingPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" pointerEvents="none"/>}
-      {drawingPoints.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5" fill="#77e2ff" stroke="#0a1c2a" strokeWidth="2" pointerEvents="none"/>)}
-      {sketchPoints.length>1&&<polyline points={sketchPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>}
-      <rect x="0" y="0" width={W} height={H} fill="transparent" style={{cursor:"crosshair",touchAction:"none"}}
-        onPointerDown={drawDown} onPointerMove={drawMove} onPointerUp={drawUp}
-        onPointerCancel={()=>{sketch.current=null;setSketchPoints([]);}}/>
-    </g>}
-
     {plant.devices.filter(d=>d.type==="wohnhaus").flatMap(d=>(d.houseAddons||[]).filter(a=>a.enabled!==false&&a.kind!=="pv").map(a=><g key={d.id+"-"+a.id}
       transform={`translate(${d.x+d.width*a.x/100},${d.y+(d.height-29)*a.y/100})`}
       onPointerDown={e=>beginAddon(e,d,a.id)}
@@ -388,5 +378,15 @@ export function StudioDiagram({
       {a.kind!=="sensor"&&a.entityId&&!editing&&<g transform="translate(0,-32)"><SensorMark entityId={a.entityId} label={a.label} display={a.display||"dot"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label})}/></g>}
       {editing&&<circle r="23" fill="none" stroke="#90d5d3" strokeWidth="1.25" strokeDasharray="4 4" opacity=".8"/>}
     </g>))}
+    {/* Drawing surface is deliberately on top of the house image and equipment. */}
+    {editing&&drawing&&<g>
+      {drawingPoints.length>0&&<polyline points={drawingPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" pointerEvents="none"/>}
+      {drawingPoints.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5" fill="#77e2ff" stroke="#0a1c2a" strokeWidth="2" pointerEvents="none"/>)}
+      {sketchPoints.length>1&&<polyline points={sketchPoints.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#67dcff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>}
+      <rect x="0" y="0" width={W} height={H} fill="transparent" style={{cursor:"crosshair",touchAction:"none"}}
+        onPointerDown={drawDown} onPointerMove={drawMove} onPointerUp={drawUp}
+        onPointerCancel={()=>{sketch.current=null;setSketchPoints([]);}}/>
+    </g>}
+
   </svg>;
 }
