@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Pencil, Zap } from "lucide-react";
+import { SensorDetails, type SensorFocus, type SensorHass } from "./SensorDetails";
 import { StudioDiagram } from "./StudioDiagram";
 import { StudioEditor } from "./StudioEditor";
 import {
@@ -70,41 +71,40 @@ function getValue(hass:HassLike|undefined,id:string):string{
   return state.state+(state.attributes?.unit_of_measurement?" "+state.attributes.unit_of_measurement:"");
 }
 function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
-  const [view,setView]=React.useState<View>(config.view||"overview");
+  const view=config.view||"overview";
+  const [focus,setFocus]=React.useState<SensorFocus|null>(null);
   const [plant,setPlant]=React.useState<StudioPlant>(()=>getDraft(config));
   const [edit,setEdit]=React.useState(false);
   const [status,setStatus]=React.useState("");
   const dialog=React.useRef<HTMLDialogElement|null>(null);
   const project=config.project_id||"main";
   React.useEffect(()=>{setPlant(getDraft(config));},[project]);
-  React.useEffect(()=>setView(config.view||"overview"),[config.view]);
+  React.useEffect(()=>{
+    const reload=(event:Event)=>{
+      if(event.type==="storage"){
+        if((event as StorageEvent).key!==storageKey(config))return;
+      }else if((event as CustomEvent<{key:string}>).detail?.key!==storageKey(config))return;
+      setPlant(getDraft(config));
+    };
+    window.addEventListener("storage",reload);
+    window.addEventListener("energy-studio-plant-updated",reload);
+    return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("energy-studio-plant-updated",reload);};
+  },[project]);
   React.useEffect(()=>{
     const d=dialog.current;if(!d)return;
     if(edit&&!d.open)d.showModal();
     if(!edit&&d.open)d.close();
   },[edit]);
-  const filtered=plant.devices.filter(device=>{
-    if(view==="overview")return true;
-    const type=device.type;
-    const kind=TEMPLATES.find(t=>t.id===type)?.kind;
-    return view==="electric"?kind==="electric":kind==="heat"||kind==="hydraulic"||kind==="general";
-  });
+  // Page assignments are explicit; no implicit category-based hiding.
+  const filtered=plant.devices.filter(device=>!device.views||device.views.includes(view));
   const visibleIds=new Set(filtered.map(d=>d.id));
   const displayPlant:StudioPlant={...plant,devices:filtered,lines:plant.lines.filter(l=>visibleIds.has(l.fromId)&&visibleIds.has(l.toId))};
-  const value=(key:string)=>{
-    const d=plant.devices.find(d=>d.id===key);
-    const reading=d?.entityId?getValue(hass,d.entityId):"–";
-    if(reading!=="–")return reading;
-    const top=d?.temperatures.find(s=>s.id==="top"||s.height<25);
-    if(!top)return "–";
-    const t=readTemperature(hass?.states,top.entityId);
-    return t===null?"–":t.toFixed(1)+" °C";
-  };
   const save=(updated:StudioPlant)=>{
     const checked=parseStudioPlant(updated);
     try {
       localStorage.setItem(storageKey(config),JSON.stringify(checked));
       setPlant(checked);
+      window.dispatchEvent(new CustomEvent("energy-studio-plant-updated",{detail:{key:storageKey(config)}}));
       setStatus("Lokaler Entwurf gespeichert. JSON als Sicherung exportieren; andere Geräte werden noch nicht synchronisiert.");
     }catch(error){
       console.error("Energy Studio: Browser-Speichern fehlgeschlagen",error);
