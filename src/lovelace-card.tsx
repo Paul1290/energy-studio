@@ -151,7 +151,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     {plant.devices.length>0&&<div className="es-flow-layout">
       {showSidebar&&<StudioSidebar plant={plant} states={hass?.states} onSelect={setObjectId} onClose={()=>setShowSidebar(false)}/>}
       <div className="es-flow-canvas"><div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus} onOpenDevice={setObjectId}/></div></div>
-    </div>
+    </div>}
     {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
     {status&&<div className="es-hint">{status}</div>}
     <dialog ref={drawer} className="es-object-dialog" onClose={()=>setObjectId(null)} onClick={e=>{if(e.target===e.currentTarget)setObjectId(null);}}>
