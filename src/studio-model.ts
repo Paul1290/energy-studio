@@ -22,7 +22,7 @@ export interface TemperaturePoint {
 }
 export interface HouseAddon {
   id:string;
-  kind:"pv"|"wallbox"|"klima"|"speicher";
+  kind:"pv"|"wallbox"|"klima"|"speicher"|"grid"|"batterie"|"sensor";
   label:string;
   x:number; // normalized 0..100 position on the building artwork
   y:number;
@@ -30,6 +30,29 @@ export interface HouseAddon {
   rows?:number;
   entityId?:string;
   enabled?:boolean;
+  display?:SensorStyle;
+  size?:number;
+}
+export interface HouseImages {
+  day?:string;
+  night?:string;
+  mode?:"auto"|"day"|"night";
+  nightFrom?:number;
+  dayFrom?:number;
+}
+export interface SidebarWidget {
+  id:string;
+  kind:"device"|"sensor"|"text"|"clock";
+  title:string;
+  deviceId?:string;
+  entityId?:string;
+  text?:string;
+  enabled?:boolean;
+}
+export interface StudioSidebarConfig {
+  width:number;
+  widgets:SidebarWidget[];
+  showAuto?:boolean;
 }
 export interface StudioDevice {
   id: string;
@@ -48,6 +71,7 @@ export interface StudioDevice {
   display?: SensorStyle;
   showStatus?: boolean;
   houseAddons?:HouseAddon[];
+  houseImages?:HouseImages;
 }
 export interface XY {x:number;y:number}
 export interface LineSensor {
@@ -74,9 +98,16 @@ export interface StudioPlant {
   name: string;
   devices: StudioDevice[];
   lines: StudioLine[];
+  sidebar?:StudioSidebarConfig;
 }
 const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2);
 export function createPorts(type:string):StudioPort[] {
+  if(type==="wohnhaus")return [
+    {id:"grid",label:"Hausstrom",medium:"electric",role:"neutral",side:"left",height:52},
+    {id:"pv",label:"PV / Einspeisung",medium:"electric",role:"neutral",side:"top",height:58},
+    {id:"wallbox",label:"Wallbox",medium:"electric",role:"neutral",side:"right",height:73},
+    {id:"heat",label:"Heizkreis",medium:"thermal",role:"neutral",side:"bottom",height:42}
+  ];
   const tpl=TEMPLATES.find(t=>t.id===type);
   if (!tpl) return [];
   const electrical=tpl.kind==="electric";
@@ -113,6 +144,7 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
       {id:"bottom",label:"Unten",height:92,entityId:""}
     ]:[],
     houseAddons:isHouse?[]:undefined,
+    houseImages:isHouse?{mode:"auto",nightFrom:19,dayFrom:7}:undefined,
     volumeLiters:isTank?1000:undefined
   };
 }
@@ -198,16 +230,29 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
+    if(d.houseImages!==undefined){
+      const im=d.houseImages;
+      if(d.type!=="wohnhaus"||typeof im!=="object"||im===null||
+        (im.day!==undefined&&(typeof im.day!=="string"||!im.day.startsWith("data:image/")||im.day.length>900000))||
+        (im.night!==undefined&&(typeof im.night!=="string"||!im.night.startsWith("data:image/")||im.night.length>900000))||
+        (im.mode!==undefined&&!["auto","day","night"].includes(im.mode))||
+        (im.dayFrom!==undefined&&(!Number.isInteger(im.dayFrom)||im.dayFrom<0||im.dayFrom>23))||
+        (im.nightFrom!==undefined&&(!Number.isInteger(im.nightFrom)||im.nightFrom<0||im.nightFrom>23)))
+        throw Error("Ungültige Tag-/Nachtbilder");
+    }
     if(d.houseAddons!==undefined){
       if(d.type!=="wohnhaus"||!Array.isArray(d.houseAddons)||d.houseAddons.length>35)throw Error("Ungültige Gebäudeelemente");
       const addonIds=new Set<string>();
       for(const a of d.houseAddons){
-        if(!a||typeof a.id!=="string"||addonIds.has(a.id)||!["pv","wallbox","klima","speicher"].includes(a.kind)||
+        if(!a||typeof a.id!=="string"||addonIds.has(a.id)||!["pv","wallbox","klima","speicher","grid","batterie","sensor"].includes(a.kind)||
           typeof a.label!=="string"||!valid(a.x)||!valid(a.y)||a.x<0||a.x>100||a.y<0||a.y>100||
           (a.cols!==undefined&&(!Number.isInteger(a.cols)||a.cols<1||a.cols>12))||
           (a.rows!==undefined&&(!Number.isInteger(a.rows)||a.rows<1||a.rows>8))||
           (a.entityId!==undefined&&typeof a.entityId!=="string")||
-          (a.enabled!==undefined&&typeof a.enabled!=="boolean"))throw Error("Ungültiges Gebäudeelement");
+          (a.enabled!==undefined&&typeof a.enabled!=="boolean")||
+          (a.display!==undefined&&!["value","dot","chart","hidden"].includes(a.display))||
+          (a.size!==undefined&&(!valid(a.size)||a.size<.5||a.size>3)))
+          throw Error("Ungültiges Gebäudeelement");
         addonIds.add(a.id);
       }
     }
@@ -223,6 +268,21 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
         typeof sensor.entityId!=="string"||typeof sensor.label!=="string"||(sensor.display!==undefined&&!["value","dot","chart","hidden"].includes(sensor.display)))throw Error("Ungültiger Temperatursensor");
       sensorIds.add(sensor.id);
+    }
+  }
+  if(p.sidebar!==undefined){
+    const s=p.sidebar;
+    if(!s||!valid(s.width)||s.width<140||s.width>450||!Array.isArray(s.widgets)||s.widgets.length>40||
+      (s.showAuto!==undefined&&typeof s.showAuto!=="boolean"))throw Error("Ungültige Sidebar");
+    const keys=new Set<string>();
+    for(const w of s.widgets){
+      if(!w||typeof w.id!=="string"||keys.has(w.id)||!["device","sensor","text","clock"].includes(w.kind)||
+        typeof w.title!=="string"||w.title.length>100||
+        (w.deviceId!==undefined&&typeof w.deviceId!=="string")||
+        (w.entityId!==undefined&&typeof w.entityId!=="string")||
+        (w.text!==undefined&&(typeof w.text!=="string"||w.text.length>400))||
+        (w.enabled!==undefined&&typeof w.enabled!=="boolean"))throw Error("Ungültiger Sidebar-Block");
+      keys.add(w.id);
     }
   }
   for(const d of p.devices){
