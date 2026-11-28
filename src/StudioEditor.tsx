@@ -37,6 +37,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const [selected,setSelected]=useState<string|null>(null);
   const [selectedLine,setSelectedLine]=useState<string|null>(null);
   const [selectedFreeLine,setSelectedFreeLine]=useState<string|null>(null);
+  const [drawing,setDrawing]=useState(false);
+  const [drawingPoints,setDrawingPoints]=useState<XY[]>([]);
   const [sidebarEditing,setSidebarEditing]=useState(false);
   const [selectedAddon,setSelectedAddon]=useState<string|null>(null);
   const [pending,setPending]=useState<{device:string;port:string}|null>(null);
@@ -160,16 +162,27 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       setMessage("Verbindung erstellt");
     }catch(error){setMessage(error instanceof Error?error.message:"Verbindung nicht möglich");}
   };
-  const selectLine=(lineId:string)=>{setSelectedLine(lineId);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
-  const selectFreeLine=(id:string)=>{setSelectedFreeLine(id);setSelectedLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
-  const addFreeLine=()=>{
-    const house=draft.devices.find(d=>d.type==="wohnhaus");
-    const cx=house?house.x+house.width/2:380,cy=house?house.y+house.height*.58:280;
-    const line:FreeFlowLine={id:id(),name:"Neon-Energieleitung",color:"#6ad9ff",width:3,glow:true,points:[{x:Math.round(cx-120),y:Math.round(cy)},{x:Math.round(cx+120),y:Math.round(cy)}]};
-    update(p=>({...p,freeLines:[...(p.freeLines||[]),line]}));
-    selectFreeLine(line.id);setMessage("Freie Neonleitung: Punkte im Bild ziehen oder rechts neue hinzufügen.");
+  const selectLine=(lineId:string)=>{setDrawing(false);setDrawingPoints([]);setSelectedLine(lineId);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const selectFreeLine=(id:string)=>{setDrawing(false);setDrawingPoints([]);setSelectedFreeLine(id);setSelectedLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const storeDrawnLine=(points:XY[])=>{
+    if(points.length<2)return;
+    const valid=points.slice(0,40).map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));
+    const newLine:FreeFlowLine={id:id(),name:"Neonleitung",color:"#6ad9ff",width:3,glow:true,points:valid};
+    update(p=>({...p,freeLines:[...(p.freeLines||[]),newLine]}));
+    setSelectedFreeLine(newLine.id);setSelectedLine(null);setSelected(null);setDrawing(false);setDrawingPoints([]);
+    setShowInspector(true);
+    setMessage("Neonleitung direkt im Hausbild gezeichnet. Farbe und Stärke rechts einstellen. Danach Speichern.");
   };
-  const chooseDevice=(deviceId:string)=>{setSelected(deviceId);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);setShowInspector(true);};
+  const finishDrawing=()=>{
+    if(drawingPoints.length<2){setMessage("Mindestens zwei Stellen im Bild anklicken oder mit gedrückter Maus eine Linie zeichnen.");return;}
+    storeDrawnLine(drawingPoints);
+  };
+  const enterDrawing=()=>{
+    setDrawing(true);setDrawingPoints([]);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);
+    setPending(null);setSidebarEditing(false);
+    setMessage("ZEICHNEN: Auf das Hausbild klicken für Eckpunkte oder mit gedrückter Maustaste eine Linie frei ziehen. Anschließend „Fertig“.");
+  };
+  const chooseDevice=(deviceId:string)=>{setDrawing(false);setDrawingPoints([]);setSelected(deviceId);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);setShowInspector(true);};
   return <div className="studio-editor">
     <div className="studio-toolbar">
       <div className="studio-toolbar-title"><strong>ENERGY STUDIO</strong><span>EDITOR</span></div>
@@ -177,7 +190,9 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <button title="Komponenten" onClick={()=>setShowPalette(v=>!v)} type="button">＋</button>
       <button title="Eigenschaften" onClick={()=>setShowInspector(v=>!v)} type="button">⚙</button>
       <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
-      <button title="Neon-Energieleitung frei zeichnen" onClick={addFreeLine} type="button">＋ Neonleitung</button>
+      <button title="Im Hausbild frei zeichnen" className={drawing?"studio-active":""} onClick={drawing?()=>{setDrawing(false);setDrawingPoints([]);setMessage("Zeichnen abgebrochen."):null}:enterDrawing} type="button">{drawing?"✕ Zeichnen abbrechen":"✎ Leitung zeichnen"}</button>
+      {drawing&&<button type="button" className="studio-save" onClick={finishDrawing} disabled={drawingPoints.length<2}>✓ Leitung fertig</button>}
+      {drawing&&drawingPoints.length>0&&<button type="button" onClick={()=>setDrawingPoints(p=>p.slice(0,-1))}>↶ Letzter Punkt</button>}
       <button title="Anlage als JSON sichern" onClick={fileDownload} type="button">↓</button>
       <label className="studio-import" title="JSON-Anlage importieren">↑<input type="file" accept=".json,application/json" hidden onChange={e=>{void importFile(e);}}/></label>
       <button title="Neue leere Anlage" type="button" onClick={()=>{if(window.confirm("Arbeitsfläche vollständig leeren? Bestehende Objekte und Leitungen werden entfernt. Erst nach Speichern dauerhaft.")){setDraft({schema:2,name:draft.name,devices:[],lines:[]});setDirty(true);setSelected(null);setSelectedLine(null);setPending(null);setMessage("Leere Anlage");}}}>Neu</button>
@@ -198,11 +213,14 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <main className="studio-workspace">
         <div className="studio-work-header">
           <strong>{draft.name}</strong>
-          <span>{pending?"● Zielanschluss wählen":"Objekte · Neonleitungen · Sensoren ziehen"}</span>
+          <span>{drawing?"Zeichnen: klicken = Eckpunkt · Maus ziehen = Freihand":pending?"● Zielanschluss wählen":"Objekte · Neonleitungen · Sensoren ziehen"}</span>
           {pending&&<button type="button" onClick={()=>{setPending(null);setMessage("Verbindung abgebrochen");}}>Verbindung abbrechen</button>}
         </div>
         <div className="studio-canvas">
           <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine} selectedFreeLine={selectedFreeLine}
+            drawing={drawing} drawingPoints={drawingPoints}
+            onDrawPoint={p=>setDrawingPoints(old=>old.length<40?[...old,p]:old)}
+            onDrawStroke={points=>storeDrawnLine(points)}
             onPickFreeLine={selectFreeLine}
             onMoveFreePoint={(lineId,index,xy)=>update(p=>({...p,freeLines:(p.freeLines||[]).map(l=>l.id===lineId?{...l,points:l.points.map((pt,i)=>i===index?xy:pt)}:l)}))}
             onPickHouseAddon={(deviceId,addonId)=>{setSelected(deviceId);setSelectedAddon(addonId);setSidebarEditing(false);setShowInspector(true);}}
