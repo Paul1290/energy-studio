@@ -137,3 +137,23 @@ ha-card{display:block;overflow:hidden;background:var(--es-bg);color:var(--es-tex
 .es-flow-sidebar-addon b{color:#e6d6ad;font-size:10px;white-space:nowrap}
 .es-flow-sidebar-bottom{color:#536e80;font-size:9px;margin-top:auto;padding-top:13px;letter-spacing:1px}
 @container(max-width:620px){.es-flow-layout{margin:0 8px 8px;display:block}.es-flow-sidebar{width:100%;min-height:unset;max-height:220px;overflow-y:auto;border-right:0;border-bottom:1px solid #30485a}.es-flow-canvas{display:block}.es-flow-canvas .es-diagram{display:block}.es-flow-sidebar-toggle span{display:none}}
+
+/* v0.9 architectural dusk: the building has no distracting rectangle around it */
+:host{--es-bg:#151827;--es-panel:#1c2633;--es-border:#303f50}
+ha-card{background:linear-gradient(140deg,#171927,#141725 65%,#131825);border-color:#292f42}
+.es-flow-layout{border:none;background:transparent;gap:10px;overflow:visible;margin-top:3px}
+.es-flow-canvas{border:0;border-radius:12px;min-width:0;background:radial-gradient(ellipse at 48% 51%,#1b2133 0%,#171827 58%,#131725 100%)}
+.es-flow-canvas .es-diagram{background:transparent;border:0;min-height:320px}
+.es-flow-sidebar{border:1px solid #293749;border-radius:11px;background:linear-gradient(180deg,#1d2636,#151e2c);box-shadow:0 12px 30px #080f1854}
+.es-flow-sidebar-time,.es-flow-sidebar-text{border:1px solid #2b4154;border-radius:9px;background:#1a2939;padding:12px;margin:2px 0}
+.es-flow-sidebar-time{display:flex;align-items:center;gap:7px;color:#a6cad3;font-size:11px}
+.es-flow-sidebar-time strong{margin-left:auto;color:#f5e1ba;font-size:16px}
+.es-flow-sidebar-text strong{font-size:11px;color:#e3edf6}
+.es-flow-sidebar-text p{font-size:11px;color:#b1c3d0;white-space:pre-wrap;line-height:1.55;margin:5px 0 0}
+.es-studio-svg .es-studio-object-view{transition:filter .15s ease}
+.es-flow-canvas .es-studio-svg{max-height:620px}
+@container(max-width:620px){
+  .es-flow-layout{overflow:hidden;gap:0}
+  .es-flow-sidebar{width:100%!important;border-radius:9px 9px 0 0;max-height:270px}
+  .es-flow-canvas .es-diagram{min-height:180px}
+}

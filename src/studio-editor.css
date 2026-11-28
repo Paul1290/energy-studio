@@ -106,3 +106,20 @@
 .studio-addon{background:#152a38;border-radius:9px;padding:10px}
 .studio-addon>label,.studio-addon>.studio-columns{display:flex;margin-top:8px}
 .studio-addon>.studio-columns{gap:6px}
+
+/* v0.9: asset uploads and sidebar block designer */
+.studio-editor{background:#121928}
+.studio-toolbar{background:#192534}
+.studio-editor button.studio-active{color:#c8f2e7;border-color:#528d82;background:#24453f}
+.studio-editor input[type=file]{font-size:10px;min-width:0;padding:7px;background:#172b38;cursor:pointer}
+.studio-editor input[type=color]{height:38px;cursor:pointer;padding:3px;background:#162737}
+.studio-editor textarea{min-width:0;width:100%;background:#121f2c;color:#e3edf6;border:1px solid #405b72;border-radius:6px;padding:8px;resize:vertical;font:inherit}
+.studio-image-loaded{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:10px;color:#9be0c3}
+.studio-image-loaded button{font-size:10px;padding:6px}
+.studio-house-settings{background:#172a38;border-color:#34546a}
+.studio-sidebar-editor .studio-subpanel{background:#1b2f3e;border:1px solid #395366}
+.studio-sidebar-editor .studio-subhead{justify-content:space-between}
+.studio-house-settings>strong{font-size:12px}
+.studio-house-settings>small{font-size:10px;line-height:1.6}
+.es-studio-svg.editing{background:radial-gradient(ellipse at center,#1d2333 0%,#141826 75%)}
+.studio-canvas{background:radial-gradient(ellipse at center,#1c2030,#111522)}
