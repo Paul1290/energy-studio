@@ -1,0 +1,157 @@
+import React, { useRef } from "react";
+import { TEMPLATES } from "./model";
+import {
+  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type XY,
+  linePoints, nearestFraction, portPoint, readTemperature, temperatureColor
+} from "./studio-model";
+
+interface Props {
+  plant: StudioPlant;
+  states?: Record<string,{state:string}>;
+  editing?: boolean;
+  selectedDevice?: string|null;
+  selectedLine?: string|null;
+  onPickDevice?:(id:string)=>void;
+  onPickPort?:(deviceId:string,portId:string)=>void;
+  onPickLine?:(id:string)=>void;
+  onPickLineSensor?:(lineId:string,sensorId:string)=>void;
+  onMoveDevice?:(id:string,x:number,y:number)=>void;
+  onResizeDevice?:(id:string,width:number,height:number)=>void;
+  onMoveWaypoint?:(lineId:string,index:number,p:XY)=>void;
+  onAddWaypoint?:(lineId:string,p:XY)=>void;
+}
+const W=1100,H=710;
+type Drag = {type:"device"|"resize"|"waypoint";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number};
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+const uid=(s:string)=>s.replace(/[^\w-]/g,"_");
+
+function sensorName(entityId:string,states:Props["states"]):string {
+  const reading=readTemperature(states,entityId);
+  return reading===null?"–":reading.toFixed(1).replace(/\.0$/,"")+"°";
+}
+function TemperatureTank({device,index,states}:{device:StudioDevice;index:number;states:Props["states"]}) {
+  const grad="es-gradient-"+index;
+  const readings=device.temperatures
+    .map(t=>({height:t.height,value:readTemperature(states,t.entityId),id:t.id,label:t.label}))
+    .sort((a,b)=>a.height-b.height);
+  const known=readings.filter(t=>t.value!==null);
+  const tankHeight=device.height-35;
+  return <g>
+    <defs>
+      <linearGradient id={grad} x1="0" x2="0" y1="0" y2="1">
+        {known.length===0?
+          <><stop offset="0%" stopColor="#526879"/><stop offset="100%" stopColor="#32495e"/></>
+          : known.length===1?
+          <><stop offset="0%" stopColor={temperatureColor(known[0].value!)}/><stop offset="100%" stopColor={temperatureColor(known[0].value!)}/></>
+          :<>{known[0].height>0&&<stop offset="0%" stopColor={temperatureColor(known[0].value!)}/>}
+            {known.map(t=><stop key={t.id} offset={t.height+"%"} stopColor={temperatureColor(t.value!)}/>)}
+            {known[known.length-1].height<100&&<stop offset="100%" stopColor={temperatureColor(known[known.length-1].value!)}/>}</>}
+      </linearGradient>
+      <linearGradient id={"es-steel-"+index}><stop stopColor="#475869"/><stop offset=".45" stopColor="#a1b0bd"/><stop offset="1" stopColor="#485968"/></linearGradient>
+    </defs>
+    <rect x={device.width*.27} y="12" width={device.width*.46} height={tankHeight} rx="9" fill={"url(#es-steel-"+index+")"}/>
+    <rect x={device.width*.32} y="16" width={device.width*.36} height={tankHeight-8} rx="4" fill={"url(#"+grad+")"}/>
+    <ellipse cx={device.width*.5} cy="15" rx={device.width*.23} ry="7" fill="#9fafbb"/>
+    <ellipse cx={device.width*.5} cy={12+tankHeight} rx={device.width*.23} ry="7" fill="#425b73"/>
+    {readings.map(t=><g key={t.id} transform={`translate(${device.width*.5},${16+t.height/100*(tankHeight-8)})`}>
+      <path d={`M-${device.width*.2} 0H${device.width*.2}`} stroke="#fff" strokeOpacity=".22" strokeDasharray="3 4"/>
+      <text x="0" y="-3" textAnchor="middle" fill="#fff" stroke="#1b2633" strokeWidth="2.4" paintOrder="stroke" fontWeight="bold" fontSize={Math.max(9,Math.min(14,device.width*.115))}>{sensorName(t.id?device.temperatures.find(p=>p.id===t.id)?.entityId||"":"",states)}</text>
+    </g>)}
+  </g>;
+}
+function Equipment({device,states,index}:{device:StudioDevice;states:Props["states"];index:number}) {
+  const type=TEMPLATES.find(t=>t.id===device.type);
+  const tank=device.type==="schichtspeicher"||device.type==="warmwasserspeicher";
+  const icon=type?.kind==="electric"?"⚡":type?.kind==="heat"?"♨":type?.kind==="hydraulic"?"↻":"⌂";
+  const value=readTemperature(states,device.entityId||"");
+  return <g>
+    <rect width={device.width} height={device.height} rx="12" fill="#233344" fillOpacity=".42" stroke="#7890a3" strokeOpacity=".20"/>
+    {tank?<TemperatureTank device={device} states={states} index={index}/>:<g>
+      <rect x={device.width*.28} y="12" width={device.width*.44} height={Math.max(31,device.height*.44)} rx="10" fill={type?.kind==="electric"?"#625832":"#54473f"} fillOpacity=".7"/>
+      <text x={device.width/2} y={device.height*.34} fill="#e1c192" fontSize={Math.max(24,Math.min(43,device.width*.28))} textAnchor="middle">{icon}</text>
+    </g>}
+    <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
+    <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#a9bfd0" fontSize="11">{value===null?"":value.toFixed(1)+" °C"}</text>
+  </g>;
+}
+export function StudioDiagram({
+  plant,states,editing=false,selectedDevice,selectedLine,
+  onPickDevice,onPickPort,onPickLine,onPickLineSensor,onMoveDevice,onResizeDevice,onMoveWaypoint,onAddWaypoint
+}:Props){
+  const svgRef=useRef<SVGSVGElement|null>(null);
+  const drag=useRef<Drag|null>(null);
+  function point(evt:React.PointerEvent<SVGSVGElement>):XY|null{
+    const matrix=svgRef.current?.getScreenCTM();
+    if(!matrix||!svgRef.current)return null;
+    const p=svgRef.current.createSVGPoint();
+    p.x=evt.clientX;p.y=evt.clientY;
+    const result=p.matrixTransform(matrix.inverse());
+    return{x:result.x,y:result.y};
+  }
+  function begin(e:React.PointerEvent,id:string,type:Drag["type"],index?:number){
+    if(!editing)return;
+    e.stopPropagation();
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    if(!p)return;
+    const d=plant.devices.find(d=>d.id===id);
+    const line=plant.lines.find(l=>l.id===id);
+    if(type==="device")onPickDevice?.(id);
+    drag.current={type,id,index,start:p,
+      origin:type==="waypoint"?(line?.waypoints[index||0]||p):{x:d?.x||0,y:d?.y||0},
+      width:d?.width,height:d?.height};
+    svgRef.current?.setPointerCapture(e.pointerId);
+  }
+  function move(e:React.PointerEvent<SVGSVGElement>){
+    const active=drag.current,p=point(e);
+    if(!active||!p)return;
+    const dx=p.x-active.start.x,dy=p.y-active.start.y;
+    if(active.type==="device")onMoveDevice?.(active.id,clamp(active.origin.x+dx,0,W-60),clamp(active.origin.y+dy,0,H-60));
+    if(active.type==="resize")onResizeDevice?.(active.id,clamp((active.width||120)+dx,65,420),clamp((active.height||130)+dy,70,440));
+    if(active.type==="waypoint"&&active.index!==undefined)onMoveWaypoint?.(active.id,active.index,{x:clamp(active.origin.x+dx,0,W),y:clamp(active.origin.y+dy,0,H)});
+  }
+  function stop(e:React.PointerEvent<SVGSVGElement>){
+    drag.current=null;
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+  }
+  return <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={"es-studio-svg"+(editing?" editing":"")} aria-label="Energy Studio Anlagenübersicht"
+    onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
+    <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern></defs>
+    {editing&&<rect width={W} height={H} fill="url(#es-studio-grid)"/>}
+    {plant.lines.map(line=>{
+      const points=linePoints(plant,line);
+      if(points.length<2)return null;
+      const coords=points.map(p=>`${p.x},${p.y}`).join(" ");
+      const stroke=line.medium==="electric"?"#dfbf75":line.role==="return"?"#4f93ca":"#dd6855";
+      return <g key={line.id} className={editing?"es-studio-line-edit":""}>
+        {editing&&<polyline points={coords} fill="none" stroke="transparent" strokeWidth={Math.max(18,line.width+13)} strokeLinejoin="round" strokeLinecap="round" onPointerDown={e=>{e.stopPropagation();onPickLine?.(line.id);}} onDoubleClick={e=>{if(!onAddWaypoint)return;const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);if(p)onAddWaypoint(line.id,p);}}/>}
+        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        {line.sensors.map(s=>{
+          const p=nearestFraction(points,s.position);
+          const val=readTemperature(states,s.entityId);
+          return <g key={s.id} transform={`translate(${p.x},${p.y})`} onPointerDown={e=>{if(!editing)return;e.stopPropagation();onPickLine?.(line.id);onPickLineSensor?.(line.id,s.id);}} className={editing?"es-studio-sensor-edit":""}>
+            <circle r="9" fill="#1e3346" stroke="#d7e5ef" strokeWidth="1.8"/>
+            <circle r="3" fill={val===null?"#9eb1c5":temperatureColor(val)}/>
+            <text x="0" y="-14" fontSize="12" fill="#dae7f2" stroke="#152232" strokeWidth="3" paintOrder="stroke" textAnchor="middle">{val===null?s.label:val.toFixed(1)+"°C"}</text>
+          </g>;
+        })}
+        {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
+      </g>;
+    })}
+    {plant.devices.map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":""}>
+      <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
+      <Equipment device={d} states={states} index={i}/>
+      {editing&&<rect width={d.width} height={d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
+      {editing&&d.ports.map(port=>{
+        const pt=portPoint(d,port);
+        return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" onPointerDown={e=>{e.stopPropagation();onPickPort?.(d.id,port.id);}}>
+          <circle r="11" fill="transparent" />
+          <circle r="6" fill={port.medium==="electric"?"#e1ba72":port.role==="return"?"#58a1db":"#e36c57"} stroke="#122232" strokeWidth="2"/>
+        </g>;
+      })}
+      {editing&&selectedDevice===d.id&&<g style={{cursor:"nwse-resize"}} onPointerDown={e=>begin(e,d.id,"resize")}>
+        <rect x={d.width-14} y={d.height-14} width="23" height="23" rx="4" fill="#e4bd76" stroke="#162636" strokeWidth="2"/>
+        <path d={`M${d.width-9} ${d.height+2}l11 -11 M${d.width-2} ${d.height+2}l4 -4`} stroke="#162636" strokeWidth="2"/>
+      </g>}
+    </g>)}
+  </svg>;
+}
