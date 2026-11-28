@@ -84,7 +84,8 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
   const isTank=type==="schichtspeicher"||type==="warmwasserspeicher";
   const isBuilding=type==="gebaude";
   return {
-    id:uid(),type,name:name||tpl.label,x,y,width:isBuilding?360:isTank?118:140,height:isBuilding?290:isTank?190:130,
+    id:uid(),type,name:name||tpl.label,x,y,width:isBuilding?360:isTank?118:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
+    height:isBuilding?290:isTank?190:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
     ports:createPorts(type),
     temperatures:isTank?[
       {id:"top",label:"Oben",height:8,entityId:""},
