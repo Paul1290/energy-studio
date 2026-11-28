@@ -1,0 +1,13 @@
+{
+  "domain": "energy_studio",
+  "name": "Energy Studio",
+  "version": "0.7.0",
+  "documentation": "https://github.com/Paul1290/energy-studio",
+  "dependencies": [
+    "websocket_api"
+  ],
+  "codeowners": [],
+  "requirements": [],
+  "iot_class": "local_push",
+  "integration_type": "helper"
+}
