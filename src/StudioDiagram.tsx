@@ -82,7 +82,7 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
   const value=readTemperature(states,device.entityId||"");
   if(building&&device.type==="gebaude")return <EquipmentArt device={device}/>;
   if(building&&device.type==="wohnhaus")return <g>
-    <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox="0 0 360 236" preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:360,height:236}}/></svg>
+    <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox="0 0 370 280" preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:370,height:280}}/></svg>
     <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>
   </g>;
   if(["temperatursensor","messwertanzeige","statusanzeige"].includes(device.type)){
