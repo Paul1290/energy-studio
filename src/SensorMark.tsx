@@ -6,13 +6,14 @@ interface Props {entityId:string; label:string; display?:SensorDisplay; hass?:Se
 export function SensorMark({entityId,label,display="value",hass,onOpen,insideTank=false}:Props){
   const [values,setValues]=React.useState<number[]>([]);
   React.useEffect(()=>{
-    if(display!=="chart"||!entityId||!hass?.callApi)return;
+    const callApi=hass?.callApi;
+    if(display!=="chart"||!entityId||!callApi)return;
     let cancelled=false;
     const run=async()=>{
       try{
         const end=new Date(),start=new Date(end.getTime()-6*3600000);
         const path="history/period/"+encodeURIComponent(start.toISOString())+"?filter_entity_id="+encodeURIComponent(entityId)+"&end_time="+encodeURIComponent(end.toISOString())+"&minimal_response&no_attributes";
-        const data=await hass.callApi<{state:string}[][]>("GET",path);
+        const data=await callApi<{state:string}[][]>("GET",path);
         const nums=(data?.[0]||[]).map(d=>Number(d.state)).filter(Number.isFinite);
         if(!cancelled)setValues(nums.filter((_,i)=>i%Math.max(1,Math.floor(nums.length/30))===0).slice(-32));
       }catch{if(!cancelled)setValues([]);}
