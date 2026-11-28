@@ -5,26 +5,23 @@ import { SensorDetails, type SensorFocus, type SensorHass } from "./SensorDetail
 import { StudioDiagram } from "./StudioDiagram";
 import { StudioEditor } from "./StudioEditor";
 import {
-  DEFAULT_PLANT, migrateLegacy, parseStudioPlant, readTemperature,
+  DEFAULT_PLANT, migrateLegacy, parseStudioPlant,
   type StudioPlant
 } from "./studio-model";
-import { DEMO, TEMPLATES, validate, type Plant } from "./model";
+import { DEMO, validate, type Plant } from "./model";
 import styles from "./card.css?inline";
 import editorStyles from "./studio-editor.css?inline";
 
-type View = "overview" | "heat" | "electric";
 interface CardConfig {
   type: string;
   title?: string;
-  view?: View;
+  view?: string; // legacy: ignored
   project_id?: string;
   plant?: Plant; // backwards-compatible existing card config
   entity_bindings?: Record<string,string>;
 }
 interface HassState {state:string; attributes?:{unit_of_measurement?:string;friendly_name?:string}}
-interface HassLike {states:Record<string,HassState>;user?:{is_admin?:boolean}}
-const VIEWS:View[]=["overview","heat","electric"];
-const labels:Record<View,string>={overview:"Übersicht",heat:"Heizung",electric:"Elektrik"};
+interface HassLike {states:Record<string,HassState>;user?:{is_admin?:boolean};callWS?:<T=unknown>(message:Record<string,unknown>)=>Promise<T>}
 function storageKey(config:CardConfig){
   return "energy-studio-project-v2:"+(config.project_id||"main");
 }
@@ -71,46 +68,59 @@ function getValue(hass:HassLike|undefined,id:string):string{
   return state.state+(state.attributes?.unit_of_measurement?" "+state.attributes.unit_of_measurement:"");
 }
 function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
-  const view=config.view||"overview";
   const [focus,setFocus]=React.useState<SensorFocus|null>(null);
   const [plant,setPlant]=React.useState<StudioPlant>(()=>getDraft(config));
   const [edit,setEdit]=React.useState(false);
   const [status,setStatus]=React.useState("");
+  const [backend,setBackend]=React.useState<"loading"|"connected"|"local">("loading");
+  const revision=React.useRef(0);
   const dialog=React.useRef<HTMLDialogElement|null>(null);
   const project=config.project_id||"main";
-  React.useEffect(()=>{setPlant(getDraft(config));},[project]);
   React.useEffect(()=>{
-    const reload=(event:Event)=>{
-      if(event.type==="storage"){
-        if((event as StorageEvent).key!==storageKey(config))return;
-      }else if((event as CustomEvent<{key:string}>).detail?.key!==storageKey(config))return;
-      setPlant(getDraft(config));
-    };
-    window.addEventListener("storage",reload);
-    window.addEventListener("energy-studio-plant-updated",reload);
-    return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("energy-studio-plant-updated",reload);};
-  },[project]);
+    let active=true;
+    const fallback=getDraft(config);
+    setPlant(fallback);
+    setBackend("loading");
+    revision.current=0;
+    const api=hass?.callWS;
+    if(!api){setBackend("local");return;}
+    api<{plant:StudioPlant|null;revision:number}>({type:"energy_studio/get_plant",project_id:project})
+      .then(reply=>{
+        if(!active)return;
+        revision.current=reply.revision;
+        if(reply.plant)setPlant(parseStudioPlant(reply.plant));
+        setBackend("connected");
+        if(!reply.plant&&fallback.devices.length>0)setStatus("Lokaler Entwurf erkannt. Über Bearbeiten → Speichern in Home Assistant übernehmen.");
+        else setStatus("");
+      }).catch(()=>{
+        if(!active)return;
+        setBackend("local");
+        setStatus("Home-Assistant-Speicherung nicht aktiv. Änderungen werden nur im Browser gesichert.");
+      });
+    return ()=>{active=false;};
+  },[project,hass?.callWS]);
   React.useEffect(()=>{
     const d=dialog.current;if(!d)return;
     if(edit&&!d.open)d.showModal();
     if(!edit&&d.open)d.close();
   },[edit]);
-  // Page assignments are explicit; no implicit category-based hiding.
-  const filtered=plant.devices.filter(device=>!device.views||device.views.includes(view));
-  const visibleIds=new Set(filtered.map(d=>d.id));
-  const displayPlant:StudioPlant={...plant,devices:filtered,lines:plant.lines.filter(l=>visibleIds.has(l.fromId)&&visibleIds.has(l.toId))};
-  const save=(updated:StudioPlant)=>{
+  const displayPlant=plant;
+  const save=async(updated:StudioPlant)=>{
     const checked=parseStudioPlant(updated);
-    try {
-      localStorage.setItem(storageKey(config),JSON.stringify(checked));
+    const api=hass?.callWS;
+    if(api&&backend==="connected"){
+      const result=await api<{revision:number}>({
+        type:"energy_studio/save_plant",project_id:project,plant:checked,revision:revision.current
+      });
+      revision.current=result.revision;
       setPlant(checked);
-      window.dispatchEvent(new CustomEvent("energy-studio-plant-updated",{detail:{key:storageKey(config)}}));
-      setStatus("Lokaler Entwurf gespeichert. JSON als Sicherung exportieren; andere Geräte werden noch nicht synchronisiert.");
-    }catch(error){
-      console.error("Energy Studio: Browser-Speichern fehlgeschlagen",error);
-      setStatus("Speichern im Browser fehlgeschlagen. Anlage vor dem Schließen als JSON exportieren.");
-      throw error;
+      try{localStorage.setItem(storageKey(config),JSON.stringify(checked));}catch{ /* HA remains authoritative */ }
+      setStatus("In Home Assistant gespeichert · auf anderen Geräten verfügbar.");
+      return;
     }
+    localStorage.setItem(storageKey(config),JSON.stringify(checked));
+    setPlant(checked);
+    setStatus("Nur lokal gespeichert. Für Gerätesynchronisation Energy-Studio-Integration in HA installieren.");
   };
   const canEdit=hass?.user?.is_admin!==false;
   return React.createElement("ha-card",null,<div className="es-wrap">
@@ -120,14 +130,14 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
         {canEdit&&<button type="button" className="es-open-editor" onClick={()=>setEdit(true)}><Pencil size={14}/> Bearbeiten</button>}
       </div>
     </div>
-    <div className="es-page-name">{labels[view]}</div>
-    {filtered.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
-    {filtered.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus}/></div>}
-    {filtered.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
+    <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA gespeichert":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
+    {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
+    {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus}/></div>}
+    {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
     {status&&<div className="es-hint">{status}</div>}
     {focus&&<SensorDetails sensor={focus} hass={hass as SensorHass|undefined} onClose={()=>setFocus(null)}/>}
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
-      {edit&&<StudioEditor key={project+view} plant={plant} states={hass?.states} view={view} onSave={save} onClose={()=>setEdit(false)}/>}
+      {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
     </dialog>
   </div>);
 }
@@ -147,14 +157,13 @@ class EnergyStudioCard extends HTMLElement {
   }
   setConfig(config:CardConfig){
     if(!config||config.type!=="custom:energy-studio-card")throw Error("Energy Studio: ungültiger Kartentyp");
-    if(config.view&&!VIEWS.includes(config.view))throw Error("Energy Studio: unbekannte Ansicht");
     this.config={...config};this.render();
   }
   set hass(value:HassLike){this.homeAssistant=value;this.render();}
   private render(){this.root.render(<CardApp config={this.config} hass={this.homeAssistant}/>);}
   getCardSize(){return 6;}
   getLayoutOptions(){return {grid_columns:12,grid_rows:6,min_grid_columns:4,min_grid_rows:3};}
-  static getStubConfig():CardConfig{return {type:"custom:energy-studio-card",title:"Energy Studio",view:"overview",project_id:"main"};}
+  static getStubConfig():CardConfig{return {type:"custom:energy-studio-card",title:"Energy Studio",project_id:"anlage_"+Math.random().toString(36).slice(2,10)};}
   static getConfigElement(){return document.createElement("energy-studio-card-editor");}
 }
 class EnergyStudioCardEditor extends HTMLElement {
@@ -175,14 +184,13 @@ class EnergyStudioCardEditor extends HTMLElement {
     const field=(labelText:string,value:string,values:string[]|undefined,onChange:(v:string)=>void)=>{
       const label=document.createElement("label");label.textContent=labelText;root.append(label);
       const input=values?document.createElement("select"):document.createElement("input");
-      if(values)for(const value of values){const option=document.createElement("option");option.value=value;option.textContent=labels[value as View]||value;input.append(option);}
+      if(values)for(const value of values){const option=document.createElement("option");option.value=value;option.textContent=value;input.append(option);}
       input.value=value;input.addEventListener("change",()=>onChange(input.value));root.append(input);
     };
     field("Titel",this.config.title||"Energy Studio",undefined,title=>this.update({title}));
-    field("Startansicht",this.config.view||"overview",VIEWS,view=>this.update({view:view as View}));
-    field("Lokales Anlagenprofil (Browser)",this.config.project_id||"main",undefined,project_id=>this.update({project_id}));
+    field("Anlagen-ID (für jede Karte verschieden)",this.config.project_id||"main",undefined,project_id=>this.update({project_id}));
     const tip=document.createElement("small");
-    tip.textContent="Der große Anlageneditor öffnet sich direkt über „Bearbeiten“ auf der Karte. Einstellungen werden vorläufig nur in diesem Browser gespeichert, nicht dauerhaft im Home-Assistant-Dashboard.";
+    tip.textContent="Der Editor öffnet sich direkt in der Karte. Mit installierter Energy-Studio-HA-Integration werden Änderungen zentral in Home Assistant gespeichert.";
     root.append(tip);
     this.append(root);
   }
@@ -198,4 +206,4 @@ if(!customElements.get("energy-studio-card"))customElements.define("energy-studi
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="energy-studio-card"))window.customCards.push({type:"energy-studio-card",name:"Energy Studio",description:"Modulare Energie- und Wärmeübersicht",preview:true});
-console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.6");
+console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.7");
