@@ -75,3 +75,10 @@
 .studio-setting-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#243648;border:1px solid #3c5269;border-radius:8px}.studio-setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#7cadcf}
 .studio-inspector h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#91aac0}
 .studio-inspector-form{gap:10px}
+
+.studio-accordion{border:1px solid #40596e;background:#203246;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.studio-accordion>summary{cursor:pointer;list-style:none;padding:7px 4px;font-weight:650;color:#d4e5f1}
+.studio-accordion>summary::-webkit-details-marker{display:none}
+.studio-accordion>summary:after{content:"⌄";float:right;color:#9eb6c8}
+.studio-accordion[open]>summary:after{content:"⌃"}
+.studio-accordion>button{margin:5px 0}
