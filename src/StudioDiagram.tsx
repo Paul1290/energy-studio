@@ -82,14 +82,14 @@ function TemperatureTank({device,index,states,hass,onOpenSensor}:{device:StudioD
     </g>)}
   </g>;
 }
-function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;states:Props["states"];index:number;hass?:SensorHass;onOpenSensor?:Props["onOpenSensor"]}) {
+function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device:StudioDevice;states:Props["states"];index:number;hass?:SensorHass;onOpenSensor?:Props["onOpenSensor"];editing?:boolean}) {
   const tank=device.type==="schichtspeicher"||device.type==="warmwasserspeicher";
   const building=device.type==="gebaude"||device.type==="wohnhaus";
   const value=readTemperature(states,device.entityId||"");
   if(building&&device.type==="gebaude")return <EquipmentArt device={device}/>;
   if(building&&device.type==="wohnhaus")return <g>
     <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox={device.houseImages?.day||device.houseImages?.night?"0 0 480 280":"0 0 370 280"} preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:370,height:280}}/></svg>
-    <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>
+    {editing&&<text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>}
   </g>;
   if(["temperatursensor","messwertanzeige","statusanzeige"].includes(device.type)){
     const state=device.entityId?states?.[device.entityId]?.state:undefined;
@@ -128,6 +128,26 @@ export function StudioDiagram({
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
   const [wire,setWire]=useState<{from:XY;to:XY}|null>(null);
+  // In view mode frame the user's actual scene, not an always-empty 1100x710
+  // editor canvas. Editor stays fixed so device coordinates never change.
+  const sceneViewBox=React.useMemo(()=>{
+    if(editing||!plant.devices.length)return `0 0 ${W} ${H}`;
+    const xs:number[]=[],ys:number[]=[];
+    for(const d of plant.devices){
+      xs.push(d.x,d.x+d.width);ys.push(d.y,d.y+d.height);
+    }
+    for(const l of plant.lines){
+      for(const p of linePoints(plant,l)){xs.push(p.x);ys.push(p.y);}
+    }
+    for(const l of plant.freeLines||[]){
+      for(const p of l.points){xs.push(p.x);ys.push(p.y);}
+    }
+    if(!xs.length)return `0 0 ${W} ${H}`;
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const spanX=Math.max(300,maxX-minX),spanY=Math.max(240,maxY-minY);
+    const padX=Math.max(45,spanX*.11),padY=Math.max(44,spanY*.14);
+    return `${minX-padX} ${minY-padY} ${spanX+padX*2} ${spanY+padY*2}`;
+  },[editing,plant]);
   function point(evt:React.PointerEvent<SVGSVGElement>):XY|null{
     const matrix=svgRef.current?.getScreenCTM();
     if(!matrix||!svgRef.current)return null;
@@ -249,14 +269,14 @@ export function StudioDiagram({
     drag.current=null;
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
-  return <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={"es-studio-svg"+(editing?" editing":"")} aria-label="Energy Studio Anlagenübersicht"
+  return <svg ref={svgRef} viewBox={sceneViewBox} preserveAspectRatio="xMidYMid meet" className={"es-studio-svg"+(editing?" editing":"")} aria-label="Energy Studio Anlagenübersicht"
     onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
     <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern><filter id="es-flow-glow"><feGaussianBlur stdDeviation="3" /></filter></defs>
     {editing&&<rect width={W} height={H} fill="url(#es-studio-grid)"/>}
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
     {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
-      <Equipment device={d} states={states} index={i} hass={hass} onOpenSensor={editing?undefined:onOpenSensor}/>
+      <Equipment device={d} states={states} index={i} hass={hass} editing={editing} onOpenSensor={editing?undefined:onOpenSensor}/>
       {editing&&<rect x="0" y="0" width={d.width} height={d.type==="gebaude"?87:d.type==="wohnhaus"?d.height: d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
