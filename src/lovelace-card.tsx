@@ -76,6 +76,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   const [edit,setEdit]=React.useState(false);
   const [status,setStatus]=React.useState("");
   const [backend,setBackend]=React.useState<"loading"|"connected"|"local">("loading");
+  const [needsImport,setNeedsImport]=React.useState(false);
   const revision=React.useRef(0);
   const dialog=React.useRef<HTMLDialogElement|null>(null);
   const project=config.project_id||"main";
@@ -84,6 +85,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     const fallback=getDraft(config);
     setPlant(fallback);
     setBackend("loading");
+    setNeedsImport(false);
     revision.current=0;
     const api=hass?.callWS;
     if(!api){setBackend("local");return;}
@@ -92,6 +94,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
         if(!active)return;
         revision.current=reply.revision;
         if(reply.plant)setPlant(parseStudioPlant(reply.plant));
+        setNeedsImport(!reply.plant&&fallback.devices.length>0);
         setBackend("connected");
         if(!reply.plant&&fallback.devices.length>0)setStatus("Lokaler Entwurf erkannt. Über Bearbeiten → Speichern in Home Assistant übernehmen.");
         else setStatus("");
@@ -123,6 +126,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
       });
       revision.current=result.revision;
       setPlant(checked);
+      setNeedsImport(false);
       try{localStorage.setItem(storageKey(config),JSON.stringify(checked));}catch{ /* HA remains authoritative */ }
       setStatus("In Home Assistant gespeichert · auf anderen Geräten verfügbar.");
       return;
@@ -139,7 +143,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
         {canEdit&&<button type="button" className="es-open-editor" onClick={()=>setEdit(true)}><Pencil size={14}/> Bearbeiten</button>}
       </div>
     </div>
-    <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA gespeichert":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
+    <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA verbunden":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
     {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
     {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus} onOpenDevice={setObjectId}/></div>}
     {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
@@ -150,7 +154,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     </dialog>
     {focus&&<SensorDetails sensor={focus} hass={hass as SensorHass|undefined} onClose={()=>setFocus(null)}/>}
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
-      {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
+      {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} forceSave={needsImport} onSave={save} onClose={()=>setEdit(false)}/>}
     </dialog>
   </div>);
 }
