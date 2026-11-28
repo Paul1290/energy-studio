@@ -12,6 +12,7 @@ interface Props {
   states?: Record<string,{state:string}>;
   hass?: SensorHass;
   onOpenSensor?:(focus:SensorFocus)=>void;
+  onOpenDevice?:(id:string)=>void;
   editing?: boolean;
   selectedDevice?: string|null;
   selectedLine?: string|null;
@@ -104,7 +105,7 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
   </g>;
 }
 export function StudioDiagram({
-  plant,states,hass,onOpenSensor,editing=false,selectedDevice,selectedLine,
+  plant,states,hass,onOpenSensor,onOpenDevice,editing=false,selectedDevice,selectedLine,
   onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
@@ -222,7 +223,7 @@ export function StudioDiagram({
       </g>;
     })}
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
-    {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":""}>
+    {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
       <Equipment device={d} states={states} index={i} hass={hass} onOpenSensor={editing?undefined:onOpenSensor}/>
       {editing&&<rect x={d.type==="gebaude"?0:0} y={0} width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
