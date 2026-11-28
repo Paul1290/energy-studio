@@ -33,3 +33,13 @@ ha-card{display:block;overflow:hidden;background:var(--es-bg);color:var(--es-tex
 .es-editor input,.es-editor select{width:100%;border:1px solid #53677d;background:#101c29;color:#eaf2f8;padding:9px;border-radius:7px;font:inherit}
 .es-editor small{display:block;margin:10px 0;color:#9badbe}
 @container(max-width:520px){.es-diagram{display:none}.es-mobile{display:block}.es-head{padding:13px 14px}.es-tabs{padding:0 14px 10px}.es-kpis{padding:0 14px 12px;gap:6px}.es-kpi{padding:9px}.es-kpi-value{font-size:14px}.es-brand{font-size:11px}.es-status{font-size:10px}.es-hint{padding:0 14px 12px}}
+
+.es-line-return{fill:none;stroke:var(--es-cold);stroke-width:3}
+.es-card-config{background:#121c29;color:#e5edf5;padding:12px;border-radius:8px;font:12px Inter,Roboto,Arial,sans-serif}
+.es-card-config>strong{display:block;margin:4px 0 12px;font-size:14px}
+.es-card-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.es-card-fields label{color:#acbdcd;font-size:11px}
+.es-card-fields input,.es-card-fields select{display:block;width:100%;margin-top:5px;padding:8px;background:#1d2b3a;color:#e5edf5;border:1px solid #42596f;border-radius:6px}
+.es-config-help,.es-config-feedback{color:#aabed0;font-size:11px;line-height:1.55}
+.es-config-feedback{color:#81d1ab}
+@media(max-width:520px){.es-card-fields{grid-template-columns:1fr}}

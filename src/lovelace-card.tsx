@@ -1,7 +1,9 @@
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BatteryCharging, Flame, Sun, Zap } from "lucide-react";
-import { DEMO, TEMPLATES, type Device } from "./model";
+import { DEMO, TEMPLATES, validate, type Device, type Plant } from "./model";
+import { PlantEditor } from "./PlantEditor";
+import editorStyles from "./plant-editor.css?inline";
 import styles from "./card.css?inline";
 
 type View = "overview" | "heat" | "electric";
@@ -10,6 +12,7 @@ interface CardConfig {
   title?: string;
   view?: View;
   entity_bindings?: Record<string,string>;
+  plant?: Plant;
 }
 interface HassState { state: string; attributes?: { unit_of_measurement?: string; friendly_name?: string } }
 interface HassLike { states: Record<string,HassState> }
@@ -21,15 +24,18 @@ function formatEntity(hass:HassLike|undefined, id:string|undefined):string {
   if(!item||["unknown","unavailable"].includes(item.state))return "–";
   return item.state + (item.attributes?.unit_of_measurement ? " "+item.attributes.unit_of_measurement:"");
 }
-function displayDevices(view:View):Device[]{
-  return DEMO.devices.filter(d=>view==="overview" || (view==="electric"
+function displayDevices(view:View,plant:Plant):Device[]{
+  return plant.devices.filter(d=>view==="overview" || (view==="electric"
     ? TEMPLATES.find(t=>t.id===d.type)?.kind==="electric"
     : TEMPLATES.find(t=>t.id===d.type)?.kind==="heat" || TEMPLATES.find(t=>t.id===d.type)?.kind==="hydraulic"));
 }
-function PlantGraphic({devices,hass,config}:{devices:Device[];hass?:HassLike;config:CardConfig}){
+function PlantGraphic({devices,hass,config,plant}:{devices:Device[];hass?:HassLike;config:CardConfig;plant:Plant}){
   const ids=new Set(devices.map(d=>d.id));
-  const links=DEMO.pipes.filter(edge=>ids.has(edge.source)&&ids.has(edge.target));
-  const value=(id:string)=>formatEntity(hass,config.entity_bindings?.[id]);
+  const links=plant.pipes.filter(edge=>ids.has(edge.source)&&ids.has(edge.target));
+  const value=(id:string)=>{
+    const device=plant.devices.find(d=>d.id===id);
+    return formatEntity(hass,device?.bindings?.primary || config.entity_bindings?.[id]);
+  };
   return <div className="es-diagram"><svg viewBox="0 0 850 620" role="img" aria-label="Grafische Anlagenübersicht">
     <defs>
       <linearGradient id="es-tank" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#e39561"/><stop offset=".5" stopColor="#c5a16b"/><stop offset="1" stopColor="#4a80ad"/></linearGradient>
@@ -39,8 +45,8 @@ function PlantGraphic({devices,hass,config}:{devices:Device[];hass?:HassLike;con
       const a=devices.find(n=>n.id===edge.source)!;
       const b=devices.find(n=>n.id===edge.target)!;
       const ax=a.x+58,ay=a.y+56,bx=b.x+58,by=b.y+56;
-      const mx=(ax+bx)/2;
-      return <path key={edge.id} d={`M ${ax} ${ay} H ${mx} V ${by} H ${bx}`} className={edge.kind==="electric"?"es-line-electric":"es-line-heat"} strokeLinecap="round" strokeLinejoin="round"/>;
+      const mx=edge.bendX ?? (ax+bx)/2;
+      return <path key={edge.id} d={`M ${ax} ${ay} H ${mx} V ${by} H ${bx}`} className={edge.kind==="electric"?"es-line-electric":edge.lineType==="return"?"es-line-return":"es-line-heat"} strokeLinecap="round" strokeLinejoin="round"/>;
     })}
     {devices.map(device=>{
       const template=TEMPLATES.find(t=>t.id===device.type);
@@ -65,17 +71,19 @@ function PlantGraphic({devices,hass,config}:{devices:Device[];hass?:HassLike;con
 function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   const [view,setView]=React.useState<View>(config.view||"overview");
   React.useEffect(()=>setView(config.view||"overview"),[config.view]);
-  const devices=displayDevices(view);
+  const plant=config.plant||DEMO;
+  const devices=displayDevices(view,plant);
   const entity=config.entity_bindings||{};
+  const measured=(key:string)=>formatEntity(hass,plant.devices.find(d=>d.id===key)?.bindings?.primary || entity[key]);
   return React.createElement("ha-card", null, <div className="es-wrap">
     <div className="es-head"><div className="es-brand"><Zap size={19}/>{config.title||"ENERGY STUDIO"}</div><div className="es-status"><b>●</b> {hass?"Home Assistant":"Vorschau"}</div></div>
     <div className="es-tabs">{views.map(v=><button type="button" className={"es-tab "+(view===v?"active":"")} onClick={()=>setView(v)} key={v}>{labels[v]}</button>)}</div>
     <div className="es-kpis">
-      {[{label:"PV",id:"pv",kind:"electric"},{label:"Zentrale",id:"central",kind:"heat"},{label:"Haus",id:"house",kind:"heat"}].map(v=><div className="es-kpi" key={v.id}><div className="es-kpi-label">{v.label}</div><div className={"es-kpi-value "+v.kind}>{formatEntity(hass,entity[v.id])}</div></div>)}
+      {[{label:"PV",id:"pv",kind:"electric"},{label:"Zentrale",id:"central",kind:"heat"},{label:"Haus",id:"house",kind:"heat"}].map(v=><div className="es-kpi" key={v.id}><div className="es-kpi-label">{v.label}</div><div className={"es-kpi-value "+v.kind}>{measured(v.id)}</div></div>)}
     </div>
-    <PlantGraphic devices={devices} hass={hass} config={config}/>
-    <div className="es-mobile">{devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{formatEntity(hass,entity[d.id])}</small></div>)}</div>
-    <div className="es-hint">{Object.keys(entity).length===0?"Noch keine Home-Assistant-Sensoren zugeordnet. Anlagenstruktur ist eine Demo.":"Messwerte stammen aus den zugeordneten Home-Assistant-Entitäten. Anlagengrafik ist vorläufig."}</div>
+    <PlantGraphic devices={devices} hass={hass} config={config} plant={plant}/>
+    <div className="es-mobile">{devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{measured(d.id)}</small></div>)}</div>
+    <div className="es-hint">{Object.keys(entity).length===0 && !plant.devices.some(d=>d.bindings?.primary)?"Noch keine Home-Assistant-Sensoren zugeordnet. Öffne den grafischen Karteneditor, um deine Anlage anzupassen.":"Messwerte stammen aus den zugeordneten Home-Assistant-Entitäten. Anlagengrafik ist vorläufig."}</div>
   </div>);
 }
 class EnergyStudioCard extends HTMLElement {
@@ -103,40 +111,58 @@ class EnergyStudioCard extends HTMLElement {
   static getStubConfig():CardConfig{return {type:"custom:energy-studio-card",title:"Energy Studio",view:"overview"};}
   static getConfigElement(){return document.createElement("energy-studio-card-editor");}
 }
+
+function VisualCardEditor({config,hass,onUpdate}:{config:CardConfig;hass?:HassLike;onUpdate:(next:CardConfig)=>void}){
+  const [title,setTitle]=React.useState(config.title||"Energy Studio");
+  const [view,setView]=React.useState<View>(config.view||"overview");
+  const [tip,setTip]=React.useState("");
+  const plant=config.plant||DEMO;
+  const savePlant=(next:Plant)=>{
+    try{
+      const validated=validate(next);
+      onUpdate({...config,title,view,plant:validated});
+      setTip("Anlage übernommen. Jetzt die Home-Assistant-Karte und das Dashboard speichern.");
+    }catch(error){setTip(error instanceof Error?error.message:"Ungültige Anlagenkonfiguration");}
+  };
+  return <div className="es-card-config">
+    <strong>Energy Studio – Karteneditor</strong>
+    <div className="es-card-fields">
+      <label>Titel<input value={title} onChange={e=>setTitle(e.target.value)} onBlur={()=>onUpdate({...config,title,view})}/></label>
+      <label>Startansicht<select value={view} onChange={e=>{const v=e.target.value as View;setView(v);onUpdate({...config,title,view:v});}}>
+        {views.map(v=><option key={v} value={v}>{labels[v]}</option>)}
+      </select></label>
+    </div>
+    <p className="es-config-help">Die Anlagenstruktur gehört zur Kartenkonfiguration. Wähle Komponenten, verbinde sie und klicke „Übernehmen“. Anschließend das Dashboard speichern. Der Editor verändert keine HA-Automationen.</p>
+    <PlantEditor key={plant.version} initial={plant} onSave={savePlant} entityIds={Object.keys(hass?.states||{})}/>
+    {tip&&<p className="es-config-feedback">{tip}</p>}
+  </div>;
+}
 class EnergyStudioCardEditor extends HTMLElement {
   private config:CardConfig={type:"custom:energy-studio-card",view:"overview"};
   private homeAssistant?:HassLike;
-  setConfig(config:CardConfig){this.config={...config};this.render();}
+  private root:Root;
+  constructor(){
+    super();
+    const shadow=this.attachShadow({mode:"open"});
+    const sheet=document.createElement("style");sheet.textContent=styles+"\n"+editorStyles;
+    shadow.append(sheet);
+    const container=document.createElement("div");
+    shadow.append(container);
+    this.root=createRoot(container);
+  }
+  setConfig(config:CardConfig){
+    this.config={...config};
+    this.render();
+  }
   set hass(value:HassLike){this.homeAssistant=value;this.render();}
   connectedCallback(){this.render();}
-  private changed(patch:Partial<CardConfig>){
-    this.config={...this.config,...patch};
-    this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));
-  }
+  private update=(next:CardConfig)=>{
+    this.config=next;
+    this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:next},bubbles:true,composed:true}));
+    this.render();
+  };
   private render(){
-    this.replaceChildren();
-    const root=document.createElement("div");root.className="es-editor";
-    const style=document.createElement("style");style.textContent=styles;this.append(style);
-    const heading=document.createElement("strong");heading.textContent="Energy Studio – Kartenkonfiguration";root.append(heading);
-    const createField=(title:string,value:string,onChange:(v:string)=>void,isSelect=false)=>{
-      const label=document.createElement("label");label.textContent=title;root.append(label);
-      const input=isSelect?document.createElement("select"):document.createElement("input");
-      if(isSelect) for(const [id,text] of Object.entries(labels)){const opt=document.createElement("option");opt.value=id;opt.textContent=text;input.append(opt);}
-      input.value=value;input.addEventListener("change",()=>onChange(input.value));root.append(input);
-    };
-    createField("Titel",this.config.title||"Energy Studio",title=>this.changed({title}));
-    createField("Startansicht",this.config.view||"overview",view=>this.changed({view:view as View}),true);
-    const tip=document.createElement("small");tip.textContent="Sensorzuordnung: Optional die Entitäts-IDs für die Anlagenobjekte unten eintragen.";root.append(tip);
-    const ids=[["pv","PV-Anlage"],["central","Zentrale"],["house","Haus"],["eduard","Eduard"],["pellet","Pelletheizung"],["holz","Holzvergaser"],["inverter","Wechselrichter"]];
-    for(const [id,title] of ids){
-      createField("Entität · "+title,this.config.entity_bindings?.[id]||"",entityId=>{
-        const next={...(this.config.entity_bindings||{})};
-        if(entityId.trim())next[id]=entityId.trim();else delete next[id];
-        this.changed({entity_bindings:next});
-      });
-    }
-    const note=document.createElement("small");note.textContent=this.homeAssistant?"Home Assistant verbunden.":"Noch keine HA-Verbindung.";root.append(note);
-    this.append(root);
+    this.root.render(<VisualCardEditor config={this.config} hass={this.homeAssistant} onUpdate={this.update}/>);
   }
 }
 declare global {

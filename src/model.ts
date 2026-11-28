@@ -12,7 +12,7 @@ export const TEMPLATES:Template[] = ([
   outPort:kind==="heat"||kind==="hydraulic"?"thermal":kind==="electric"?"electric":undefined
 })));
 export interface Device {id:string;type:string;name:string;x:number;y:number;bindings?:Record<string,string>}
-export interface Pipe {id:string;source:string;target:string;kind:string}
+export interface Pipe {id:string;source:string;target:string;kind:string;lineType?:"supply"|"return"|"electric";bendX?:number}
 export interface Plant {version:1;name:string;devices:Device[];pipes:Pipe[]}
 export const DEMO:Plant={version:1,name:"Meine Energieanlage",devices:[
 {id:"pellet",type:"pelletheizung",name:"Pelletheizung",x:40,y:70},
@@ -35,7 +35,7 @@ const p=data as Plant;
 if(p.version!==1||typeof p.name!=="string"||!Array.isArray(p.devices)||!Array.isArray(p.pipes)||p.devices.length>1000||p.pipes.length>3000)throw Error("Ungültige Anlagenversion oder Struktur");
 const ids=new Set<string>();
 for(const d of p.devices){if(!d||typeof d.id!=="string"||ids.has(d.id)||!TEMPLATES.some(t=>t.id===d.type)||typeof d.name!=="string"||typeof d.x!=="number"||typeof d.y!=="number"||!Number.isFinite(d.x)||!Number.isFinite(d.y))throw Error("Ungültiges Gerät");ids.add(d.id)}
-for(const edge of p.pipes)if(!edge||!ids.has(edge.source)||!ids.has(edge.target)||edge.source===edge.target||!["thermal","electric"].includes(edge.kind))throw Error("Ungültige Leitung");
+for(const edge of p.pipes)if(!edge||!ids.has(edge.source)||!ids.has(edge.target)||edge.source===edge.target||!["thermal","electric"].includes(edge.kind)|| (edge.lineType!==undefined&&!["supply","return","electric"].includes(edge.lineType)) || (edge.bendX!==undefined&&(!Number.isFinite(edge.bendX)||typeof edge.bendX!=="number")) )throw Error("Ungültige Leitung");
 return p;
 }
 export function connectionAllowed(p:Plant,source:string,target:string):boolean{
