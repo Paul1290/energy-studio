@@ -149,7 +149,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA verbunden":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
     {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
     {plant.devices.length>0&&<div className="es-flow-layout">
-      {showSidebar&&<StudioSidebar plant={plant} states={hass?.states} onSelect={setObjectId} onClose={()=>setShowSidebar(false)}/>}
+      {showSidebar&&<StudioSidebar plant={plant} states={hass?.states} onSelect={setObjectId} onSensor={setFocus} onClose={()=>setShowSidebar(false)}/>}
       <div className="es-flow-canvas"><div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus} onOpenDevice={setObjectId}/></div></div>
     </div>}
     {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
@@ -229,4 +229,4 @@ if(!customElements.get("energy-studio-card"))customElements.define("energy-studi
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="energy-studio-card"))window.customCards.push({type:"energy-studio-card",name:"Energy Studio",description:"Modulare Energie- und Wärmeübersicht",preview:true});
-console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.8");
+console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.9");
