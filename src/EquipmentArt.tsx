@@ -78,10 +78,10 @@ export function EquipmentArt({device:d}:Props){
     </g>;
   }
   if(["pumpe","mischventil","absperrventil","t_stueck","waermemengenzaehler"].includes(type)){
-    return <g transform={`translate(${cx},${cy-5})`}>
+    return <g transform={`translate(${cx},${cy-5}) scale(${type==="pumpe"?.70:.78})`}>
       <path d="M-51 -8H-27V12H-51M51 -8H27V12H51" fill="#7e98a9"/>
-      <circle r="29" fill="#587286" stroke="#b6c6d0" strokeWidth="4"/>
-      {type==="pumpe"?<><path d="M-12 -12L16 0L-12 12Z" fill="#d1dde4"/><circle r="7" fill="#334e63"/></>:
+      <circle r="31" fill="#17283c" fillOpacity=".75" stroke="#b8d5ea" strokeOpacity=".44" strokeWidth="1.8"/><circle r="23" fill="#40596c" fillOpacity=".7" stroke="#c6e2f1" strokeOpacity=".25" strokeWidth="1.5"/>
+      {type==="pumpe"?<><path d="M-13 -13L17 0L-13 13Z" fill="#e1eff8" fillOpacity=".9"/><circle r="6" fill="#39556c"/><circle cx="19" cy="-19" r="4" fill="#7ccbad"/></>:
       <><path d="M-20 -17L20 17M20 -17L-20 17" stroke="#d0dce5" strokeWidth="5"/><circle r="8" fill="#405769"/></>}
       <ellipse cx="-8" cy="-9" rx="12" ry="6" fill="#ffffff" fillOpacity=".12"/>
     </g>;
