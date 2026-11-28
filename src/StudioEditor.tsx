@@ -145,6 +145,8 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
         <div className="studio-canvas">
           <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine}
             onPickDevice={chooseDevice} onPickLine={selectLine} onPickPort={pickPort} onConnectPorts={connectDirect}
+            portEditing={portMenu&&!!selected}
+            onMovePort={(deviceId,portId,side,height)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:d.ports.map(port=>port.id===portId?{...port,side,height}:port)}:d)}))}
             onPickLineSensor={(lineId,_sensorId)=>{setSelectedLine(lineId);setShowInspector(true);}}
             onMoveDevice={(deviceId,x,y)=>update(p=>{
               const moving=p.devices.find(d=>d.id===deviceId);
@@ -182,7 +184,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
           </div>
           {isTank(device.type)&&<label>Speichervolumen (L)<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
           <label>Hauptsensor <input list="studio-entities" placeholder="sensor..." value={device.entityId||""} onChange={e=>patchDevice({entityId:e.target.value})}/></label>
-          <button type="button" className="studio-section-toggle" onClick={()=>setPortMenu(v=>!v)}>◎ Anschlüsse ({device.ports.length}) {portMenu?"⌃":"⌄"}</button>
+          <button type="button" className={"studio-section-toggle"+(portMenu?" active":"")} onClick={()=>setPortMenu(v=>!v)}>◎ Anschlüsse ({device.ports.length}) {portMenu?"· Ziehen aktiv":"⌄"}</button>
           {portMenu&&<div className="studio-collapsible">
           {device.ports.map(p=><div key={p.id} className="studio-subpanel">
             <div className="studio-subhead"><strong>{p.label}</strong><button type="button" onClick={()=>removePort(p.id)} title="Anschluss entfernen">×</button></div>
