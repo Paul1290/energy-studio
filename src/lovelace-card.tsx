@@ -67,7 +67,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   React.useEffect(()=>setView(config.view||"overview"),[config.view]);
   const devices=displayDevices(view);
   const entity=config.entity_bindings||{};
-  return <ha-card><div className="es-wrap">
+  return React.createElement("ha-card", null, <div className="es-wrap">
     <div className="es-head"><div className="es-brand"><Zap size={19}/>{config.title||"ENERGY STUDIO"}</div><div className="es-status"><b>●</b> {hass?"Home Assistant":"Vorschau"}</div></div>
     <div className="es-tabs">{views.map(v=><button type="button" className={"es-tab "+(view===v?"active":"")} onClick={()=>setView(v)} key={v}>{labels[v]}</button>)}</div>
     <div className="es-kpis">
@@ -76,7 +76,7 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     <PlantGraphic devices={devices} hass={hass} config={config}/>
     <div className="es-mobile">{devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{formatEntity(hass,entity[d.id])}</small></div>)}</div>
     <div className="es-hint">{Object.keys(entity).length===0?"Noch keine Home-Assistant-Sensoren zugeordnet. Anlagenstruktur ist eine Demo.":"Messwerte stammen aus den zugeordneten Home-Assistant-Entitäten. Anlagengrafik ist vorläufig."}</div>
-  </div></ha-card>;
+  </div>);
 }
 class EnergyStudioCard extends HTMLElement {
   private root:Root;
@@ -145,7 +145,6 @@ declare global {
     "energy-studio-card-editor": EnergyStudioCardEditor;
   }
   interface Window { customCards?:Array<{type:string;name:string;description:string;preview?:boolean}> }
-  namespace JSX { interface IntrinsicElements { "ha-card": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>,HTMLElement> } }
 }
 if(!customElements.get("energy-studio-card"))customElements.define("energy-studio-card",EnergyStudioCard);
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
