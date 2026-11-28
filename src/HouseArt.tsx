@@ -74,8 +74,31 @@ function AttachedEquipment({a}:{a:HouseAddon}){
 
 export function HouseArt({device:d}:{device:StudioDevice}){
   const addons=(d.houseAddons||[]).filter(a=>a.enabled!==false);
-  const solar=addons.filter(a=>a.kind==="pv"),attached=addons.filter(a=>a.kind!=="pv");
+  const solar=addons.filter(a=>a.kind==="pv");
   const uid="es-house-"+d.id.replace(/[^\w-]/g,"");
+  const [hour,setHour]=React.useState(()=>new Date().getHours());
+  React.useEffect(()=>{
+    const timer=window.setInterval(()=>setHour(new Date().getHours()),60000);
+    return ()=>window.clearInterval(timer);
+  },[]);
+  const uploaded=d.houseImages;
+  const mode=uploaded?.mode||"auto";
+  const nightFrom=uploaded?.nightFrom??19,dayFrom=uploaded?.dayFrom??7;
+  const nighttime=nightFrom>dayFrom?(hour>=nightFrom||hour<dayFrom):(hour>=nightFrom&&hour<dayFrom);
+  const src=mode==="day"?(uploaded?.day||uploaded?.night):
+    mode==="night"?(uploaded?.night||uploaded?.day):
+    nighttime?(uploaded?.night||uploaded?.day):(uploaded?.day||uploaded?.night);
+  if(src)return <svg viewBox="0 0 480 280" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label={"Gebäude "+d.name}>
+    <defs>
+      <radialGradient id={uid+"-fade"} cx="50%" cy="50%" r="72%" fx="50%" fy="50%">
+        <stop offset="60%" stopColor="#ffffff"/>
+        <stop offset="87%" stopColor="#ffffff" stopOpacity=".96"/>
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0"/>
+      </radialGradient>
+      <mask id={uid+"-mask"}><rect width="480" height="280" fill={"url(#"+uid+"-fade)"}/></mask>
+    </defs>
+    <image href={src} width="480" height="280" preserveAspectRatio="xMidYMid slice" mask={"url(#"+uid+"-mask)"}/>
+  </svg>;
   return <svg viewBox="0 0 370 280" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label={"Gebäude "+d.name}>
     <defs>
       <linearGradient id={uid+"-wall"} x1="0" y1="0" x2=".35" y2="1">
@@ -139,7 +162,6 @@ export function HouseArt({device:d}:{device:StudioDevice}){
     <path d="M45 168L81 183M63 162L99 176" stroke="#a3bdbe" strokeOpacity=".35"/>
     {/* Modular PV panels are projected onto the front roof, not added as stickers. */}
     {solar.map(a=><SolarArray key={a.id} a={a}/>)}
-    {attached.map(a=><AttachedEquipment key={a.id} a={a}/>)}
     {/* Tiny dusk details. */}
     <circle cx="149" cy="181" r="2" fill="#f0c58f" opacity=".7"/>
     <path d="M36 200L245 252L348 216" stroke="#d8a98a" opacity=".28" strokeWidth="1" fill="none"/>
