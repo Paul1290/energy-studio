@@ -101,6 +101,12 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
         <EquipmentArt device={{...device,width:140,height:130}}/>
       </svg>}
     <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
+    {device.showStatus!==false&&["pumpe","mischventil","absperrventil","heizkreis","pelletheizung","holzvergaser","waermepumpe"].includes(device.type)&&
+      <g transform={`translate(${device.width-13},13)`}>
+        <circle r="8" fill="#17283c" fillOpacity=".75" stroke="#d7e8f4" strokeOpacity=".35"/>
+        <circle r="3.5" fill={["on","running","heating"].includes(hass?.states?.[device.entityId||""]?.state||"")?"#6bc6a3":
+          ["off","idle","standby"].includes(hass?.states?.[device.entityId||""]?.state||"")?"#778b9c":"#a8b7c3"}/>
+      </g>}
     {device.entityId&&<g transform={`translate(${device.width/2},${device.height-9})`}><SensorMark entityId={device.entityId} label={device.name} display={device.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:device.entityId||"",label:device.name})}/></g>}
   </g>;
 }
