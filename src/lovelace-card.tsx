@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Pencil, Zap } from "lucide-react";
 import { SensorDetails, type SensorFocus, type SensorHass } from "./SensorDetails";
 import { StudioDiagram } from "./StudioDiagram";
+import { EquipmentDrawer } from "./EquipmentDrawer";
 import { StudioEditor } from "./StudioEditor";
 import {
   DEFAULT_PLANT, migrateLegacy, parseStudioPlant,
@@ -69,6 +70,8 @@ function getValue(hass:HassLike|undefined,id:string):string{
 }
 function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   const [focus,setFocus]=React.useState<SensorFocus|null>(null);
+  const [objectId,setObjectId]=React.useState<string|null>(null);
+  const drawer=React.useRef<HTMLDialogElement|null>(null);
   const [plant,setPlant]=React.useState<StudioPlant>(()=>getDraft(config));
   const [edit,setEdit]=React.useState(false);
   const [status,setStatus]=React.useState("");
@@ -104,6 +107,12 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     if(edit&&!d.open)d.showModal();
     if(!edit&&d.open)d.close();
   },[edit]);
+  React.useEffect(()=>{
+    const d=drawer.current;
+    if(!d)return;
+    if(objectId&&!d.open)d.showModal();
+    if(!objectId&&d.open)d.close();
+  },[objectId]);
   const displayPlant=plant;
   const save=async(updated:StudioPlant)=>{
     const checked=parseStudioPlant(updated);
@@ -132,9 +141,13 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
     </div>
     <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA gespeichert":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
     {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
-    {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus}/></div>}
+    {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus} onOpenDevice={setObjectId}/></div>}
     {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
     {status&&<div className="es-hint">{status}</div>}
+    <dialog ref={drawer} className="es-object-dialog" onClose={()=>setObjectId(null)} onClick={e=>{if(e.target===e.currentTarget)setObjectId(null);}}>
+      {objectId&&plant.devices.find(d=>d.id===objectId)&&<EquipmentDrawer plant={plant} device={plant.devices.find(d=>d.id===objectId)!}
+        hass={hass as SensorHass|undefined} onClose={()=>setObjectId(null)} onSensor={sensor=>{setObjectId(null);setFocus(sensor);}}/>}
+    </dialog>
     {focus&&<SensorDetails sensor={focus} hass={hass as SensorHass|undefined} onClose={()=>setFocus(null)}/>}
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
       {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
