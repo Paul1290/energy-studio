@@ -7,7 +7,7 @@ import {
   DEFAULT_PLANT, migrateLegacy, parseStudioPlant, readTemperature,
   type StudioPlant
 } from "./studio-model";
-import { validate, type Plant } from "./model";
+import { DEMO, TEMPLATES, validate, type Plant } from "./model";
 import styles from "./card.css?inline";
 import editorStyles from "./studio-editor.css?inline";
 
@@ -29,14 +29,37 @@ function storageKey(config:CardConfig){
 }
 function fromConfig(config:CardConfig):StudioPlant{
   try {
-    if(config.plant)return migrateLegacy(validate(config.plant));
-  }catch{ /* ignore old invalid config and use demo model */ }
+    if(config.plant){
+      const imported=validate(config.plant);
+      // The unedited seven-item demo is not real user configuration.
+      // Keep any deliberately modified / expanded plant intact.
+      const legacyDefault =
+        imported.devices.length===7 && imported.pipes.length===5 &&
+        imported.devices.every(d=>{
+          const initial=DEMO.devices.find(item=>item.id===d.id);
+          return initial && initial.type===d.type && initial.name===d.name &&
+            initial.x===d.x && initial.y===d.y &&
+            !d.bindings?.primary;
+        });
+      return legacyDefault?structuredClone(DEFAULT_PLANT):migrateLegacy(imported);
+    }
+  }catch{ /* invalid legacy config: show empty canvas */ }
   return structuredClone(DEFAULT_PLANT);
 }
 function getDraft(config:CardConfig):StudioPlant{
   try {
     const saved=localStorage.getItem(storageKey(config));
-    if(saved)return parseStudioPlant(JSON.parse(saved));
+    if(saved){
+      const parsed=parseStudioPlant(JSON.parse(saved));
+      const defaultDemo=parsed.devices.length===7 && parsed.lines.length===5 &&
+        parsed.devices.every(d=>{
+          const legacy=DEMO.devices.find(item=>item.id===d.id);
+          return legacy && legacy.name===d.name && legacy.x===d.x && legacy.y===d.y &&
+            !d.entityId && !d.parentId &&
+            d.temperatures.every(t=>!t.entityId);
+        });
+      return defaultDemo ? structuredClone(DEFAULT_PLANT) : parsed;
+    }
   }catch(error){console.warn("Energy Studio: gespeicherter Browserentwurf konnte nicht gelesen werden",error);}
   return fromConfig(config);
 }
@@ -63,7 +86,6 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   const filtered=plant.devices.filter(device=>{
     if(view==="overview")return true;
     const type=device.type;
-    const { TEMPLATES } = requireTemplates;
     const kind=TEMPLATES.find(t=>t.id===type)?.kind;
     return view==="electric"?kind==="electric":kind==="heat"||kind==="hydraulic"||kind==="general";
   });
@@ -99,19 +121,19 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
       </div>
     </div>
     <div className="es-tabs">{VIEWS.map(v=><button type="button" className={"es-tab "+(view===v?"active":"")} onClick={()=>setView(v)} key={v}>{labels[v]}</button>)}</div>
-    <div className="es-kpis">
+    {plant.devices.length>0&&<div className="es-kpis">
       {[{label:"PV",id:"pv",kind:"electric"},{label:"Zentrale",id:"central",kind:"heat"},{label:"Haus",id:"house",kind:"heat"}].map(v=><div className="es-kpi" key={v.id}><div className="es-kpi-label">{v.label}</div><div className={"es-kpi-value "+v.kind}>{value(v.id)}</div></div>)}
-    </div>
-    <div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states}/></div>
-    <div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{value(d.id)}</small></div>)}</div>
+    </div>}
+    {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
+    {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states}/></div>}
+    {plant.devices.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{value(d.id)}</small></div>)}</div>
     <div className="es-hint">{status||"Individuelle Komponenten und Leitungen über „Bearbeiten“ anpassen. Änderungen werden aktuell nur in diesem Browser gespeichert."}</div>
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
       {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
     </dialog>
   </div>);
 }
-import { TEMPLATES } from "./model";
-const requireTemplates={TEMPLATES};
+
 class EnergyStudioCard extends HTMLElement {
   private root:Root;
   private config:CardConfig={type:"custom:energy-studio-card",view:"overview"};
@@ -178,4 +200,4 @@ if(!customElements.get("energy-studio-card"))customElements.define("energy-studi
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="energy-studio-card"))window.customCards.push({type:"energy-studio-card",name:"Energy Studio",description:"Modulare Energie- und Wärmeübersicht",preview:true});
-console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.4");
+console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.5");
