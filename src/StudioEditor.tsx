@@ -199,7 +199,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             </div>
             <label>Position {p.height}%<input type="range" min="0" max="100" step="1" value={p.height} onChange={e=>patchPort(p.id,{height:Number(e.target.value)})}/></label>
           </div>)}
-          <button type="button" onClick={addPort}>＋ Anschluss</button></div>
+          <button type="button" onClick={addPort}>＋ Anschluss</button></div>}
           {isTank(device.type)&&<>
             <h4>Temperaturzonen ({device.temperatures.length})</h4>
             {device.temperatures.map(t=><div className="studio-subpanel" key={t.id}>
