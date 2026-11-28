@@ -72,7 +72,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
   };
   const remove=()=>{
     if(device){
-      update(p=>({...p,devices:p.devices.filter(d=>d.id!==device.id),lines:p.lines.filter(l=>l.fromId!==device.id&&l.toId!==device.id),devices:p.devices.filter(d=>d.id!==device.id).map(d=>d.parentId===device.id?{...d,parentId:undefined}:d)}));
+      update(p=>({...p,lines:p.lines.filter(l=>l.fromId!==device.id&&l.toId!==device.id),devices:p.devices.filter(d=>d.id!==device.id).map(d=>d.parentId===device.id?{...d,parentId:undefined}:d)}));
       setSelected(null);
     }else if(line){update(p=>({...p,lines:p.lines.filter(l=>l.id!==line.id)}));setSelectedLine(null);}
   };
