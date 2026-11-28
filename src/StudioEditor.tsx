@@ -190,7 +190,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <button title="Komponenten" onClick={()=>setShowPalette(v=>!v)} type="button">＋</button>
       <button title="Eigenschaften" onClick={()=>setShowInspector(v=>!v)} type="button">⚙</button>
       <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
-      <button title="Im Hausbild frei zeichnen" className={drawing?"studio-active":""} onClick={drawing?()=>{setDrawing(false);setDrawingPoints([]);setMessage("Zeichnen abgebrochen."):null}:enterDrawing} type="button">{drawing?"✕ Zeichnen abbrechen":"✎ Leitung zeichnen"}</button>
+      <button title="Im Hausbild frei zeichnen" className={drawing?"studio-active":""} onClick={drawing?()=>{setDrawing(false);setDrawingPoints([]);setMessage("Zeichnen abgebrochen.");}:enterDrawing} type="button">{drawing?"✕ Zeichnen abbrechen":"✎ Leitung zeichnen"}</button>
       {drawing&&<button type="button" className="studio-save" onClick={finishDrawing} disabled={drawingPoints.length<2}>✓ Leitung fertig</button>}
       {drawing&&drawingPoints.length>0&&<button type="button" onClick={()=>setDrawingPoints(p=>p.slice(0,-1))}>↶ Letzter Punkt</button>}
       <button title="Anlage als JSON sichern" onClick={fileDownload} type="button">↓</button>
