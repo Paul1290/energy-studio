@@ -17,6 +17,17 @@ export interface EditorProps {
 const groups:Record<string,string>={all:"Alle Komponenten",heat:"Wärmeerzeugung",hydraulic:"Hydraulik",electric:"Elektrik",general:"Sonstiges"};
 const displayLabels:Record<SensorStyle,string>={value:"Messwert (Glas)",dot:"Statuspunkt",chart:"Mini-Diagramm",hidden:"Nur im Detailfenster"};
 const isTank=(type:string)=>type==="schichtspeicher"||type==="warmwasserspeicher";
+function SizeInput({value,min,max,onCommit}:{value:number;min:number;max:number;onCommit:(value:number)=>void}){
+  const [draft,setDraft]=React.useState(String(Math.round(value)));
+  React.useEffect(()=>setDraft(String(Math.round(value))),[value]);
+  const commit=()=>{
+    const n=Number(draft);
+    if(Number.isFinite(n))onCommit(Math.max(min,Math.min(max,n)));
+    else setDraft(String(Math.round(value)));
+  };
+  return <input type="number" min={min} max={max} value={draft} onChange={e=>setDraft(e.target.value)}
+    onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
+}
 export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
   const [draft,setDraft]=useState<StudioPlant>(()=>structuredClone(plant));
   const [selected,setSelected]=useState<string|null>(null);
@@ -192,8 +203,8 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             </select>
           </label>}
           <div className="studio-columns">
-            <label>Breite<input type="number" min="65" max="420" value={Math.round(device.width)} onChange={e=>patchDevice({width:Math.max(65,Math.min(420,Number(e.target.value)||65))})}/></label>
-            <label>Höhe<input type="number" min="70" max="440" value={Math.round(device.height)} onChange={e=>patchDevice({height:Math.max(70,Math.min(440,Number(e.target.value)||70))})}/></label>
+            <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={420} onCommit={width=>patchDevice({width})}/></label>
+            <label>Höhe (px)<SizeInput key={device.id+"-h"} value={device.height} min={70} max={440} onCommit={height=>patchDevice({height})}/></label>
           </div>
           {isTank(device.type)&&<label>Speichervolumen (L)<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
           {["pumpe","mischventil","absperrventil","heizkreis","pelletheizung","holzvergaser","waermepumpe"].includes(device.type)&&
