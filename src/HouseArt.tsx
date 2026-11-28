@@ -2,87 +2,146 @@ import React from "react";
 import type { HouseAddon, StudioDevice } from "./studio-model";
 
 /**
- * Compact vector building for the canvas. Geometry and add-ons share one 360x236
- * coordinate space, so everything scales together at any canvas size.
- * The dark roof + warm brick / windows follow the reference building without
- * baking real PV modules or equipment into an uneditable raster image.
+ * Lightweight, resolution-independent dusk illustration for the flow canvas.
+ * All attached devices are vector layers; no bitmap stickers, baked-in PV or
+ * arbitrary perspective skew. Roof modules use the SAME projected roof plane.
  */
+type P = {x:number;y:number};
+const roof={tl:{x:97,y:47},tr:{x:298,y:97},bl:{x:30,y:139},br:{x:241,y:191}};
+const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+const onRoof=(u:number,v:number):P=>{
+  const t={x:mix(roof.tl.x,roof.tr.x,u),y:mix(roof.tl.y,roof.tr.y,u)};
+  const b={x:mix(roof.bl.x,roof.br.x,u),y:mix(roof.bl.y,roof.br.y,u)};
+  return {x:mix(t.x,b.x,v),y:mix(t.y,b.y,v)};
+};
+const polygon=(p:P[])=>p.map(a=>a.x.toFixed(2)+","+a.y.toFixed(2)).join(" ");
+const clamp=(x:number)=>Math.max(0,Math.min(1,x));
+
+function Window({x,y,w=20,h=28,side=false,lit=true}:{x:number;y:number;w?:number;h?:number;side?:boolean;lit?:boolean}){
+  const poly=side?[[x,y],[x+w,y-8],[x+w,y+h-8],[x,y+h]]:[[x,y],[x+w,y+5],[x+w,y+h+5],[x,y+h]];
+  return <g>
+    <polygon points={poly.map(p=>p.join(",")).join(" ")} fill={lit?"#b47c55":"#304857"} stroke="#263b47" strokeWidth="3" strokeLinejoin="round"/>
+    <polygon points={poly.map(p=>p.join(",")).join(" ")} fill="#f3bd75" opacity={lit?".15":"0"}/>
+    {side?<path d={`M${x+w/2} ${y-4}v${h}` } stroke="#2b4051" strokeWidth="2"/>:
+      <path d={`M${x+w/2} ${y+2}v${h}`} stroke="#2b4051" strokeWidth="2"/>}
+    <path d={side?`M${x+2} ${y+h-2}l${w-4} -7`:`M${x+2} ${y+h-2}l${w-4} 5`} stroke="#fff1d2" strokeOpacity=".22" strokeWidth="1.5"/>
+  </g>;
+}
+
+function SolarArray({a}:{a:HouseAddon}){
+  const columns=a.cols||4,rows=a.rows||2;
+  const u0=clamp(a.x/100)*.70+.08;
+  const v0=clamp(a.y/100)*.55+.09;
+  const uw=Math.min(columns*.044,.96-u0);
+  const vh=Math.min(rows*.10,.97-v0);
+  const panel=(u:number,v:number,w:number,h:number)=>[onRoof(u,v),onRoof(u+w,v),onRoof(u+w,v+h),onRoof(u,v+h)];
+  const full=panel(u0,v0,uw,vh);
+  return <g aria-label={a.label}>
+    <polygon points={polygon(full)} fill="#112735" stroke="#688f9e" strokeWidth="1.7" strokeLinejoin="round"/>
+    {Array.from({length:columns*rows},(_,i)=>{
+      const c=i%columns,r=Math.floor(i/columns),p=panel(u0+c*uw/columns,v0+r*vh/rows,uw/columns,vh/rows);
+      return <polygon key={i} points={polygon(p)} fill={(r+c)%3===0?"#325571":"#28445c"} stroke="#668ca3" strokeWidth=".42" opacity=".97"/>;
+    })}
+    <path d={`M${full[0].x} ${full[0].y}L${full[1].x} ${full[1].y}`} stroke="#b6cfd1" strokeWidth=".8" opacity=".65"/>
+  </g>;
+}
+
+function AttachedEquipment({a}:{a:HouseAddon}){
+  // The device is anchored to the brickwork, instead of floating as an overlay.
+  const x=58+Math.min(100,a.x)*1.76,y=174+Math.min(100,a.y)*.45;
+  if(a.kind==="wallbox")return <g aria-label={a.label} transform={`translate(${x},${y})`}>
+    <ellipse cx="0" cy="5" rx="9" ry="3" fill="#192b34" opacity=".45"/>
+    <rect x="-7" y="-24" width="14" height="22" rx="4" fill="#263e4c" stroke="#9eb1ac" strokeWidth="1.4"/>
+    <rect x="-4" y="-20" width="8" height="8" rx="2" fill="#466a6e"/>
+    <circle cx="0" cy="-16" r="2" fill="#8bd6b4"/>
+    <path d="M7 -10q8 5 2 14" stroke="#273a45" fill="none" strokeWidth="2.3" strokeLinecap="round"/>
+  </g>;
+  if(a.kind==="klima")return <g aria-label={a.label} transform={`translate(${x},${y})`}>
+    <ellipse cx="2" cy="5" rx="17" ry="5" fill="#172832" opacity=".32"/>
+    <path d="M-15 -16l5 -3h29l-4 3Z" fill="#a2b3b6"/>
+    <path d="M15 -16l4 -3v20l-4 4Z" fill="#526f78"/>
+    <rect x="-15" y="-16" width="30" height="21" rx="2" fill="#829aa3" stroke="#d0d5ca" strokeWidth="1"/>
+    <circle cx="0" cy="-6" r="8" fill="#2c4553" stroke="#536f7a" strokeWidth="2"/>
+    {Array.from({length:4},(_,i)=><path key={i} d="M0 -12Q6 -12 4 -6L0 -6Z" fill="#9cb1b8" transform={`rotate(${i*90} 0 -6)`}/>)}
+  </g>;
+  return <g aria-label={a.label} transform={`translate(${x},${y})`}>
+    <ellipse rx="12" ry="4" fill="#192c33" opacity=".4"/>
+    <rect x="-10" y="-28" width="20" height="29" rx="6" fill="#607985" stroke="#c1c6be" strokeWidth="1.5"/>
+    <rect x="-7" y="-24" width="14" height="22" rx="4" fill="#a66c5a" opacity=".72"/>
+    <path d="M-7 -9h14M-7 -17h14" stroke="#e9b18a" strokeWidth="1" opacity=".6"/>
+  </g>;
+}
+
 export function HouseArt({device:d}:{device:StudioDevice}){
   const addons=(d.houseAddons||[]).filter(a=>a.enabled!==false);
-  return <svg viewBox="0 0 360 236" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label={"Gebäude "+d.name}>
+  const solar=addons.filter(a=>a.kind==="pv"),attached=addons.filter(a=>a.kind!=="pv");
+  const uid="es-house-"+d.id.replace(/[^\w-]/g,"");
+  return <svg viewBox="0 0 370 280" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label={"Gebäude "+d.name}>
     <defs>
-      <linearGradient id={"house-roof-"+d.id} x1="0" x2=".8" y1="0" y2="1">
-        <stop stopColor="#526d78"/><stop offset="1" stopColor="#263d4c"/>
+      <linearGradient id={uid+"-wall"} x1="0" y1="0" x2=".35" y2="1">
+        <stop stopColor="#bb7762"/><stop offset="1" stopColor="#8c5148"/>
       </linearGradient>
-      <linearGradient id={"house-brick-"+d.id} x1="0" x2="1" y1="0" y2="1">
-        <stop stopColor="#c47759"/><stop offset="1" stopColor="#894d43"/>
+      <linearGradient id={uid+"-roof"} x1="0" y1="0" x2=".45" y2="1">
+        <stop stopColor="#4a6474"/><stop offset=".62" stopColor="#344c5c"/><stop offset="1" stopColor="#263c4b"/>
       </linearGradient>
-      <linearGradient id={"house-window-"+d.id} x1="0" x2=".4" y1="0" y2="1">
-        <stop stopColor="#f9d99d"/><stop offset="1" stopColor="#a8704b"/>
+      <linearGradient id={uid+"-ground"} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#253d48" stopOpacity=".88"/><stop offset="1" stopColor="#1a303d" stopOpacity=".2"/>
       </linearGradient>
     </defs>
-    {/* ground and stylized dark brick home */}
-    <path d="M22 177L233 91L351 155L142 227Z" fill="#213744" stroke="#41616b" strokeWidth="1.5"/>
-    <path d="M38 129L222 62L222 157L38 219Z" fill={"url(#house-brick-"+d.id+")"} stroke="#b37c68" strokeWidth="1"/>
-    <path d="M222 62L334 105L334 191L222 157Z" fill="#8f544b" stroke="#b77866"/>
-    <path d="M27 130L141 37L231 57L222 71L45 143Z" fill={"url(#house-roof-"+d.id+")"} stroke="#849ba1" strokeWidth="1.5"/>
-    <path d="M141 37L244 53L349 107L231 57Z" fill="#3c5965" stroke="#7f99a1" strokeWidth="1.5"/>
-    <path d="M222 62L276 38L349 107L334 110Z" fill="#2b4353" stroke="#8497a0" strokeWidth="1.5"/>
-    {/* roof hatch lines, subtle and repeatable */}
-    <path d="M52 131L225 66M73 113L199 61M92 98L173 55" stroke="#82949c" opacity=".27" strokeWidth="1"/>
-    <path d="M246 57L337 105M232 66L322 113M269 67L326 95" stroke="#b4c7cc" opacity=".17" strokeWidth="1"/>
-    {/* asymmetrical dormers as in user's home */}
-    <path d="M95 103L95 73L114 61L134 76L134 88Z" fill="#2e4655" stroke="#8095a0"/>
-    <path d="M91 75L113 56L140 73L134 78L113 65L95 81Z" fill="#516b76" stroke="#849ba1"/>
-    <path d="M103 80L116 75L116 93L103 98Z" fill={"url(#house-window-"+d.id+")"} stroke="#263b47" strokeWidth="2"/>
-    <path d="M120 74L129 78L129 90L120 93Z" fill="#d9a77b" stroke="#263b47" strokeWidth="2"/>
-    <path d="M167 83L167 54L186 45L212 61L212 70Z" fill="#334d5b" stroke="#8495a0"/>
-    <path d="M162 56L185 40L218 61L213 65L186 49L168 60Z" fill="#607984" stroke="#8ba0a7"/>
-    <path d="M177 61L189 56L189 76L177 81ZM194 59L204 64L204 74L194 78Z" fill={"url(#house-window-"+d.id+")"} stroke="#243944" strokeWidth="2"/>
-    {/* front-facing brick windows */}
-    {[[54,153],[92,138],[153,117],[193,103]].map(([x,y],i)=><g key={i}>
-      <path d={"M"+x+" "+y+"l21 -8v31l-21 8Z"} fill={"url(#house-window-"+d.id+")"} stroke="#263b46" strokeWidth="3"/>
-      <path d={"M"+(x+10)+" "+(y-4)+"v31"} stroke="#385462" strokeWidth="1.5"/>
-    </g>)}
-    <path d="M136 123L149 118V168L136 173Z" fill="#243845" stroke="#ba856c" strokeWidth="2"/>
-    <circle cx="145" cy="145" r="1.6" fill="#f3c98d"/>
-    {/* right gable, windows and arch */}
-    <path d="M238 112L254 118V149L238 143Z M291 131L309 138V163L291 156Z" fill={"url(#house-window-"+d.id+")"} stroke="#263b46" strokeWidth="3"/>
-    <path d="M269 145L287 153V180L269 172Z" fill={"url(#house-window-"+d.id+")"} stroke="#263b46" strokeWidth="3"/>
-    <path d="M258 79L270 84V100L258 95Z" fill="#d8a574" stroke="#233d4c" strokeWidth="2"/>
-    {/* muted orange window light / subtle outline */}
-    <path d="M36 220L223 158L334 192" fill="none" stroke="#e6b486" strokeOpacity=".33" strokeWidth="1.5"/>
-    {/* glass terrace roof, lower left */}
-    <path d="M27 162L77 145L112 155L61 174Z" fill="#7ea7ab" fillOpacity=".42" stroke="#9ebdc2" strokeWidth="1.5"/>
-    <path d="M28 163V199M61 174V215M112 155V187M77 145L78 205" stroke="#667d83" strokeWidth="2"/>
-    <path d="M44 156L79 167M62 149L96 161" stroke="#93b4b8" strokeOpacity=".65"/>
-    {/* separate configuration-driven solar/wallbox/heatpump items */}
-    {addons.map(a=><HouseElement key={a.id} a={a}/>)}
-    <path d="M142 227L351 155" fill="none" stroke="#6b988c" strokeWidth="1" opacity=".38"/>
+    {/* Clean quiet ground plane and shadow, no UI frame or glowing pedestal. */}
+    <path d="M15 197L236 256L357 220L144 164Z" fill={"url(#"+uid+"-ground)"} stroke="#3b5560" strokeWidth=".8" opacity=".75"/>
+    <path d="M39 218L239 267L351 226" fill="none" stroke="#85a6a4" strokeOpacity=".12" strokeWidth="2"/>
+    {/* Long front red-brick wall, right side gable and facade */}
+    <path d="M36 135L245 187L245 250L36 199Z" fill={"url(#"+uid+"-wall)"} stroke="#d09b80" strokeWidth="1.25"/>
+    <path d="M245 187L348 143L348 215L245 250Z" fill="#9c6054" stroke="#d09b80" strokeWidth="1.25"/>
+    {/* Brick courses kept fine at small canvas sizes. */}
+    {Array.from({length:10},(_,i)=><path key={i} d={`M36 ${142+i*5.7}L245 ${194+i*5.7}`} fill="none" stroke="#e3b296" strokeOpacity=".14" strokeWidth=".55"/>)}
+    {Array.from({length:8},(_,i)=><path key={i} d={`M245 ${191+i*7.1}L348 ${147+i*7.1}`} fill="none" stroke="#e8bd9b" strokeOpacity=".12" strokeWidth=".6"/>)}
+    {/* Profiled main roof. Single consistent ridge to eave projection. */}
+    <polygon points="29,137 96,46 299,97 244,188" fill={"url(#"+uid+"-roof)"} stroke="#8599a4" strokeWidth="1.5" strokeLinejoin="round"/>
+    <polygon points="96,46 145,31 348,142 299,97" fill="#344c59" stroke="#6e8694" strokeWidth="1.3" strokeLinejoin="round"/>
+    <path d="M29 137L244 190" fill="none" stroke="#aec0c5" strokeOpacity=".75" strokeWidth="2.3"/>
+    <path d="M96 46L299 97" fill="none" stroke="#acc0c6" strokeOpacity=".7" strokeWidth="1.4"/>
+    <path d="M82 61L287 110M63 87L267 141M46 111L252 167" fill="none" stroke="#9eb0ba" strokeOpacity=".17" strokeWidth=".8"/>
+    {/* Right gable tip and its dark edging, all attached to the same roof ridge */}
+    <path d="M244 188L299 97L348 143L348 215L245 250Z" fill="#a76858" fillOpacity=".08" stroke="#b78473" strokeWidth=".8"/>
+    <path d="M245 188L299 97L348 143" stroke="#aab9bc" strokeWidth="2.1" fill="none" strokeLinejoin="round"/>
+    <path d="M251 187L299 107L344 146" stroke="#283d4d" strokeWidth="3.1" fill="none" strokeLinejoin="round"/>
+    {/* A pair of subtly illuminated dormers, as on the reference house */}
+    <g>
+      <path d="M92 124L92 96L110 80L128 100L128 133Z" fill="#324956" stroke="#849ba2" strokeWidth="1.1"/>
+      <path d="M86 99L109 76L132 96L127 101L109 84L92 105Z" fill="#506c78" stroke="#a8bbc0" strokeWidth="1.1"/>
+      <Window x={98} y={104} w={13} h={20}/><Window x={112} y={108} w={11} h={19}/>
+    </g>
+    <g>
+      <path d="M179 145L179 111L201 96L222 119L222 156Z" fill="#334a59" stroke="#8da2aa" strokeWidth="1.2"/>
+      <path d="M175 114L200 91L226 115L221 121L201 101L180 119Z" fill="#576f79" stroke="#a4b9bf" strokeWidth="1.2"/>
+      <Window x={184} y={120} w={16} h={22}/><Window x={202} y={125} w={14} h={22}/>
+    </g>
+    {/* Roof windows visible between dormers */}
+    <polygon points="145,111 157,100 168,103 156,116" fill="#6d909e" stroke="#c2d3d5" strokeWidth=".9"/>
+    <polygon points="158,115 170,104 180,107 168,119" fill="#6d909e" stroke="#c2d3d5" strokeWidth=".9"/>
+    {/* Brick facade windows and central entry */}
+    <Window x={54} y={156} w={21} h={28}/>
+    <Window x={84} y={164} w={20} h={28}/>
+    <Window x={132} y={176} w={21} h={30}/>
+    <Window x={186} y={189} w={21} h={30}/>
+    <path d="M159 182L175 187V232L159 228Z" fill="#243845" stroke="#dcab8b" strokeWidth="1.5"/>
+    <path d="M160 182Q168 178 175 187" stroke="#d7a07b" strokeWidth="1.3" fill="none"/>
+    <circle cx="171" cy="209" r="1.6" fill="#eacb9b"/>
+    {/* Right gable: window frames aligned with the retreating wall plane */}
+    <Window x={260} y={191} w={20} h={29} side/>
+    <Window x={310} y={170} w={18} h={29} side/>
+    <Window x={292} y={123} w={12} h={19} side lit={false}/>
+    {/* Low-key glass canopy on the far left, thin architecture not an unrelated floating slab */}
+    <polygon points="27,174 81,157 115,171 61,190" fill="#537b85" fillOpacity=".38" stroke="#7e9ba2" strokeWidth="1"/>
+    <path d="M27 174V220M61 190V229M115 171V211" stroke="#879a9d" strokeWidth="2" opacity=".85"/>
+    <path d="M45 168L81 183M63 162L99 176" stroke="#a3bdbe" strokeOpacity=".35"/>
+    {/* Modular PV panels are projected onto the front roof, not added as stickers. */}
+    {solar.map(a=><SolarArray key={a.id} a={a}/>)}
+    {attached.map(a=><AttachedEquipment key={a.id} a={a}/>)}
+    {/* Tiny dusk details. */}
+    <circle cx="149" cy="181" r="2" fill="#f0c58f" opacity=".7"/>
+    <path d="M36 200L245 252L348 216" stroke="#d8a98a" opacity=".28" strokeWidth="1" fill="none"/>
   </svg>;
-}
-function HouseElement({a}:{a:HouseAddon}){
-  const x=36+a.x*2.9,y=38+a.y*1.65;
-  if(a.kind==="pv"){
-    const columns=a.cols||4,rows=a.rows||2;
-    const mw=10,mh=13;
-    return <g transform={"translate("+x+" "+y+") skewY(-21)"} aria-label={a.label}>
-      <rect x="-2" y="-2" width={columns*mw+4} height={rows*mh+4} rx="1" fill="#172c3c" stroke="#9cc5d4" strokeWidth=".8"/>
-      {Array.from({length:rows*columns},(_,i)=><rect key={i} x={(i%columns)*mw+.7} y={Math.floor(i/columns)*mh+.7} width={mw-1.6} height={mh-1.6} fill="#315c77" stroke="#6995b0" strokeWidth=".55"/>)}
-    </g>;
-  }
-  if(a.kind==="wallbox")return <g transform={"translate("+x+" "+y+")"} aria-label={a.label}>
-    <rect x="-6" y="-10" width="13" height="22" rx="3" fill="#253b47" stroke="#b7c3c5" strokeWidth="1.4"/>
-    <circle cx="0" cy="-2" r="3" fill="#65c6aa"/><path d="M7 1q8 4 3 15" fill="none" stroke="#6f9ca8" strokeWidth="2"/>
-  </g>;
-  if(a.kind==="klima")return <g transform={"translate("+x+" "+y+")"} aria-label={a.label}>
-    <path d="M-14 -7h28v21h-28Z" fill="#9ba9ad" stroke="#d4dfe0" strokeWidth="1"/>
-    <circle r="8" cx="0" cy="3" fill="#364b59" stroke="#667d88" strokeWidth="2"/>
-    {Array.from({length:4},(_,i)=><path key={i} d="M0 -3Q9 -5 5 3L0 3Z" fill="#a8bdc2" transform={"rotate("+(i*90)+" 0 3)"}/>)}
-  </g>;
-  return <g transform={"translate("+x+" "+y+")"} aria-label={a.label}>
-    <rect x="-9" y="-15" width="20" height="30" rx="4" fill="#8298a7" stroke="#cfdddf" strokeWidth="1.5"/>
-    <rect x="-6" y="-12" width="14" height="24" rx="4" fill="#b46d52" fillOpacity=".65"/>
-    <path d="M-6 2h14M-6 -4h14" stroke="#e8b48a" strokeWidth="1"/>
-  </g>;
 }
