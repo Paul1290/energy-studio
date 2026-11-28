@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { TEMPLATES } from "./model";
 import {
-  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle, type HouseAddon,
+  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle, type HouseAddon, type SidebarWidget, type FreeFlowLine,
   createDevice, createLine, addSensor, parseStudioPlant
 } from "./studio-model";
 import { StudioDiagram } from "./StudioDiagram";
@@ -18,7 +18,7 @@ export interface EditorProps {
 const groups:Record<string,string>={all:"Alle",structure:"Gebäude & Struktur",heat:"Wärmeerzeugung",hydraulic:"Heizung & Hydraulik",electric:"Strom & PV",display:"Messwerte & Anzeige"};
 const catalogKind=(id:string,kind:string)=>["wohnhaus","gebaude"].includes(id)?"structure":["temperatursensor","messwertanzeige","textfeld","statusanzeige","diagramm"].includes(id)?"display":kind;
 const categoryIcons:Record<string,string>={structure:"⌂",heat:"♨",hydraulic:"◉",electric:"ϟ",display:"◷"};
-const addonKinds:Record<HouseAddon["kind"],string>={pv:"PV-Modulfeld",wallbox:"Wallbox",klima:"Klima-Außengerät",speicher:"Pufferspeicher"};
+const addonKinds:Record<HouseAddon["kind"],string>={pv:"PV-Modulfeld (SVG)",wallbox:"Wallbox",klima:"Klimagerät",speicher:"Pufferspeicher",grid:"Stromnetz",batterie:"Batterie",sensor:"Sensor / Messwert"};
 const displayLabels:Record<SensorStyle,string>={value:"Messwert (Glas)",dot:"Statuspunkt",chart:"Mini-Diagramm",hidden:"Nur im Detailfenster"};
 const isTank=(type:string)=>type==="schichtspeicher"||type==="warmwasserspeicher";
 function SizeInput({value,min,max,onCommit}:{value:number;min:number;max:number;onCommit:(value:number)=>void}){
@@ -36,6 +36,9 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const [draft,setDraft]=useState<StudioPlant>(()=>structuredClone(plant));
   const [selected,setSelected]=useState<string|null>(null);
   const [selectedLine,setSelectedLine]=useState<string|null>(null);
+  const [selectedFreeLine,setSelectedFreeLine]=useState<string|null>(null);
+  const [sidebarEditing,setSidebarEditing]=useState(false);
+  const [selectedAddon,setSelectedAddon]=useState<string|null>(null);
   const [pending,setPending]=useState<{device:string;port:string}|null>(null);
   const [category,setCategory]=useState("all");
   const [search,setSearch]=useState("");
@@ -50,9 +53,31 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const filtered=useMemo(()=>TEMPLATES.filter(t=>(category==="all"||catalogKind(t.id,t.kind)===category)&&t.label.toLowerCase().includes(search.toLowerCase())),[category,search]);
   const device=draft.devices.find(d=>d.id===selected);
   const line=draft.lines.find(l=>l.id===selectedLine);
+  const freeLine=(draft.freeLines||[]).find(l=>l.id===selectedFreeLine);
   const update=(fn:(p:StudioPlant)=>StudioPlant)=>{setDraft(previous=>fn(previous));setDirty(true);};
   const patchDevice=(patch:Partial<StudioDevice>)=>{if(selected)update(p=>({...p,devices:p.devices.map(d=>d.id===selected?{...d,...patch}:d)}));};
   const patchLine=(patch:Partial<StudioLine>)=>{if(selectedLine)update(p=>({...p,lines:p.lines.map(l=>l.id===selectedLine?{...l,...patch}:l)}));};
+  const patchFreeLine=(patch:Partial<FreeFlowLine>)=>{if(selectedFreeLine)update(p=>({...p,freeLines:(p.freeLines||[]).map(l=>l.id===selectedFreeLine?{...l,...patch}:l)}));};
+  const patchSidebar=(patch:Partial<NonNullable<StudioPlant["sidebar"]>>)=>update(p=>({...p,sidebar:{width:p.sidebar?.width||205,widgets:p.sidebar?.widgets||[],showAuto:p.sidebar?.showAuto??true,...patch}}));
+  const patchSidebarWidget=(key:string,patch:Partial<SidebarWidget>)=>patchSidebar({widgets:(draft.sidebar?.widgets||[]).map(w=>w.id===key?{...w,...patch}:w)});
+  const uploadHouseImage=async(which:"day"|"night",file:File)=>{
+    if(!device||device.type!=="wohnhaus")return;
+    if(!file.type.startsWith("image/")){setMessage("Bitte ein Bild (JPEG, PNG oder WebP) auswählen.");return;}
+    try{
+      const url=URL.createObjectURL(file);
+      const img=new Image();
+      try{img.src=url;await img.decode();}finally{URL.revokeObjectURL(url);}
+      const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+      const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas nicht verfügbar");
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const encoded=canvas.toDataURL("image/jpeg",.84);
+      if(encoded.length>900000)throw Error("Bild ist zu groß. Bitte kleinere JPG-Datei verwenden.");
+      patchDevice({houseImages:{...device.houseImages,[which]:encoded}});
+      setMessage((which==="day"?"Tag-":"Nacht-")+"bild übernommen. Änderungen noch speichern.");
+    }catch(error){setMessage("Bild konnte nicht geladen werden: "+(error instanceof Error?error.message:"Dateifehler"));}
+  };
   const patchPort=(key:string,patch:Partial<StudioPort>)=>{
     if(!device)return;
     const updated=device.ports.map(p=>p.id===key?{...p,...patch}:p);
@@ -68,7 +93,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
     const parent=type!=="gebaude"&&type!=="wohnhaus"?activeBuilding:undefined;
     const d=createDevice(type,parent?parent.x+70:55+(count%5)*170,parent?parent.y+95:65+(Math.floor(count/5)%3)*160);
     if(parent)d.parentId=parent.id;
-    update(p=>({...p,devices:[...p.devices,d]}));setSelected(d.id);setSelectedLine(null);
+    update(p=>({...p,devices:[...p.devices,d]}));setSelected(d.id);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);
     setShowInspector(true);setMessage("Komponente hinzugefügt. Ziehe sie an den gewünschten Platz.");
   };
   const pickPort=(deviceId:string,portId:string)=>{
@@ -80,7 +105,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
     try{
       const connection=createLine(draft,pending.device,pending.port,deviceId,portId);
       update(p=>({...p,lines:[...p.lines,connection]}));
-      setSelectedLine(connection.id);setSelected(null);
+      setSelectedLine(connection.id);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);
       setMessage("Neue eigenständige Leitung angelegt. Dicke, Sensoren und Wegpunkte rechts bearbeiten.");
     }catch(error){setMessage(error instanceof Error?error.message:"Verbindung nicht möglich");}
     setPending(null);
@@ -100,6 +125,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       update(p=>({...p,lines:p.lines.filter(l=>l.fromId!==device.id&&l.toId!==device.id),devices:p.devices.filter(d=>d.id!==device.id).map(d=>d.parentId===device.id?{...d,parentId:undefined}:d)}));
       setSelected(null);
     }else if(line){update(p=>({...p,lines:p.lines.filter(l=>l.id!==line.id)}));setSelectedLine(null);}
+    else if(freeLine){update(p=>({...p,freeLines:(p.freeLines||[]).filter(l=>l.id!==freeLine.id)}));setSelectedFreeLine(null);}
   };
   const fileDownload=()=>{
     const blob=new Blob([JSON.stringify(draft,null,2)],{type:"application/json"});
@@ -134,14 +160,24 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       setMessage("Verbindung erstellt");
     }catch(error){setMessage(error instanceof Error?error.message:"Verbindung nicht möglich");}
   };
-  const selectLine=(lineId:string)=>{setSelectedLine(lineId);setSelected(null);setShowInspector(true);};
-  const chooseDevice=(deviceId:string)=>{setSelected(deviceId);setSelectedLine(null);setShowInspector(true);};
+  const selectLine=(lineId:string)=>{setSelectedLine(lineId);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const selectFreeLine=(id:string)=>{setSelectedFreeLine(id);setSelectedLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const addFreeLine=()=>{
+    const house=draft.devices.find(d=>d.type==="wohnhaus");
+    const cx=house?house.x+house.width/2:380,cy=house?house.y+house.height*.58:280;
+    const line:FreeFlowLine={id:id(),name:"Neon-Energieleitung",color:"#6ad9ff",width:3,glow:true,points:[{x:Math.round(cx-120),y:Math.round(cy)},{x:Math.round(cx+120),y:Math.round(cy)}]};
+    update(p=>({...p,freeLines:[...(p.freeLines||[]),line]}));
+    selectFreeLine(line.id);setMessage("Freie Neonleitung: Punkte im Bild ziehen oder rechts neue hinzufügen.");
+  };
+  const chooseDevice=(deviceId:string)=>{setSelected(deviceId);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);setShowInspector(true);};
   return <div className="studio-editor">
     <div className="studio-toolbar">
       <div className="studio-toolbar-title"><strong>ENERGY STUDIO</strong><span>EDITOR</span></div>
       <span className="studio-toolbar-count">{draft.devices.length} Objekte · {draft.lines.length} Leitungen</span>
       <button title="Komponenten" onClick={()=>setShowPalette(v=>!v)} type="button">＋</button>
       <button title="Eigenschaften" onClick={()=>setShowInspector(v=>!v)} type="button">⚙</button>
+      <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
+      <button title="Neon-Energieleitung frei zeichnen" onClick={addFreeLine} type="button">＋ Neonleitung</button>
       <button title="Anlage als JSON sichern" onClick={fileDownload} type="button">↓</button>
       <label className="studio-import" title="JSON-Anlage importieren">↑<input type="file" accept=".json,application/json" hidden onChange={e=>{void importFile(e);}}/></label>
       <button title="Neue leere Anlage" type="button" onClick={()=>{if(window.confirm("Arbeitsfläche vollständig leeren? Bestehende Objekte und Leitungen werden entfernt. Erst nach Speichern dauerhaft.")){setDraft({schema:2,name:draft.name,devices:[],lines:[]});setDirty(true);setSelected(null);setSelectedLine(null);setPending(null);setMessage("Leere Anlage");}}}>Neu</button>
@@ -162,11 +198,15 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <main className="studio-workspace">
         <div className="studio-work-header">
           <strong>{draft.name}</strong>
-          <span>{pending?"● Zielanschluss wählen":"Ziehen · Verbinden · Skalieren"}</span>
+          <span>{pending?"● Zielanschluss wählen":"Objekte · Neonleitungen · Sensoren ziehen"}</span>
           {pending&&<button type="button" onClick={()=>{setPending(null);setMessage("Verbindung abgebrochen");}}>Verbindung abbrechen</button>}
         </div>
         <div className="studio-canvas">
-          <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine}
+          <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine} selectedFreeLine={selectedFreeLine}
+            onPickFreeLine={selectFreeLine}
+            onMoveFreePoint={(lineId,index,xy)=>update(p=>({...p,freeLines:(p.freeLines||[]).map(l=>l.id===lineId?{...l,points:l.points.map((pt,i)=>i===index?xy:pt)}:l)}))}
+            onPickHouseAddon={(deviceId,addonId)=>{setSelected(deviceId);setSelectedAddon(addonId);setSidebarEditing(false);setShowInspector(true);}}
+            onMoveHouseAddon={(deviceId,addonId,x,y)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,houseAddons:(d.houseAddons||[]).map(a=>a.id===addonId?{...a,x,y}:a)}:d)}))}
             onPickDevice={chooseDevice} onPickLine={selectLine} onPickPort={pickPort} onConnectPorts={connectDirect}
             portEditing={portMenu&&!!selected}
             onMovePort={(deviceId,portId,side,height)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:d.ports.map(port=>port.id===portId?{...port,side,height}:port)}:d)}))}
@@ -187,8 +227,30 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
         <div className="studio-message">{message}</div>
       </main>
       {showInspector&&<aside className="studio-inspector">
-        <h3>Eigenschaften</h3>
-        {device?<div className="studio-inspector-form">
+        <h3>{sidebarEditing?"Seitenleiste": "Eigenschaften"}</h3>
+        {sidebarEditing?<div className="studio-inspector-form studio-sidebar-editor">
+          <p className="studio-kind">Sidebar · eigene Einstellungen pro Dashboard-Karte</p>
+          <label>Breite: {draft.sidebar?.width||205} px
+            <input type="range" min="150" max="380" step="5" value={draft.sidebar?.width||205} onChange={e=>patchSidebar({width:Number(e.target.value)})}/>
+          </label>
+          <label className="studio-setting-row"><span>Geräte automatisch auflisten</span><input type="checkbox" checked={draft.sidebar?.showAuto!==false} onChange={e=>patchSidebar({showAuto:e.target.checked})}/></label>
+          <button type="button" onClick={()=>{
+            const types=["wohnhaus","pv_anlage","stromnetz","batteriespeicher","schichtspeicher","warmwasserspeicher","waermepumpe","wallbox","pelletheizung","holzvergaser"];
+            patchSidebar({showAuto:false,widgets:draft.devices.filter(d=>types.includes(d.type)).map(d=>({id:id(),kind:"device",title:d.name,deviceId:d.id,enabled:true}))});
+          }}>Automatische Geräte in bearbeitbare Liste übernehmen</button>
+          <div className="studio-addon-actions">
+            {(["device","sensor","text","clock"] as SidebarWidget["kind"][]).map(kind=><button type="button" key={kind} onClick={()=>patchSidebar({widgets:[...(draft.sidebar?.widgets||[]),{id:id(),kind,title:kind==="device"?"Gerät":kind==="sensor"?"Livewert":kind==="clock"?"Uhrzeit":"Notiz",enabled:true}]})}>＋ {kind==="device"?"Gerät":kind==="sensor"?"Sensor":kind==="clock"?"Uhrzeit":"Text"}</button>)}
+          </div>
+          {(draft.sidebar?.widgets||[]).map((w,i)=><div className="studio-subpanel" key={w.id}>
+            <div className="studio-subhead"><strong>{i+1}. {w.title}</strong><button title="Entfernen" type="button" onClick={()=>patchSidebar({widgets:draft.sidebar!.widgets.filter(x=>x.id!==w.id)})}>×</button></div>
+            <label className="studio-setting-row"><span>Anzeigen</span><input type="checkbox" checked={w.enabled!==false} onChange={e=>patchSidebarWidget(w.id,{enabled:e.target.checked})}/></label>
+            <label>Titel<input value={w.title} onChange={e=>patchSidebarWidget(w.id,{title:e.target.value})}/></label>
+            {w.kind==="device"&&<label>Objekt<select value={w.deviceId||""} onChange={e=>patchSidebarWidget(w.id,{deviceId:e.target.value})}><option value="">Bitte auswählen</option>{draft.devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+            {w.kind==="sensor"&&<label>HA-Entität<input list="studio-entities" placeholder="sensor..." value={w.entityId||""} onChange={e=>patchSidebarWidget(w.id,{entityId:e.target.value})}/></label>}
+            {w.kind==="text"&&<label>Text<textarea rows={3} value={w.text||""} maxLength={400} onChange={e=>patchSidebarWidget(w.id,{text:e.target.value})}/></label>}
+            <div className="studio-subhead"><button type="button" disabled={i===0} onClick={()=>{const ar=[...draft.sidebar!.widgets];[ar[i-1],ar[i]]=[ar[i],ar[i-1]];patchSidebar({widgets:ar})}}>↑</button><button type="button" disabled={i===draft.sidebar!.widgets.length-1} onClick={()=>{const ar=[...draft.sidebar!.widgets];[ar[i],ar[i+1]]=[ar[i+1],ar[i]];patchSidebar({widgets:ar})}}>↓</button></div>
+          </div>)}
+        </div>:device?<div className="studio-inspector-form">
           <p className="studio-kind">{TEMPLATES.find(t=>t.id===device.type)?.label}</p>
           {device.type!=="gebaude"&&<label>Gehört zu
             <select value={device.parentId||""} onChange={e=>patchDevice({parentId:e.target.value||undefined})}>
@@ -201,19 +263,41 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             <button type="button" onClick={()=>setShowPalette(true)}>＋ Gerät hinzufügen</button>
           </div>}
           {device.type==="wohnhaus"&&<div className="studio-subpanel studio-house-settings">
-            <strong>⌂ Gebäudeausstattung</strong>
+            <strong>⌂ Tag- und Nachtansicht</strong>
+            <small>Deine Hausbilder bleiben privat in der Anlagenkonfiguration und werden nicht im öffentlichen GitHub-Repository gespeichert. Für Synchronisation die HA-Integration verwenden.</small>
+            <label>Helles Tagesbild
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.currentTarget.files?.[0];if(f)void uploadHouseImage("day",f);e.currentTarget.value="";}}/>
+            </label>
+            {device.houseImages?.day&&<div className="studio-image-loaded"><span>✓ Tagesbild vorhanden</span><button type="button" onClick={()=>patchDevice({houseImages:{...device.houseImages,day:undefined}})}>Entfernen</button></div>}
+            <label>Dunkleres Abend-/Nachtbild
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.currentTarget.files?.[0];if(f)void uploadHouseImage("night",f);e.currentTarget.value="";}}/>
+            </label>
+            {device.houseImages?.night&&<div className="studio-image-loaded"><span>✓ Nachtbild vorhanden</span><button type="button" onClick={()=>patchDevice({houseImages:{...device.houseImages,night:undefined}})}>Entfernen</button></div>}
+            <label>Umschaltung<select value={device.houseImages?.mode||"auto"} onChange={e=>patchDevice({houseImages:{...device.houseImages,mode:e.target.value as "auto"|"day"|"night"}})}>
+              <option value="auto">Automatisch nach Uhrzeit</option>
+              <option value="day">Immer Tagesbild (Vorschau)</option>
+              <option value="night">Immer Nachtbild (Vorschau)</option>
+            </select></label>
+            {(device.houseImages?.mode||"auto")==="auto"&&<div className="studio-columns">
+              <label>Tag ab (Uhr)<input type="number" min="0" max="23" value={device.houseImages?.dayFrom??7} onChange={e=>patchDevice({houseImages:{...device.houseImages,dayFrom:Math.min(23,Math.max(0,Number(e.target.value)||0))}})}/></label>
+              <label>Nacht ab (Uhr)<input type="number" min="0" max="23" value={device.houseImages?.nightFrom??19} onChange={e=>patchDevice({houseImages:{...device.houseImages,nightFrom:Math.min(23,Math.max(0,Number(e.target.value)||0))}})}/></label>
+            </div>}
+            <strong>⌁ Technikelemente & Messpunkte</strong>
+            <small>PV bleibt fest im hochgeladenen Foto. Die Elemente darunter sind transparente Vektorgrafiken, direkt im Hausbild verschiebbar. Positionen im Bild mit der Maus ziehen.</small>
             <small>Modulare Elemente liegen perspektivisch im Hausbild. Pro PV-Kreis eigene Sensoren möglich. Positionen gelten relativ zur Illustration.</small>
             <div className="studio-addon-actions">
-              {(Object.keys(addonKinds) as HouseAddon["kind"][]).map(kind=><button key={kind} type="button" onClick={()=>patchDevice({houseAddons:[...(device.houseAddons||[]),{id:id(),kind,label:addonKinds[kind]+" "+((device.houseAddons||[]).filter(a=>a.kind===kind).length+1),x:kind==="pv"?25:kind==="wallbox"?80:kind==="klima"?65:40,y:kind==="pv"?14:70,cols:4,rows:2,enabled:true}]})}>＋ {addonKinds[kind]}</button>)}
+              {(Object.keys(addonKinds) as HouseAddon["kind"][]).filter(kind=>kind!=="pv").map(kind=><button key={kind} type="button" onClick={()=>patchDevice({houseAddons:[...(device.houseAddons||[]),{id:id(),kind,label:addonKinds[kind]+" "+((device.houseAddons||[]).filter(a=>a.kind===kind).length+1),x:kind==="sensor"?45:kind==="wallbox"?79:kind==="klima"?65:kind==="grid"?10:65,y:kind==="sensor"?48:kind==="wallbox"?70:kind==="klima"?74:kind==="grid"?40:74,cols:4,rows:2,enabled:true}]})}>＋ {addonKinds[kind]}</button>)}
             </div>
             {(device.houseAddons||[]).map(a=><details key={a.id} className="studio-accordion studio-addon">
-              <summary>{a.enabled===false?"○":"●"} {a.label}</summary>
+              <summary>{selectedAddon===a.id?"◎ ":a.enabled===false?"○ ":"● "}{a.label}</summary>
               <label>Bezeichnung<input value={a.label} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,label:e.target.value}:o)})}/></label>
               <label className="studio-setting-row"><span>Anzeigen</span><input type="checkbox" checked={a.enabled!==false} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,enabled:e.target.checked}:o)})}/></label>
               <div className="studio-columns">
                 <label>Position X (%)<input type="number" min="0" max="100" value={a.x} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,x:Math.min(100,Math.max(0,Number(e.target.value)||0))}:o)})}/></label>
                 <label>Position Y (%)<input type="number" min="0" max="100" value={a.y} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,y:Math.min(100,Math.max(0,Number(e.target.value)||0))}:o)})}/></label>
               </div>
+              {a.kind!=="sensor"&&a.kind!=="pv"&&<label>Symbolgröße {a.size||1}×<input type="range" min=".5" max="3" step=".1" value={a.size||1} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,size:Number(e.target.value)}:o)})}/></label>}
+              {a.kind==="sensor"&&<label>Sensor-Stil<select value={a.display||"value"} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,display:e.target.value as SensorStyle}:o)})}>{Object.entries(displayLabels).map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
               {a.kind==="pv"&&<div className="studio-columns">
                 <label>Module je Reihe<input type="number" min="1" max="12" value={a.cols||4} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,cols:Math.min(12,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
                 <label>Reihen<input type="number" min="1" max="8" value={a.rows||2} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,rows:Math.min(8,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
@@ -266,6 +350,17 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             <button type="button" onClick={()=>patchDevice({temperatures:[...device.temperatures,{id:id(),label:"Zusätzlicher Messpunkt",height:50,entityId:""}]})}>＋ Temperaturmesspunkt</button>
           </details>}
           <button type="button" className="studio-danger" onClick={remove}>✕ Löschen</button>
+        </div>:freeLine?<div className="studio-inspector-form">
+          <p className="studio-kind">Freie Neonleitung</p>
+          <label>Name<input value={freeLine.name} onChange={e=>patchFreeLine({name:e.target.value})}/></label>
+          <label>Farbe<input type="color" value={freeLine.color} onChange={e=>patchFreeLine({color:e.target.value})}/></label>
+          <label>Breite {freeLine.width}px<input type="range" min="1" max="20" value={freeLine.width} onChange={e=>patchFreeLine({width:Number(e.target.value)})}/></label>
+          <label className="studio-setting-row"><span>Neon-Leuchten</span><input type="checkbox" checked={freeLine.glow!==false} onChange={e=>patchFreeLine({glow:e.target.checked})}/></label>
+          <strong>Leitungsführung</strong>
+          <button type="button" onClick={()=>patchFreeLine({points:[...freeLine.points,{x:Math.round(freeLine.points.at(-1)!.x+40),y:Math.round(freeLine.points.at(-1)!.y+25)}]})}>＋ Weiteren Punkt hinzufügen</button>
+          {freeLine.points.map((pt,i)=><div key={i} className="studio-subpanel"><div className="studio-subhead"><span>Punkt {i+1} ({Math.round(pt.x)} / {Math.round(pt.y)})</span><button type="button" disabled={freeLine.points.length<=2} onClick={()=>patchFreeLine({points:freeLine.points.filter((_,k)=>k!==i)})}>×</button></div></div>)}
+          <small>Punkte direkt auf der Grafik ziehen. Leitung verbindet keine HA-Entitäten automatisch.</small>
+          <button type="button" className="studio-danger" onClick={remove}>Leitung entfernen</button>
         </div>:line?<div className="studio-inspector-form">
           <p className="studio-kind">Separate {line.medium==="electric"?"Stromleitung":"Heizungsleitung"}</p>
           {line.medium==="thermal"&&<label>Leitungsart<select value={line.role} onChange={e=>patchLine({role:e.target.value as StudioLine["role"]})}>
