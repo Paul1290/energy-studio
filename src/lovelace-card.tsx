@@ -120,16 +120,14 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
         {canEdit&&<button type="button" className="es-open-editor" onClick={()=>setEdit(true)}><Pencil size={14}/> Bearbeiten</button>}
       </div>
     </div>
-    <div className="es-tabs">{VIEWS.map(v=><button type="button" className={"es-tab "+(view===v?"active":"")} onClick={()=>setView(v)} key={v}>{labels[v]}</button>)}</div>
-    {plant.devices.length>0&&<div className="es-kpis">
-      {[{label:"PV",id:"pv",kind:"electric"},{label:"Zentrale",id:"central",kind:"heat"},{label:"Haus",id:"house",kind:"heat"}].map(v=><div className="es-kpi" key={v.id}><div className="es-kpi-label">{v.label}</div><div className={"es-kpi-value "+v.kind}>{value(v.id)}</div></div>)}
-    </div>}
-    {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
-    {plant.devices.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states}/></div>}
-    {plant.devices.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{value(d.id)}</small></div>)}</div>}
-    <div className="es-hint">{status||"Individuelle Komponenten und Leitungen über „Bearbeiten“ anpassen. Änderungen werden aktuell nur in diesem Browser gespeichert."}</div>
+    <div className="es-page-name">{labels[view]}</div>
+    {filtered.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
+    {filtered.length>0&&<div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus}/></div>}
+    {filtered.length>0&&<div className="es-mobile">{filtered.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
+    {status&&<div className="es-hint">{status}</div>}
+    {focus&&<SensorDetails sensor={focus} hass={hass as SensorHass|undefined} onClose={()=>setFocus(null)}/>}
     <dialog ref={dialog} className="es-modal-dialog" onClose={()=>setEdit(false)}>
-      {edit&&<StudioEditor key={project} plant={plant} states={hass?.states} onSave={save} onClose={()=>setEdit(false)}/>}
+      {edit&&<StudioEditor key={project+view} plant={plant} states={hass?.states} view={view} onSave={save} onClose={()=>setEdit(false)}/>}
     </dialog>
   </div>);
 }
@@ -200,4 +198,4 @@ if(!customElements.get("energy-studio-card"))customElements.define("energy-studi
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="energy-studio-card"))window.customCards.push({type:"energy-studio-card",name:"Energy Studio",description:"Modulare Energie- und Wärmeübersicht",preview:true});
-console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.5");
+console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.6");
