@@ -2,6 +2,8 @@ import { TEMPLATES, type Plant } from "./model";
 
 export type Medium = "thermal" | "electric";
 export type ThermalRole = "supply" | "return" | "neutral";
+export type StudioView = "overview" | "electric" | "heat";
+export type SensorStyle = "value" | "dot" | "chart" | "hidden";
 export type Side = "left" | "right" | "top" | "bottom";
 export interface StudioPort {
   id: string;
@@ -16,6 +18,7 @@ export interface TemperaturePoint {
   label: string;
   height: number; // 0 = top, 100 = bottom
   entityId: string;
+  display?: SensorStyle;
 }
 export interface StudioDevice {
   id: string;
@@ -30,6 +33,8 @@ export interface StudioDevice {
   entityId?: string;
   volumeLiters?: number;
   parentId?: string; // Building container membership (absolute canvas coordinates)
+  views?: StudioView[]; // explicit HA page assignments
+  display?: SensorStyle;
 }
 export interface XY {x:number;y:number}
 export interface LineSensor {
@@ -37,6 +42,7 @@ export interface LineSensor {
   label: string;
   entityId: string;
   position: number; // 0..1 along the drawn line
+  display?: SensorStyle;
 }
 export interface StudioLine {
   id: string;
@@ -174,6 +180,8 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       d.ports.length>30||d.temperatures.length>20)throw Error("Ungültige Komponente");
     ids.add(d.id);
     if(d.parentId!==undefined&&typeof d.parentId!=="string")throw Error("Ungültige Gebäudezuordnung");
+    if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
+    if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     const portIds=new Set<string>();
     for(const port of d.ports){
       if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||
@@ -184,7 +192,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     const sensorIds=new Set<string>();
     for(const sensor of d.temperatures){
       if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
-        typeof sensor.entityId!=="string"||typeof sensor.label!=="string")throw Error("Ungültiger Temperatursensor");
+        typeof sensor.entityId!=="string"||typeof sensor.label!=="string"||(sensor.display!==undefined&&!["value","dot","chart","hidden"].includes(sensor.display)))throw Error("Ungültiger Temperatursensor");
       sensorIds.add(sensor.id);
     }
   }
@@ -204,7 +212,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     lines.add(l.id);
     for(const pt of l.waypoints)if(!valid(pt?.x)||!valid(pt?.y))throw Error("Ungültiger Wegpunkt");
     for(const s of l.sensors)if(!s||typeof s.id!=="string"||!valid(s.position)||s.position<0||s.position>1||
-      typeof s.entityId!=="string"||typeof s.label!=="string")throw Error("Ungültiger Leitungssensor");
+      typeof s.entityId!=="string"||typeof s.label!=="string"||(s.display!==undefined&&!["value","dot","chart","hidden"].includes(s.display)))throw Error("Ungültiger Leitungssensor");
   }
   return p;
 }
