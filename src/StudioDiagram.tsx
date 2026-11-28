@@ -1,6 +1,5 @@
 import React, { useRef, useState } from "react";
 import { EquipmentArt } from "./EquipmentArt";
-import { TEMPLATES } from "./model";
 import {
   type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type XY,
   linePoints, nearestFraction, portPoint, readTemperature, temperatureColor
@@ -18,6 +17,7 @@ interface Props {
   onPickLine?:(id:string)=>void;
   onPickLineSensor?:(lineId:string,sensorId:string)=>void;
   onMoveDevice?:(id:string,x:number,y:number)=>void;
+  onAssignParent?:(id:string,parentId:string|undefined)=>void;
   onResizeDevice?:(id:string,width:number,height:number)=>void;
   onMoveWaypoint?:(lineId:string,index:number,p:XY)=>void;
   onAddWaypoint?:(lineId:string,p:XY)=>void;
@@ -74,7 +74,7 @@ function Equipment({device,states,index}:{device:StudioDevice;states:Props["stat
 }
 export function StudioDiagram({
   plant,states,editing=false,selectedDevice,selectedLine,
-  onPickDevice,onPickPort,onConnectPorts,onPickLine,onPickLineSensor,onMoveDevice,onResizeDevice,onMoveWaypoint,onAddWaypoint
+  onPickDevice,onPickPort,onConnectPorts,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
@@ -140,6 +140,15 @@ export function StudioDiagram({
   }
   function stop(e:React.PointerEvent<SVGSVGElement>){
     if(drag.current?.type==="port")finishPort(e,drag.current);
+    if(drag.current?.type==="device"){
+      const moved=plant.devices.find(d=>d.id===drag.current?.id);
+      if(moved&&moved.type!=="gebaude"){
+        const centerX=moved.x+moved.width/2,centerY=moved.y+moved.height/2;
+        const parent=[...plant.devices].reverse().find(d=>d.type==="gebaude"&&
+          centerX>d.x+12&&centerX<d.x+d.width-12&&centerY>d.y+30&&centerY<d.y+d.height-12);
+        onAssignParent?.(moved.id,parent?.id);
+      }
+    }
     drag.current=null;
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
