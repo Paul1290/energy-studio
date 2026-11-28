@@ -28,6 +28,15 @@ const W=1100,H=710;
 type Drag = {type:"device"|"resize"|"waypoint"|"port"|"port-adjust";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
+function GlassChip({value,subtitle,accent="#79aec8",width=72}:{value:string;subtitle?:string;accent?:string;width?:number}){
+  return <g>
+    <rect x={-width/2} y="-18" width={width} height="31" rx="9" fill="#17283c" fillOpacity=".70" stroke="#bfd6ed" strokeOpacity=".36" strokeWidth="1"/>
+    <path d={`M${-width/2+9} -16H${width/2-9}`} stroke="#fff" strokeWidth="1.5" strokeOpacity=".25" strokeLinecap="round"/>
+    <circle cx={-width/2+10} cy="-3" r="3" fill={accent}/>
+    <text x="5" y="-1" fontSize="13" textAnchor="middle" fill="#e9f4ff" fontWeight="650">{value}</text>
+    {subtitle&&<text x="0" y="10" textAnchor="middle" fill="#9ebad0" fontSize="7.5">{subtitle.length>14?subtitle.slice(0,13)+"…":subtitle}</text>}
+  </g>;
+}
 function sensorName(entityId:string,states:Props["states"]):string {
   const reading=readTemperature(states,entityId);
   return reading===null?"–":reading.toFixed(1).replace(/\.0$/,"")+"°";
@@ -71,7 +80,7 @@ function Equipment({device,states,index}:{device:StudioDevice;states:Props["stat
     <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
     {tank?<TemperatureTank device={device} states={states} index={index}/>:<EquipmentArt device={device}/>}
     <text x={device.width/2} y={device.height-23} textAnchor="middle" fill="#e8f0f7" fontSize="13" fontWeight="600">{device.name.length>21?device.name.slice(0,20)+"…":device.name}</text>
-    <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#a9bfd0" fontSize="11">{value===null?"":value.toFixed(1)+" °C"}</text>
+    {value!==null&&<g transform={`translate(${device.width/2},${device.height-9})`}><GlassChip value={value.toFixed(1)+"°"} accent={temperatureColor(value)}/></g>}
   </g>;
 }
 export function StudioDiagram({
@@ -186,9 +195,7 @@ export function StudioDiagram({
           const p=nearestFraction(points,s.position);
           const val=readTemperature(states,s.entityId);
           return <g key={s.id} transform={`translate(${p.x},${p.y})`} onPointerDown={e=>{if(!editing)return;e.stopPropagation();onPickLine?.(line.id);onPickLineSensor?.(line.id,s.id);}} className={editing?"es-studio-sensor-edit":""}>
-            <circle r="9" fill="#1e3346" stroke="#d7e5ef" strokeWidth="1.8"/>
-            <circle r="3" fill={val===null?"#9eb1c5":temperatureColor(val)}/>
-            <text x="0" y="-14" fontSize="12" fill="#dae7f2" stroke="#152232" strokeWidth="3" paintOrder="stroke" textAnchor="middle">{val===null?s.label:val.toFixed(1)+"°C"}</text>
+            <GlassChip value={val===null?"–":val.toFixed(1)+"°"} subtitle={s.label} accent={val===null?"#9eb5c5":temperatureColor(val)} width={78}/>
           </g>;
         })}
         {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
