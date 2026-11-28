@@ -20,6 +20,17 @@ export interface TemperaturePoint {
   entityId: string;
   display?: SensorStyle;
 }
+export interface HouseAddon {
+  id:string;
+  kind:"pv"|"wallbox"|"klima"|"speicher";
+  label:string;
+  x:number; // normalized 0..100 position on the building artwork
+  y:number;
+  cols?:number;
+  rows?:number;
+  entityId?:string;
+  enabled?:boolean;
+}
 export interface StudioDevice {
   id: string;
   type: string;
@@ -36,6 +47,7 @@ export interface StudioDevice {
   views?: StudioView[]; // explicit HA page assignments
   display?: SensorStyle;
   showStatus?: boolean;
+  houseAddons?:HouseAddon[];
 }
 export interface XY {x:number;y:number}
 export interface LineSensor {
@@ -90,15 +102,17 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
   if(!tpl) throw Error("Unbekannter Komponententyp");
   const isTank=type==="schichtspeicher"||type==="warmwasserspeicher";
   const isBuilding=type==="gebaude";
+  const isHouse=type==="wohnhaus";
   return {
-    id:uid(),type,name:name||tpl.label,x,y,width:isBuilding?360:isTank?118:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
-    height:isBuilding?290:isTank?190:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
+    id:uid(),type,name:name||tpl.label,x,y,width:isHouse?440:isBuilding?360:isTank?118:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
+    height:isHouse?315:isBuilding?290:isTank?190:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
     ports:createPorts(type),
     temperatures:isTank?[
       {id:"top",label:"Oben",height:8,entityId:""},
       {id:"middle",label:"Mitte",height:50,entityId:""},
       {id:"bottom",label:"Unten",height:92,entityId:""}
     ]:[],
+    houseAddons:isHouse?[]:undefined,
     volumeLiters:isTank?1000:undefined
   };
 }
@@ -184,6 +198,19 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
+    if(d.houseAddons!==undefined){
+      if(d.type!=="wohnhaus"||!Array.isArray(d.houseAddons)||d.houseAddons.length>35)throw Error("Ungültige Gebäudeelemente");
+      const addonIds=new Set<string>();
+      for(const a of d.houseAddons){
+        if(!a||typeof a.id!=="string"||addonIds.has(a.id)||!["pv","wallbox","klima","speicher"].includes(a.kind)||
+          typeof a.label!=="string"||!valid(a.x)||!valid(a.y)||a.x<0||a.x>100||a.y<0||a.y>100||
+          (a.cols!==undefined&&(!Number.isInteger(a.cols)||a.cols<1||a.cols>12))||
+          (a.rows!==undefined&&(!Number.isInteger(a.rows)||a.rows<1||a.rows>8))||
+          (a.entityId!==undefined&&typeof a.entityId!=="string")||
+          (a.enabled!==undefined&&typeof a.enabled!=="boolean"))throw Error("Ungültiges Gebäudeelement");
+        addonIds.add(a.id);
+      }
+    }
     const portIds=new Set<string>();
     for(const port of d.ports){
       if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||

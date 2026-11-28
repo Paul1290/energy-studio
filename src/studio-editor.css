@@ -82,3 +82,27 @@
 .studio-accordion>summary:after{content:"⌄";float:right;color:#9eb6c8}
 .studio-accordion[open]>summary:after{content:"⌃"}
 .studio-accordion>button{margin:5px 0}
+
+/* v0.8 palette: grouped library instead of a long undifferentiated list */
+.studio-palette{width:254px;background:#141f2b;border-right-color:#283c50}
+.studio-palette h3{display:flex;align-items:center;justify-content:space-between;font-size:15px;letter-spacing:.1px}
+.studio-palette-count{font-size:10px;font-weight:500;color:#91a9b8;background:#24394a;border:1px solid #3e586c;border-radius:20px;padding:3px 8px}
+.studio-palette .studio-search{height:39px;border-radius:10px;background:#101b27;margin-bottom:12px}
+.studio-category-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:17px}
+.studio-category-nav button{min-width:0;padding:9px 5px;text-align:left;font-size:10px;border-radius:9px;border-color:#294154;background:#172634;color:#9eb4c6;display:flex;align-items:center;gap:6px}
+.studio-category-nav button span{overflow:hidden;text-overflow:ellipsis}
+.studio-category-nav button.active{background:#234252;color:#b9f4dc;border-color:#4b9b8c}
+.studio-catalog{gap:16px}
+.studio-catalog-section h4{color:#8eacbb;letter-spacing:.6px;text-transform:uppercase;font-size:10px;margin:0 0 7px;font-weight:700}
+.studio-catalog-items{display:grid;grid-template-columns:1fr;gap:5px}
+.studio-catalog-items button{width:100%;display:flex;align-items:center;gap:9px;padding:9px 8px;border-color:#2b4051;border-radius:9px;background:#192a39;color:#e3edf2}
+.studio-catalog-items button:hover{border-color:#6baca5;background:#244052}
+.studio-item-symbol{flex:none;color:#b2d8d0;font-size:17px;width:23px;text-align:center}
+.studio-item-add{margin-left:auto;color:#8ab3aa;font-size:14px}
+.studio-house-settings{gap:12px;background:#182d38}
+.studio-house-settings>small{font-size:10px;color:#a8c5c6;line-height:1.55}
+.studio-addon-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.studio-addon-actions button{font-size:10px;padding:9px 5px;background:#234152}
+.studio-addon{background:#152a38;border-radius:9px;padding:10px}
+.studio-addon>label,.studio-addon>.studio-columns{display:flex;margin-top:8px}
+.studio-addon>.studio-columns{gap:6px}

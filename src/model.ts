@@ -3,11 +3,11 @@ export interface Template { id:string; label:string; kind:Kind; inPort?:string; 
 const heat = ["Pelletheizung","Holzvergaser","Gasheizung","Ölheizung","Wärmepumpe","Solarthermie","Heizstab"];
 const hydraulic = ["Schichtspeicher","Warmwasserspeicher","Pumpe","Mischventil","Absperrventil","T-Stück","Wärmetauscher","Heizkreis","Wärmemengenzähler"];
 const electric = ["PV-Anlage","Windkraftanlage","Wasserkraftanlage","Wechselrichter","Batteriespeicher","Stromnetz","Stromzähler","Wallbox","Verbraucher"];
-const general = ["Gebäude","Temperatursensor","Messwertanzeige","Textfeld","Statusanzeige","Diagramm"];
+const general = ["Wohnhaus","Gruppe","Temperatursensor","Messwertanzeige","Textfeld","Statusanzeige","Diagramm"];
 const identifier = (v:string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
 export const TEMPLATES:Template[] = ([
   ["heat",heat],["hydraulic",hydraulic],["electric",electric],["general",general]
-] as const).flatMap(([kind,labels])=>labels.map(label=>({id:identifier(label),label,kind,
+] as const).flatMap(([kind,labels])=>labels.map(label=>({id:label==="Gruppe"?"gebaude":identifier(label),label,kind,
   inPort:kind==="heat"||kind==="hydraulic"?"thermal":kind==="electric"?"electric":undefined,
   outPort:kind==="heat"||kind==="hydraulic"?"thermal":kind==="electric"?"electric":undefined
 })));

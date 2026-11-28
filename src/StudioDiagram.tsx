@@ -78,9 +78,13 @@ function TemperatureTank({device,index,states,hass,onOpenSensor}:{device:StudioD
 }
 function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;states:Props["states"];index:number;hass?:SensorHass;onOpenSensor?:Props["onOpenSensor"]}) {
   const tank=device.type==="schichtspeicher"||device.type==="warmwasserspeicher";
-  const building=device.type==="gebaude";
+  const building=device.type==="gebaude"||device.type==="wohnhaus";
   const value=readTemperature(states,device.entityId||"");
-  if(building)return <EquipmentArt device={device}/>;
+  if(building&&device.type==="gebaude")return <EquipmentArt device={device}/>;
+  if(building&&device.type==="wohnhaus")return <g>
+    <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox="0 0 360 236" preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:360,height:236}}/></svg>
+    <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>
+  </g>;
   if(["temperatursensor","messwertanzeige","statusanzeige"].includes(device.type)){
     const state=device.entityId?states?.[device.entityId]?.state:undefined;
     const validState=state && !["unknown","unavailable"].includes(state) ? state:"–";
@@ -232,7 +236,7 @@ export function StudioDiagram({
     {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
       <Equipment device={d} states={states} index={i} hass={hass} onOpenSensor={editing?undefined:onOpenSensor}/>
-      {editing&&<rect x={d.type==="gebaude"?0:0} y={0} width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
+      {editing&&<rect x="0" y="0" width={d.width} height={d.type==="gebaude"?87:d.type==="wohnhaus"?d.height: d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
         return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" style={{cursor:portEditing&&selectedDevice===d.id?"move":"crosshair"}} onPointerDown={e=>startPort(e,d,port)}>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { TEMPLATES } from "./model";
 import {
-  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle,
+  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle, type HouseAddon,
   createDevice, createLine, addSensor, parseStudioPlant
 } from "./studio-model";
 import { StudioDiagram } from "./StudioDiagram";
@@ -15,7 +15,10 @@ export interface EditorProps {
   forceSave?:boolean;
   onClose:()=>void;
 }
-const groups:Record<string,string>={all:"Alle Komponenten",heat:"Wärmeerzeugung",hydraulic:"Hydraulik",electric:"Elektrik",general:"Sonstiges"};
+const groups:Record<string,string>={all:"Alle",structure:"Gebäude & Struktur",heat:"Wärmeerzeugung",hydraulic:"Heizung & Hydraulik",electric:"Strom & PV",display:"Messwerte & Anzeige"};
+const catalogKind=(id:string,kind:string)=>["wohnhaus","gebaude"].includes(id)?"structure":["temperatursensor","messwertanzeige","textfeld","statusanzeige","diagramm"].includes(id)?"display":kind;
+const categoryIcons:Record<string,string>={structure:"⌂",heat:"♨",hydraulic:"◉",electric:"ϟ",display:"◷"};
+const addonKinds:Record<HouseAddon["kind"],string>={pv:"PV-Modulfeld",wallbox:"Wallbox",klima:"Klima-Außengerät",speicher:"Pufferspeicher"};
 const displayLabels:Record<SensorStyle,string>={value:"Messwert (Glas)",dot:"Statuspunkt",chart:"Mini-Diagramm",hidden:"Nur im Detailfenster"};
 const isTank=(type:string)=>type==="schichtspeicher"||type==="warmwasserspeicher";
 function SizeInput({value,min,max,onCommit}:{value:number;min:number;max:number;onCommit:(value:number)=>void}){
@@ -44,7 +47,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const [showTempLegend,setShowTempLegend]=useState(false);
   const [portMenu,setPortMenu]=useState(false);
   const available=useMemo(()=>Object.entries(states||{}).filter(([id])=>id.startsWith("sensor.")||id.startsWith("binary_sensor.")||id.startsWith("switch.")||id.startsWith("number.")).slice(0,2000),[states]);
-  const filtered=useMemo(()=>TEMPLATES.filter(t=>(category==="all"||t.kind===category)&&t.label.toLowerCase().includes(search.toLowerCase())),[category,search]);
+  const filtered=useMemo(()=>TEMPLATES.filter(t=>(category==="all"||catalogKind(t.id,t.kind)===category)&&t.label.toLowerCase().includes(search.toLowerCase())),[category,search]);
   const device=draft.devices.find(d=>d.id===selected);
   const line=draft.lines.find(l=>l.id===selectedLine);
   const update=(fn:(p:StudioPlant)=>StudioPlant)=>{setDraft(previous=>fn(previous));setDirty(true);};
@@ -62,7 +65,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const add=(type:string)=>{
     const count=draft.devices.length;
     const activeBuilding=draft.devices.find(d=>d.id===selected&&d.type==="gebaude");
-    const parent=type!=="gebaude"?activeBuilding:undefined;
+    const parent=type!=="gebaude"&&type!=="wohnhaus"?activeBuilding:undefined;
     const d=createDevice(type,parent?parent.x+70:55+(count%5)*170,parent?parent.y+95:65+(Math.floor(count/5)%3)*160);
     if(parent)d.parentId=parent.id;
     update(p=>({...p,devices:[...p.devices,d]}));setSelected(d.id);setSelectedLine(null);
@@ -147,12 +150,13 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
     </div>
     <div className="studio-panels">
       {showPalette&&<aside className="studio-palette">
-        <h3>＋ Komponenten</h3>
-        <input placeholder="Komponente suchen …" value={search} onChange={e=>setSearch(e.target.value)}/>
-        <select value={category} onChange={e=>setCategory(e.target.value)}>
-          {Object.entries(groups).map(([v,n])=><option key={v} value={v}>{n}</option>)}
-        </select>
-        <div className="studio-catalog">{filtered.map(t=><button type="button" key={t.id} onClick={()=>add(t.id)}>＋ {t.label}</button>)}</div>
+        <h3>Bauteile <span className="studio-palette-count">{filtered.length}</span></h3>
+        <input className="studio-search" placeholder="⌕  Suchen …" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <div className="studio-category-nav">{Object.entries(groups).map(([v,n])=><button type="button" className={category===v?"active":""} key={v} onClick={()=>setCategory(v)}>{v==="all"?"▦":categoryIcons[v]} <span>{n}</span></button>)}</div>
+        <div className="studio-catalog">{(category==="all"&&!search?Object.keys(groups).filter(v=>v!=="all"):["results"]).map(group=><section className="studio-catalog-section" key={group}>
+          {group!=="results"&&<h4>{categoryIcons[group]} {groups[group]}</h4>}
+          <div className="studio-catalog-items">{filtered.filter(t=>group==="results"||catalogKind(t.id,t.kind)===group).map(t=><button type="button" key={t.id} onClick={()=>add(t.id)}><span className="studio-item-symbol">{categoryIcons[catalogKind(t.id,t.kind)]}</span><span>{t.label}</span><span className="studio-item-add">＋</span></button>)}</div>
+        </section>)}</div>
         
       </aside>}
       <main className="studio-workspace">
@@ -188,13 +192,35 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
           <p className="studio-kind">{TEMPLATES.find(t=>t.id===device.type)?.label}</p>
           {device.type!=="gebaude"&&<label>Gehört zu
             <select value={device.parentId||""} onChange={e=>patchDevice({parentId:e.target.value||undefined})}>
-              <option value="">Ohne Gebäude</option>
+              <option value="">Ohne Gruppe</option>
               {draft.devices.filter(d=>d.type==="gebaude").map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </label>}
-          {device.type==="gebaude"&&<div className="studio-subpanel"><strong>Gebäudegruppe</strong>
+          {device.type==="gebaude"&&<div className="studio-subpanel"><strong>Gruppe / Container</strong>
             <small>{draft.devices.filter(d=>d.parentId===device.id).length} zugeordnete Komponenten</small>
             <button type="button" onClick={()=>setShowPalette(true)}>＋ Gerät hinzufügen</button>
+          </div>}
+          {device.type==="wohnhaus"&&<div className="studio-subpanel studio-house-settings">
+            <strong>⌂ Gebäudeausstattung</strong>
+            <small>Modulare Elemente liegen perspektivisch im Hausbild. Pro PV-Kreis eigene Sensoren möglich. Positionen gelten relativ zur Illustration.</small>
+            <div className="studio-addon-actions">
+              {(Object.keys(addonKinds) as HouseAddon["kind"][]).map(kind=><button key={kind} type="button" onClick={()=>patchDevice({houseAddons:[...(device.houseAddons||[]),{id:id(),kind,label:addonKinds[kind]+" "+((device.houseAddons||[]).filter(a=>a.kind===kind).length+1),x:kind==="pv"?25:kind==="wallbox"?80:kind==="klima"?65:40,y:kind==="pv"?14:70,cols:4,rows:2,enabled:true}]})}>＋ {addonKinds[kind]}</button>)}
+            </div>
+            {(device.houseAddons||[]).map(a=><details key={a.id} className="studio-accordion studio-addon">
+              <summary>{a.enabled===false?"○":"●"} {a.label}</summary>
+              <label>Bezeichnung<input value={a.label} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,label:e.target.value}:o)})}/></label>
+              <label className="studio-setting-row"><span>Anzeigen</span><input type="checkbox" checked={a.enabled!==false} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,enabled:e.target.checked}:o)})}/></label>
+              <div className="studio-columns">
+                <label>Position X (%)<input type="number" min="0" max="100" value={a.x} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,x:Math.min(100,Math.max(0,Number(e.target.value)||0))}:o)})}/></label>
+                <label>Position Y (%)<input type="number" min="0" max="100" value={a.y} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,y:Math.min(100,Math.max(0,Number(e.target.value)||0))}:o)})}/></label>
+              </div>
+              {a.kind==="pv"&&<div className="studio-columns">
+                <label>Module je Reihe<input type="number" min="1" max="12" value={a.cols||4} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,cols:Math.min(12,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
+                <label>Reihen<input type="number" min="1" max="8" value={a.rows||2} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,rows:Math.min(8,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
+              </div>}
+              <label>Home-Assistant-Sensor<input list="studio-entities" placeholder="sensor..." value={a.entityId||""} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,entityId:e.target.value}:o)})}/></label>
+              <button type="button" className="studio-danger" onClick={()=>patchDevice({houseAddons:device.houseAddons!.filter(o=>o.id!==a.id)})}>Element entfernen</button>
+            </details>)}
           </div>}
           <h4>Objekt</h4>
           <label>Name<input value={device.name} onChange={e=>patchDevice({name:e.target.value})}/></label>
@@ -204,8 +230,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             </select>
           </label>}
           <div className="studio-columns">
-            <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={420} onCommit={width=>patchDevice({width})}/></label>
-            <label>Höhe (px)<SizeInput key={device.id+"-h"} value={device.height} min={70} max={440} onCommit={height=>patchDevice({height})}/></label>
+            <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={800} onCommit={width=>patchDevice({width})}/></label>
+            <label>Höhe (px)<SizeInput key={device.id+"-h"} value={device.height} min={70} max={650} onCommit={height=>patchDevice({height})}/></label>
           </div>
           {isTank(device.type)&&<label>Speichervolumen (L)<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
           {["pumpe","mischventil","absperrventil","heizkreis","pelletheizung","holzvergaser","waermepumpe"].includes(device.type)&&

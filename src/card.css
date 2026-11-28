@@ -109,3 +109,7 @@ ha-card{display:block;overflow:hidden;background:var(--es-bg);color:var(--es-tex
 .es-object-note{font-size:11px;color:#91acbf;line-height:1.6;margin-top:22px}
 .es-sensor-backdrop{justify-content:flex-end!important;padding:0!important}
 .es-sensor-panel{width:min(455px,96vw)!important;height:100dvh;max-height:100dvh!important;border-radius:0!important;border-left:1px solid #536a7d!important;animation:es-drawer-enter .2s ease-out}
+
+/* v0.8 gentle dusk flow styling, while preserving the original detail drawer */
+.es-studio-diagram{background:radial-gradient(ellipse at 63% 28%,#253047 0%,#151c2d 45%,#111624 100%);border-color:#344252}
+.es-studio-diagram svg{max-height:590px}
