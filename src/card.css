@@ -84,3 +84,28 @@ ha-card{display:block;overflow:hidden;background:var(--es-bg);color:var(--es-tex
 .es-sensor-note{color:#a6bfd1;font-size:12px;line-height:1.5;padding:20px 0}
 .es-sensor-foot{font-size:10px;line-height:1.5;color:#8ba5b8}
 @container(max-width:520px){.es-page-name{padding:0 14px 10px}.es-sensor-panel{padding:16px}.es-sensor-title h3{font-size:16px}}
+
+.es-storage-state{font-size:10px;letter-spacing:0;text-transform:none;float:right}
+.es-storage-connected{color:#8acdaf}.es-storage-local{color:#e6bc7e}.es-storage-loading{color:#a5bacd}
+.es-studio-object-view{cursor:pointer}
+.es-object-dialog{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(455px,95vw);max-width:95vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #536a7d;background:linear-gradient(145deg,#1d3043,#101b29);color:#eaf3fb;box-shadow:-20px 0 65px #000b;animation:es-drawer-enter .2s ease-out}
+.es-object-dialog::backdrop{background:#01061066}
+@keyframes es-drawer-enter{from{transform:translateX(40px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.es-object-sheet{display:flex;flex-direction:column;height:100%;font:13px Inter,Roboto,Arial,sans-serif}
+.es-object-head{padding:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #42596f}
+.es-object-head small{font-size:10px;letter-spacing:1.6px;color:#90b3c9}
+.es-object-head h2{margin:6px 0;font-size:21px}
+.es-object-head span{font-size:11px;color:#99b2c7}
+.es-object-head button{border:1px solid #4b677e;background:#2c4156;border-radius:8px;color:#dfeefa;padding:9px;cursor:pointer}
+.es-object-scroll{flex:1;overflow:auto;padding:17px 20px 35px}
+.es-object-preview{height:220px;display:grid;place-items:center;margin-bottom:12px;background:radial-gradient(circle,#30435877,transparent 71%);border-radius:14px}
+.es-object-preview svg{height:205px;width:auto;max-width:100%}
+.es-object-scroll h3{display:flex;align-items:center;gap:8px;font-size:12px;margin:20px 0 10px}
+.es-object-stat{display:flex;justify-content:space-between;align-items:center;gap:9px;border-bottom:1px solid #364a5c;padding:12px 7px;font:inherit;width:100%;text-align:left}
+.es-object-stat span{color:#9cb5ca}
+.es-object-stat strong{font-size:12px;max-width:52%;text-align:right}
+.es-object-open{cursor:pointer;background:#243648;border:1px solid #3c5268;margin:5px 0;border-radius:8px;color:#e6f3fc}
+.es-object-open:hover{background:#30465a}
+.es-object-note{font-size:11px;color:#91acbf;line-height:1.6;margin-top:22px}
+.es-sensor-backdrop{justify-content:flex-end!important;padding:0!important}
+.es-sensor-panel{width:min(455px,96vw)!important;height:100dvh;max-height:100dvh!important;border-radius:0!important;border-left:1px solid #536a7d!important;animation:es-drawer-enter .2s ease-out}
