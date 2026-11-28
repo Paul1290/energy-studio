@@ -1,0 +1,238 @@
+import { DEMO, TEMPLATES, type Device, type Plant } from "./model";
+
+export type Medium = "thermal" | "electric";
+export type ThermalRole = "supply" | "return" | "neutral";
+export type Side = "left" | "right" | "top" | "bottom";
+export interface StudioPort {
+  id: string;
+  label: string;
+  medium: Medium;
+  role: ThermalRole;
+  side: Side;
+  height: number; // 0..100, measured from top of equipment
+}
+export interface TemperaturePoint {
+  id: string;
+  label: string;
+  height: number; // 0 = top, 100 = bottom
+  entityId: string;
+}
+export interface StudioDevice {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  ports: StudioPort[];
+  temperatures: TemperaturePoint[];
+  entityId?: string;
+  volumeLiters?: number;
+}
+export interface XY {x:number;y:number}
+export interface LineSensor {
+  id: string;
+  label: string;
+  entityId: string;
+  position: number; // 0..1 along the drawn line
+}
+export interface StudioLine {
+  id: string;
+  fromId: string;
+  fromPort: string;
+  toId: string;
+  toPort: string;
+  medium: Medium;
+  role: ThermalRole;
+  width: number;
+  waypoints: XY[];
+  sensors: LineSensor[];
+}
+export interface StudioPlant {
+  schema: 2;
+  name: string;
+  devices: StudioDevice[];
+  lines: StudioLine[];
+}
+const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2);
+export function createPorts(type:string):StudioPort[] {
+  const tpl=TEMPLATES.find(t=>t.id===type);
+  if (!tpl) return [];
+  const electrical=tpl.kind==="electric";
+  const hydraulic=tpl.kind==="heat"||tpl.kind==="hydraulic"||type==="gebaude";
+  if(electrical) return [
+    {id:"electric_in",label:"Eingang",medium:"electric",role:"neutral",side:"left",height:50},
+    {id:"electric_out",label:"Ausgang",medium:"electric",role:"neutral",side:"right",height:50}
+  ];
+  if(!hydraulic) return [];
+  if(type==="schichtspeicher"||type==="warmwasserspeicher") return [
+    {id:"left_top",label:"Anschluss oben links",medium:"thermal",role:"supply",side:"left",height:18},
+    {id:"left_bottom",label:"Anschluss unten links",medium:"thermal",role:"return",side:"left",height:84},
+    {id:"right_top",label:"Anschluss oben rechts",medium:"thermal",role:"supply",side:"right",height:18},
+    {id:"right_bottom",label:"Anschluss unten rechts",medium:"thermal",role:"return",side:"right",height:84}
+  ];
+  return [
+    {id:"supply",label:"Vorlauf",medium:"thermal",role:"supply",side:"right",height:25},
+    {id:"return",label:"Rücklauf",medium:"thermal",role:"return",side:"left",height:76}
+  ];
+}
+export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice {
+  const tpl=TEMPLATES.find(t=>t.id===type);
+  if(!tpl) throw Error("Unbekannter Komponententyp");
+  const isTank=type==="schichtspeicher"||type==="warmwasserspeicher";
+  return {
+    id:uid(),type,name:name||tpl.label,x,y,width:isTank?118:140,height:isTank?190:130,
+    ports:createPorts(type),
+    temperatures:isTank?[
+      {id:"top",label:"Oben",height:8,entityId:""},
+      {id:"middle",label:"Mitte",height:50,entityId:""},
+      {id:"bottom",label:"Unten",height:92,entityId:""}
+    ]:[],
+    volumeLiters:isTank?1000:undefined
+  };
+}
+export function portOf(plant:StudioPlant,deviceId:string,portId:string):StudioPort|undefined {
+  return plant.devices.find(d=>d.id===deviceId)?.ports.find(p=>p.id===portId);
+}
+export function portPoint(d:StudioDevice,p:StudioPort):XY {
+  const amount=Math.max(0,Math.min(100,p.height))/100;
+  if(p.side==="top")return {x:d.x+d.width*amount,y:d.y};
+  if(p.side==="bottom")return {x:d.x+d.width*amount,y:d.y+d.height};
+  return {x:d.x+(p.side==="left"?0:d.width),y:d.y+d.height*amount};
+}
+export function canJoin(a:StudioPort,b:StudioPort):boolean {
+  if(a.medium!==b.medium)return false;
+  if(a.medium==="thermal"){
+    if(a.role==="neutral"||b.role==="neutral")return true;
+    return a.role===b.role;
+  }
+  return true;
+}
+export function createLine(plant:StudioPlant,fromId:string,fromPort:string,toId:string,toPort:string):StudioLine {
+  if(fromId===toId)throw Error("Eine Leitung muss zwei unterschiedliche Objekte verbinden.");
+  const a=portOf(plant,fromId,fromPort),b=portOf(plant,toId,toPort);
+  if(!a||!b||!canJoin(a,b))throw Error("Die Anschlusstypen passen nicht zusammen.");
+  const da=plant.devices.find(d=>d.id===fromId)!,db=plant.devices.find(d=>d.id===toId)!;
+  const p1=portPoint(da,a),p2=portPoint(db,b);
+  const mid=(p1.x+p2.x)/2;
+  // Each line is independent: no automatic union of two supply or return paths.
+  return {id:uid(),fromId,fromPort,toId,toPort,medium:a.medium,
+    role:a.medium==="electric"?"neutral":a.role==="neutral"?b.role:a.role,width:4,
+    waypoints:[{x:mid,y:p1.y},{x:mid,y:p2.y}],sensors:[]};
+}
+export function addSensor(line:StudioLine):StudioLine{
+  return {...line,sensors:[...line.sensors,{id:uid(),label:"Leitungssensor",entityId:"",position:.5}]};
+}
+export function migrateLegacy(legacy:Plant):StudioPlant {
+  const devices=legacy.devices.map(old=>{
+    const d=createDevice(old.type,old.x,old.y,old.name);
+    d.id=old.id;
+    d.entityId=old.bindings?.primary;
+    if(old.id==="central")d.volumeLiters=1500;
+    if(old.id==="house"||old.id==="eduard")d.volumeLiters=1000;
+    return d;
+  });
+  const result:StudioPlant={schema:2,name:legacy.name,devices,lines:[]};
+  const get=(id:string)=>devices.find(d=>d.id===id);
+  for(const old of legacy.pipes){
+    const from=get(old.source),to=get(old.target);
+    if(!from||!to)continue;
+    const kind=old.kind==="electric"?"electric":"thermal";
+    const fromPort=from.ports.find(p=>p.medium===kind&&p.role!=="return"&&p.side==="right")||
+      from.ports.find(p=>p.medium===kind&&p.role!=="return")||from.ports[0];
+    const toPort=to.ports.find(p=>p.medium===kind&&p.role===fromPort?.role&&p.side==="left")||
+      to.ports.find(p=>p.medium===kind&&p.role===fromPort?.role)||
+      to.ports.find(p=>p.medium===kind)||to.ports[0];
+    if(!fromPort||!toPort)continue;
+    // Legacy connection role is unknown: preserve visibility but do not pretend
+    // it describes complete real supply+return hydraulics.
+    const line:StudioLine={
+      id:old.id,fromId:from.id,fromPort:fromPort.id,toId:to.id,toPort:toPort.id,
+      medium:kind,role:kind==="electric"?"neutral":"supply",width:4,
+      waypoints:[],sensors:[]
+    };
+    result.lines.push(line);
+  }
+  return result;
+}
+export const DEFAULT_PLANT:StudioPlant=migrateLegacy(DEMO);
+const valid=(n:unknown):n is number=>typeof n==="number"&&Number.isFinite(n);
+export function parseStudioPlant(raw:unknown):StudioPlant{
+  if(!raw||typeof raw!=="object")throw Error("Ungültige Anlagenkonfiguration");
+  const p=raw as StudioPlant;
+  if(p.schema!==2||typeof p.name!=="string"||!Array.isArray(p.devices)||!Array.isArray(p.lines)||
+    p.devices.length>400||p.lines.length>1200)throw Error("Falsches Anlagenformat (Schema 2)");
+  const ids=new Set<string>();
+  for(const d of p.devices){
+    if(!d||typeof d.id!=="string"||ids.has(d.id)||!TEMPLATES.some(t=>t.id===d.type)||
+      typeof d.name!=="string"||!valid(d.x)||!valid(d.y)||!valid(d.width)||!valid(d.height)||
+      d.width<60||d.height<60||d.width>1000||d.height>1000||!Array.isArray(d.ports)||!Array.isArray(d.temperatures)||
+      d.ports.length>30||d.temperatures.length>20)throw Error("Ungültige Komponente");
+    ids.add(d.id);
+    const portIds=new Set<string>();
+    for(const port of d.ports){
+      if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||
+        !["left","right","top","bottom"].includes(port.side)||!["thermal","electric"].includes(port.medium)||
+        !["supply","return","neutral"].includes(port.role)||typeof port.label!=="string")throw Error("Ungültiger Anschluss");
+      portIds.add(port.id);
+    }
+    const sensorIds=new Set<string>();
+    for(const sensor of d.temperatures){
+      if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
+        typeof sensor.entityId!=="string"||typeof sensor.label!=="string")throw Error("Ungültiger Temperatursensor");
+      sensorIds.add(sensor.id);
+    }
+  }
+  const lines=new Set<string>();
+  for(const l of p.lines){
+    const a=portOf(p,l?.fromId,l?.fromPort),b=portOf(p,l?.toId,l?.toPort);
+    if(!l||typeof l.id!=="string"||lines.has(l.id)||l.fromId===l.toId||!a||!b||!canJoin(a,b)||
+      !["thermal","electric"].includes(l.medium)||l.medium!==a.medium||
+      !["supply","return","neutral"].includes(l.role)||!valid(l.width)||l.width<1||l.width>24||
+      !Array.isArray(l.waypoints)||l.waypoints.length>40||!Array.isArray(l.sensors)||l.sensors.length>20)throw Error("Ungültige Leitung");
+    lines.add(l.id);
+    for(const pt of l.waypoints)if(!valid(pt?.x)||!valid(pt?.y))throw Error("Ungültiger Wegpunkt");
+    for(const s of l.sensors)if(!s||typeof s.id!=="string"||!valid(s.position)||s.position<0||s.position>1||
+      typeof s.entityId!=="string"||typeof s.label!=="string")throw Error("Ungültiger Leitungssensor");
+  }
+  return p;
+}
+export function linePoints(plant:StudioPlant,line:StudioLine):XY[]{
+  const a=plant.devices.find(d=>d.id===line.fromId),b=plant.devices.find(d=>d.id===line.toId);
+  const pa=a?.ports.find(p=>p.id===line.fromPort),pb=b?.ports.find(p=>p.id===line.toPort);
+  if(!a||!b||!pa||!pb)return [];
+  const start=portPoint(a,pa),end=portPoint(b,pb);
+  if(line.waypoints.length)return [start,...line.waypoints,end];
+  // Each line gets an independent path. Ports determine its vertical position.
+  const middle=(start.x+end.x)/2;
+  return [start,{x:middle,y:start.y},{x:middle,y:end.y},end];
+}
+export function nearestFraction(points:XY[],fraction:number):XY{
+  if(!points.length)return {x:0,y:0};
+  const lens=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y));
+  const total=lens.reduce((a,b)=>a+b,0);
+  if(total<.001)return points[0];
+  let target=total*Math.max(0,Math.min(1,fraction));
+  for(let i=0;i<lens.length;i++){
+    if(target<=lens[i]){const r=lens[i]?target/lens[i]:0;return{x:points[i].x+(points[i+1].x-points[i].x)*r,y:points[i].y+(points[i+1].y-points[i].y)*r};}
+    target-=lens[i];
+  }
+  return points[points.length-1];
+}
+export function readTemperature(states:Record<string,{state:string}>|undefined,id:string):number|null{
+  const raw=id?states?.[id]?.state:undefined;
+  if(!raw||raw==="unknown"||raw==="unavailable")return null;
+  const value=Number(raw);
+  return Number.isFinite(value)?value:null;
+}
+export function temperatureColor(t:number):string{
+  // Discrete thresholds matching the editor's visual legend.
+  if(t<25)return "#367ac9";
+  if(t<35)return "#56a2de";
+  if(t<45)return "#52b7c8";
+  if(t<55)return "#d6c36b";
+  if(t<65)return "#e4aa59";
+  if(t<75)return "#e98652";
+  return "#ce534b";
+}
