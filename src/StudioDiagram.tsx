@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { EquipmentArt } from "./EquipmentArt";
+import { HouseOverlayArt } from "./HouseOverlayArt";
 import { SensorMark } from "./SensorMark";
 import type { SensorFocus, SensorHass } from "./SensorDetails";
 import {
@@ -28,9 +29,14 @@ interface Props {
   onResizeDevice?:(id:string,width:number,height:number)=>void;
   onMoveWaypoint?:(lineId:string,index:number,p:XY)=>void;
   onAddWaypoint?:(lineId:string,p:XY)=>void;
+  onMoveHouseAddon?:(deviceId:string,addonId:string,x:number,y:number)=>void;
+  onPickHouseAddon?:(deviceId:string,addonId:string)=>void;
+  onPickFreeLine?:(id:string)=>void;
+  selectedFreeLine?:string|null;
+  onMoveFreePoint?:(lineId:string,index:number,p:XY)=>void;
 }
 const W=1100,H=710;
-type Drag = {type:"device"|"resize"|"waypoint"|"port"|"port-adjust";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string};
+type Drag = {type:"device"|"resize"|"waypoint"|"port"|"port-adjust"|"addon"|"free-point";id:string;start:XY;origin:XY;index?:number;width?:number;height?:number;portId?:string;addonId?:string};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
 function GlassChip({value,subtitle,accent="#79aec8",width=72}:{value:string;subtitle?:string;accent?:string;width?:number}){
@@ -82,7 +88,7 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
   const value=readTemperature(states,device.entityId||"");
   if(building&&device.type==="gebaude")return <EquipmentArt device={device}/>;
   if(building&&device.type==="wohnhaus")return <g>
-    <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox="0 0 370 280" preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:370,height:280}}/></svg>
+    <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox={device.houseImages?.day||device.houseImages?.night?"0 0 480 280":"0 0 370 280"} preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:370,height:280}}/></svg>
     <text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>
   </g>;
   if(["temperatursensor","messwertanzeige","statusanzeige"].includes(device.type)){
@@ -116,7 +122,8 @@ function Equipment({device,states,index,hass,onOpenSensor}:{device:StudioDevice;
 }
 export function StudioDiagram({
   plant,states,hass,onOpenSensor,onOpenDevice,editing=false,selectedDevice,selectedLine,
-  onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint
+  onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint,
+  onMoveHouseAddon,onPickHouseAddon,onPickFreeLine,selectedFreeLine,onMoveFreePoint
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
   const drag=useRef<Drag|null>(null);
@@ -140,6 +147,27 @@ export function StudioDiagram({
     drag.current={type,id,index,start:p,
       origin:type==="waypoint"?(line?.waypoints[index||0]||p):{x:d?.x||0,y:d?.y||0},
       width:d?.width,height:d?.height};
+    svgRef.current?.setPointerCapture(e.pointerId);
+  }
+  function beginAddon(e:React.PointerEvent<SVGGElement>,d:StudioDevice,addonId:string){
+    if(!editing)return;
+    const a=d.houseAddons?.find(a=>a.id===addonId);
+    if(!a)return;
+    e.stopPropagation();
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    if(!p)return;
+    onPickDevice?.(d.id);onPickHouseAddon?.(d.id,addonId);
+    drag.current={type:"addon",id:d.id,addonId,start:p,origin:{x:a.x,y:a.y}};
+    svgRef.current?.setPointerCapture(e.pointerId);
+  }
+  function beginFreePoint(e:React.PointerEvent<SVGGElement>,lineId:string,index:number){
+    if(!editing)return;
+    e.stopPropagation();
+    const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);
+    const l=plant.freeLines?.find(l=>l.id===lineId);
+    if(!p||!l)return;
+    onPickFreeLine?.(lineId);
+    drag.current={type:"free-point",id:lineId,index,start:p,origin:l.points[index]};
     svgRef.current?.setPointerCapture(e.pointerId);
   }
   function startPort(e:React.PointerEvent<SVGGElement>,device:StudioDevice,port:StudioPort){
@@ -192,8 +220,19 @@ export function StudioDiagram({
       return;
     }
     const dx=p.x-active.start.x,dy=p.y-active.start.y;
+    if(active.type==="addon"&&active.addonId){
+      const d=plant.devices.find(d=>d.id===active.id);
+      if(d)onMoveHouseAddon?.(d.id,active.addonId,
+        Math.round(clamp(active.origin.x+dx/d.width*100,0,100)),
+        Math.round(clamp(active.origin.y+dy/Math.max(1,d.height-29)*100,0,100)));
+      return;
+    }
+    if(active.type==="free-point"&&active.index!==undefined){
+      onMoveFreePoint?.(active.id,active.index,{x:Math.round(clamp(active.origin.x+dx,0,W)),y:Math.round(clamp(active.origin.y+dy,0,H))});
+      return;
+    }
     if(active.type==="device")onMoveDevice?.(active.id,clamp(active.origin.x+dx,0,W-60),clamp(active.origin.y+dy,0,H-60));
-    if(active.type==="resize")onResizeDevice?.(active.id,clamp((active.width||120)+dx,65,420),clamp((active.height||130)+dy,70,440));
+    if(active.type==="resize")onResizeDevice?.(active.id,clamp((active.width||120)+dx,65,850),clamp((active.height||130)+dy,70,650));
     if(active.type==="waypoint"&&active.index!==undefined)onMoveWaypoint?.(active.id,active.index,{x:clamp(active.origin.x+dx,0,W),y:clamp(active.origin.y+dy,0,H)});
   }
   function stop(e:React.PointerEvent<SVGSVGElement>){
@@ -212,26 +251,8 @@ export function StudioDiagram({
   }
   return <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={"es-studio-svg"+(editing?" editing":"")} aria-label="Energy Studio Anlagenübersicht"
     onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
-    <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern></defs>
+    <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern><filter id="es-flow-glow"><feGaussianBlur stdDeviation="3" /></filter></defs>
     {editing&&<rect width={W} height={H} fill="url(#es-studio-grid)"/>}
-    {plant.lines.map(line=>{
-      const points=linePoints(plant,line);
-      if(points.length<2)return null;
-      const coords=points.map(p=>`${p.x},${p.y}`).join(" ");
-      const stroke=line.medium==="electric"?"#dfbf75":line.role==="return"?"#4f93ca":"#dd6855";
-      return <g key={line.id} className={editing?"es-studio-line-edit":""}>
-        {editing&&<polyline points={coords} fill="none" stroke="transparent" strokeWidth={Math.max(18,line.width+13)} strokeLinejoin="round" strokeLinecap="round" onPointerDown={e=>{e.stopPropagation();onPickLine?.(line.id);}} onDoubleClick={e=>{if(!onAddWaypoint)return;const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);if(p)onAddWaypoint(line.id,p);}}/>}
-        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
-        {line.sensors.map(s=>{
-          const p=nearestFraction(points,s.position);
-          const val=readTemperature(states,s.entityId);
-          return <g key={s.id} transform={`translate(${p.x},${p.y})`} onPointerDown={e=>{if(!editing)return;e.stopPropagation();onPickLine?.(line.id);onPickLineSensor?.(line.id,s.id);}} className={editing?"es-studio-sensor-edit":""}>
-            <SensorMark entityId={s.entityId} label={s.label} display={s.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:s.entityId,label:s.label,display:s.display})}/>
-          </g>;
-        })}
-        {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
-      </g>;
-    })}
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
     {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
@@ -249,5 +270,46 @@ export function StudioDiagram({
         <path d={`M${d.width-9} ${d.height+2}l11 -11 M${d.width-2} ${d.height+2}l4 -4`} stroke="#162636" strokeWidth="2"/>
       </g>}
     </g>)}
+    {/* Flow lines sit over the building scene, not behind its background. */}
+    {plant.lines.map(line=>{
+      const points=linePoints(plant,line);
+      if(points.length<2)return null;
+      const coords=points.map(p=>`${p.x},${p.y}`).join(" ");
+      const stroke=line.medium==="electric"?"#69d6fc":line.role==="return"?"#5aa5ff":"#ff9b76";
+      return <g key={line.id} className={editing?"es-studio-line-edit":""}>
+        {editing&&<polyline points={coords} fill="none" stroke="transparent" strokeWidth={Math.max(18,line.width+13)} strokeLinejoin="round" strokeLinecap="round" onPointerDown={e=>{e.stopPropagation();onPickLine?.(line.id);}} onDoubleClick={e=>{if(!onAddWaypoint)return;const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);if(p)onAddWaypoint(line.id,p);}}/>}
+        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width*2.7} strokeOpacity=".40" filter="url(#es-flow-glow)" strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        {line.sensors.map(s=>{
+          const p=nearestFraction(points,s.position);
+          const val=readTemperature(states,s.entityId);
+          return <g key={s.id} transform={`translate(${p.x},${p.y})`} onPointerDown={e=>{if(!editing)return;e.stopPropagation();onPickLine?.(line.id);onPickLineSensor?.(line.id,s.id);}} className={editing?"es-studio-sensor-edit":""}>
+            <SensorMark entityId={s.entityId} label={s.label} display={s.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:s.entityId,label:s.label,display:s.display})}/>
+          </g>;
+        })}
+        {editing&&selectedLine===line.id&&line.waypoints.map((p,i)=><rect key={i} x={p.x-7} y={p.y-7} width="14" height="14" rx="3" fill="#e9c27a" stroke="#142233" strokeWidth="2" style={{cursor:"move"}} onPointerDown={e=>begin(e,line.id,"waypoint",i)}/>)}
+      </g>;
+    })}
+
+    {(plant.freeLines||[]).map(line=><g key={line.id}>
+      <polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke={line.color} strokeWidth={line.width*3} strokeOpacity={line.glow===false?0:.45} filter="url(#es-flow-glow)" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
+      <polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke={line.color} strokeWidth={line.width} fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
+      {editing&&<polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke="transparent" strokeWidth="18" fill="none" onPointerDown={e=>{e.stopPropagation();onPickFreeLine?.(line.id);}}/>}
+      {editing&&line.points.map((p,i)=><g key={i} onPointerDown={e=>beginFreePoint(e,line.id,i)} className="es-studio-sensor-edit">
+        <circle cx={p.x} cy={p.y} r={selectedFreeLine===line.id?9:6} fill={line.color} stroke="#152336" strokeWidth="2"/>
+      </g>)}
+    </g>)}
+    {/* Attached equipment and sensor chips are a final transparent interaction layer. */}
+    {plant.devices.filter(d=>d.type==="wohnhaus").flatMap(d=>(d.houseAddons||[]).filter(a=>a.enabled!==false&&a.kind!=="pv").map(a=><g key={d.id+"-"+a.id}
+      transform={`translate(${d.x+d.width*a.x/100},${d.y+(d.height-29)*a.y/100})`}
+      onPointerDown={e=>beginAddon(e,d,a.id)}
+      onClick={e=>{if(editing)return;e.stopPropagation();if(a.entityId)onOpenSensor?.({entityId:a.entityId,label:a.label,display:a.display});else onOpenDevice?.(d.id);}}
+      style={{cursor:editing?"move":"pointer"}}>
+      {a.kind==="sensor"?
+        <SensorMark entityId={a.entityId||""} label={a.label} display={a.display||"value"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label,display:a.display})}/>:
+        <g transform={`scale(${a.size||1})`}><HouseOverlayArt addon={a}/></g>}
+      {a.kind!=="sensor"&&a.entityId&&!editing&&<g transform="translate(0,-32)"><SensorMark entityId={a.entityId} label={a.label} display={a.display||"dot"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label})}/></g>}
+      {editing&&<circle r="23" fill="none" stroke="#90d5d3" strokeWidth="1.25" strokeDasharray="4 4" opacity=".8"/>}
+    </g>))}
   </svg>;
 }
