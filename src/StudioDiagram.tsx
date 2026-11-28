@@ -136,7 +136,7 @@ export function StudioDiagram({
         if(joined)break;
       }
     }
-    if(!joined&&Math.hypot((p?.x||0)-active.start.x,(p?.y||0)-active.start.y)<14){
+    if(!joined&&active.portId&&Math.hypot((p?.x||0)-active.start.x,(p?.y||0)-active.start.y)<14){
       onPickPort?.(active.id,active.portId);
     }
     setWire(null);
