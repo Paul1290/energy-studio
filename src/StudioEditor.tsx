@@ -47,7 +47,10 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
   };
   const add=(type:string)=>{
     const count=draft.devices.length;
-    const d=createDevice(type,55+(count%5)*170,65+(Math.floor(count/5)%3)*160);
+    const activeBuilding=draft.devices.find(d=>d.id===selected&&d.type==="gebaude");
+    const parent=type!=="gebaude"?activeBuilding:undefined;
+    const d=createDevice(type,parent?parent.x+70:55+(count%5)*170,parent?parent.y+95:65+(Math.floor(count/5)%3)*160);
+    if(parent)d.parentId=parent.id;
     update(p=>({...p,devices:[...p.devices,d]}));setSelected(d.id);setSelectedLine(null);
     setShowInspector(true);setMessage("Komponente hinzugefügt. Ziehe sie an den gewünschten Platz.");
   };
@@ -143,7 +146,14 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
           <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine}
             onPickDevice={chooseDevice} onPickLine={selectLine} onPickPort={pickPort} onConnectPorts={connectDirect}
             onPickLineSensor={(lineId,_sensorId)=>{setSelectedLine(lineId);setShowInspector(true);}}
-            onMoveDevice={(deviceId,x,y)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,x,y}:d)}))}
+            onMoveDevice={(deviceId,x,y)=>update(p=>{
+              const moving=p.devices.find(d=>d.id===deviceId);
+              if(!moving)return p;
+              const dx=x-moving.x,dy=y-moving.y;
+              return {...p,devices:p.devices.map(d=>d.id===deviceId?{...d,x,y}:
+                moving.type==="gebaude"&&d.parentId===deviceId?{...d,x:d.x+dx,y:d.y+dy}:d)};
+            })}
+            onAssignParent={(id,parentId)=>update(p=>({...p,devices:p.devices.map(d=>d.id===id?{...d,parentId}:d)}))}
             onResizeDevice={(deviceId,width,height)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,width,height}:d)}))}
             onMoveWaypoint={(lineId,index,xy)=>update(p=>({...p,lines:p.lines.map(l=>l.id===lineId?{...l,waypoints:l.waypoints.map((w,i)=>i===index?xy:w)}:l)}))}
             onAddWaypoint={(lineId,xy)=>update(p=>({...p,lines:p.lines.map(l=>l.id===lineId?{...l,waypoints:[...l.waypoints,xy]}:l)}))}
