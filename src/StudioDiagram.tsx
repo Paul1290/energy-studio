@@ -76,6 +76,18 @@ function Equipment({device,states,index}:{device:StudioDevice;states:Props["stat
   const building=device.type==="gebaude";
   const value=readTemperature(states,device.entityId||"");
   if(building)return <EquipmentArt device={device}/>;
+  if(["temperatursensor","messwertanzeige","statusanzeige"].includes(device.type)){
+    const state=device.entityId?states?.[device.entityId]?.state:undefined;
+    const validState=state && !["unknown","unavailable"].includes(state) ? state:"–";
+    const text=value===null?(validState||"–"):value.toFixed(1)+"°C";
+    return <g>
+      <rect x="2" y="12" width={device.width-4} height={device.height-21} rx="13" fill="#17283c" fillOpacity=".56" stroke="#bfd6ed" strokeOpacity=".33"/>
+      <path d={`M18 15 H${device.width-18}`} stroke="#fff" strokeWidth="1.6" strokeOpacity=".25"/>
+      <circle cx="18" cy={device.height*.44} r="4" fill={value===null?"#9db4c5":temperatureColor(value)}/>
+      <text x={device.width*.57} y={device.height*.48} textAnchor="middle" fill="#f2f7fc" fontWeight="650" fontSize="16">{text}</text>
+      <text x={device.width/2} y={device.height-11} textAnchor="middle" fill="#9fb4c7" fontSize="9">{device.name.length>18?device.name.slice(0,17)+"…":device.name}</text>
+    </g>;
+  }
   return <g>
     <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
     {tank?<TemperatureTank device={device} states={states} index={index}/>:<EquipmentArt device={device}/>}
