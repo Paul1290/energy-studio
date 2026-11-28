@@ -93,12 +93,21 @@ export interface StudioLine {
   waypoints: XY[];
   sensors: LineSensor[];
 }
+export interface FreeFlowLine {
+  id:string;
+  name:string;
+  points:XY[];
+  color:string;
+  width:number;
+  glow?:boolean;
+}
 export interface StudioPlant {
   schema: 2;
   name: string;
   devices: StudioDevice[];
   lines: StudioLine[];
   sidebar?:StudioSidebarConfig;
+  freeLines?:FreeFlowLine[];
 }
 const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2);
 export function createPorts(type:string):StudioPort[] {
@@ -212,7 +221,7 @@ export function migrateLegacy(legacy:Plant):StudioPlant {
   }
   return result;
 }
-export const DEFAULT_PLANT:StudioPlant={schema:2,name:"Meine Anlage",devices:[],lines:[]};
+export const DEFAULT_PLANT:StudioPlant={schema:2,name:"Meine Anlage",devices:[],lines:[],freeLines:[]};
 const valid=(n:unknown):n is number=>typeof n==="number"&&Number.isFinite(n);
 export function parseStudioPlant(raw:unknown):StudioPlant{
   if(!raw||typeof raw!=="object")throw Error("Ungültige Anlagenkonfiguration");
@@ -268,6 +277,19 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
         typeof sensor.entityId!=="string"||typeof sensor.label!=="string"||(sensor.display!==undefined&&!["value","dot","chart","hidden"].includes(sensor.display)))throw Error("Ungültiger Temperatursensor");
       sensorIds.add(sensor.id);
+    }
+  }
+  if(p.freeLines!==undefined){
+    if(!Array.isArray(p.freeLines)||p.freeLines.length>200)throw Error("Ungültige freie Leitungen");
+    const freeIds=new Set<string>();
+    for(const l of p.freeLines){
+      if(!l||typeof l.id!=="string"||freeIds.has(l.id)||typeof l.name!=="string"||
+        !Array.isArray(l.points)||l.points.length<2||l.points.length>40||
+        l.points.some(pt=>!valid(pt?.x)||!valid(pt?.y))||
+        typeof l.color!=="string"||!/^#[0-9a-fA-F]{6}$/.test(l.color)||
+        !valid(l.width)||l.width<1||l.width>24||
+        (l.glow!==undefined&&typeof l.glow!=="boolean"))throw Error("Ungültige freie Leitung");
+      freeIds.add(l.id);
     }
   }
   if(p.sidebar!==undefined){
