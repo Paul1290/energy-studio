@@ -1,4 +1,4 @@
-import { DEMO, TEMPLATES, type Device, type Plant } from "./model";
+import { TEMPLATES, type Plant } from "./model";
 
 export type Medium = "thermal" | "electric";
 export type ThermalRole = "supply" | "return" | "neutral";
@@ -29,6 +29,7 @@ export interface StudioDevice {
   temperatures: TemperaturePoint[];
   entityId?: string;
   volumeLiters?: number;
+  parentId?: string; // Building container membership (absolute canvas coordinates)
 }
 export interface XY {x:number;y:number}
 export interface LineSensor {
@@ -60,7 +61,7 @@ export function createPorts(type:string):StudioPort[] {
   const tpl=TEMPLATES.find(t=>t.id===type);
   if (!tpl) return [];
   const electrical=tpl.kind==="electric";
-  const hydraulic=tpl.kind==="heat"||tpl.kind==="hydraulic"||type==="gebaude";
+  const hydraulic=tpl.kind==="heat"||tpl.kind==="hydraulic";
   if(electrical) return [
     {id:"electric_in",label:"Eingang",medium:"electric",role:"neutral",side:"left",height:50},
     {id:"electric_out",label:"Ausgang",medium:"electric",role:"neutral",side:"right",height:50}
@@ -81,8 +82,9 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
   const tpl=TEMPLATES.find(t=>t.id===type);
   if(!tpl) throw Error("Unbekannter Komponententyp");
   const isTank=type==="schichtspeicher"||type==="warmwasserspeicher";
+  const isBuilding=type==="gebaude";
   return {
-    id:uid(),type,name:name||tpl.label,x,y,width:isTank?118:140,height:isTank?190:130,
+    id:uid(),type,name:name||tpl.label,x,y,width:isBuilding?360:isTank?118:140,height:isBuilding?290:isTank?190:130,
     ports:createPorts(type),
     temperatures:isTank?[
       {id:"top",label:"Oben",height:8,entityId:""},
@@ -156,7 +158,7 @@ export function migrateLegacy(legacy:Plant):StudioPlant {
   }
   return result;
 }
-export const DEFAULT_PLANT:StudioPlant=migrateLegacy(DEMO);
+export const DEFAULT_PLANT:StudioPlant={schema:2,name:"Meine Anlage",devices:[],lines:[]};
 const valid=(n:unknown):n is number=>typeof n==="number"&&Number.isFinite(n);
 export function parseStudioPlant(raw:unknown):StudioPlant{
   if(!raw||typeof raw!=="object")throw Error("Ungültige Anlagenkonfiguration");
@@ -170,6 +172,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       d.width<60||d.height<60||d.width>1000||d.height>1000||!Array.isArray(d.ports)||!Array.isArray(d.temperatures)||
       d.ports.length>30||d.temperatures.length>20)throw Error("Ungültige Komponente");
     ids.add(d.id);
+    if(d.parentId!==undefined&&typeof d.parentId!=="string")throw Error("Ungültige Gebäudezuordnung");
     const portIds=new Set<string>();
     for(const port of d.ports){
       if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||
@@ -182,6 +185,12 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
         typeof sensor.entityId!=="string"||typeof sensor.label!=="string")throw Error("Ungültiger Temperatursensor");
       sensorIds.add(sensor.id);
+    }
+  }
+  for(const d of p.devices){
+    if(d.parentId){
+      const parent=p.devices.find(x=>x.id===d.parentId);
+      if(!parent||parent.type!=="gebaude"||parent.id===d.id)throw Error("Gebäudezuordnung fehlt oder ist ungültig");
     }
   }
   const lines=new Set<string>();
