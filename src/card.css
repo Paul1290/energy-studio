@@ -230,3 +230,20 @@ ha-card{background:linear-gradient(140deg,#171927,#141725 65%,#131825);border-co
   .es-flow-sidebar{padding:12px}
   .es-flow-sidebar-item{min-height:52px}
 }
+
+/* v0.9.2 — compact studio composition, no oversized blank sidebar or canvas */
+.es-flow-layout{align-items:flex-start;gap:14px}
+.es-flow-sidebar{align-self:flex-start;min-height:0;height:auto;max-height:min(78vh,650px);overflow-y:auto;box-shadow:0 12px 30px #04091432}
+.es-flow-sidebar-list{max-height:unset;overflow:visible}
+.es-flow-sidebar-bottom{padding-top:18px;margin-top:8px}
+.es-flow-canvas{align-self:stretch;min-height:unset;display:block;background:transparent}
+.es-flow-canvas .es-diagram{min-height:unset;display:block;padding:0 9px}
+.es-flow-canvas .es-studio-svg{max-height:min(73vh,740px);width:100%;height:auto;overflow:visible}
+.es-page-name{padding-bottom:10px}
+.es-hint{margin:0 16px 10px;padding:8px 11px;background:#1a253125;border-top:1px solid #29384722;border-radius:8px}
+@container(max-width:620px){
+ .es-flow-layout{display:flex;flex-direction:column;align-items:stretch}
+ .es-flow-sidebar{align-self:stretch;max-height:300px;width:100%!important}
+ .es-flow-canvas{align-self:stretch}
+ .es-flow-canvas .es-studio-svg{max-height:60vh}
+}

@@ -64,12 +64,13 @@ export function HouseArt({device:d}:{device:StudioDevice}){
     nighttime?(uploaded?.night||uploaded?.day):(uploaded?.day||uploaded?.night);
   if(src)return <svg viewBox="0 0 480 280" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label={"Gebäude "+d.name}>
     <defs>
-      <radialGradient id={uid+"-fade"} cx="50%" cy="50%" r="72%" fx="50%" fy="50%">
-        <stop offset="60%" stopColor="#ffffff"/>
-        <stop offset="87%" stopColor="#ffffff" stopOpacity=".96"/>
-        <stop offset="100%" stopColor="#ffffff" stopOpacity="0"/>
-      </radialGradient>
-      <mask id={uid+"-mask"}><rect width="480" height="280" fill={"url(#"+uid+"-fade)"}/></mask>
+      {/* Feather ALL four image edges; the house is not contained in a card-shaped sticker. */}
+      <filter id={uid+"-edgeblur"} x="-40" y="-40" width="560" height="360" filterUnits="userSpaceOnUse">
+        <feGaussianBlur stdDeviation="13"/>
+      </filter>
+      <mask id={uid+"-mask"} maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="280">
+        <rect x="17" y="16" width="446" height="248" rx="26" fill="#ffffff" filter={"url(#"+uid+"-edgeblur)"}/>
+      </mask>
     </defs>
     <image href={src} width="480" height="280" preserveAspectRatio="xMidYMid slice" mask={"url(#"+uid+"-mask)"}/>
   </svg>;
