@@ -19,6 +19,8 @@ jobs:
         run: npm install
       - name: Type check and build both apps
         run: npm run build
+      - name: Python syntax check for HA backend
+        run: python -m compileall -q custom_components/energy_studio
       - name: Upload Lovelace card for testing
         uses: actions/upload-artifact@v4
         with:
