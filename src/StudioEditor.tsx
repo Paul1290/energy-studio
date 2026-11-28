@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { TEMPLATES } from "./model";
 import {
-  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY,
+  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type StudioView, type SensorStyle,
   createDevice, createLine, addSensor, parseStudioPlant
 } from "./studio-model";
 import { StudioDiagram } from "./StudioDiagram";
@@ -11,12 +11,15 @@ type DeviceState=Record<string,{state:string;attributes?:{friendly_name?:string;
 export interface EditorProps {
   plant:StudioPlant;
   states?:DeviceState;
+  view:StudioView;
   onSave:(plant:StudioPlant)=>void;
   onClose:()=>void;
 }
 const groups:Record<string,string>={all:"Alle Komponenten",heat:"Wärmeerzeugung",hydraulic:"Hydraulik",electric:"Elektrik",general:"Sonstiges"};
+const pageLabels:Record<StudioView,string>={overview:"Start",electric:"Energie",heat:"Heizung"};
+const displayLabels:Record<SensorStyle,string>={value:"Messwert (Glas)",dot:"Statuspunkt",chart:"Mini-Diagramm",hidden:"Nur im Detailfenster"};
 const isTank=(type:string)=>type==="schichtspeicher"||type==="warmwasserspeicher";
-export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
+export function StudioEditor({plant,states,view,onSave,onClose}:EditorProps) {
   const [draft,setDraft]=useState<StudioPlant>(()=>structuredClone(plant));
   const [selected,setSelected]=useState<string|null>(null);
   const [selectedLine,setSelectedLine]=useState<string|null>(null);
@@ -33,6 +36,9 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
   const filtered=useMemo(()=>TEMPLATES.filter(t=>(category==="all"||t.kind===category)&&t.label.toLowerCase().includes(search.toLowerCase())),[category,search]);
   const device=draft.devices.find(d=>d.id===selected);
   const line=draft.lines.find(l=>l.id===selectedLine);
+  const pageDevices=draft.devices.filter(d=>!d.views||d.views.includes(view));
+  const pageIds=new Set(pageDevices.map(d=>d.id));
+  const pagePlant:StudioPlant={...draft,devices:pageDevices,lines:draft.lines.filter(l=>pageIds.has(l.fromId)&&pageIds.has(l.toId))};
   const update=(fn:(p:StudioPlant)=>StudioPlant)=>{setDraft(previous=>fn(previous));setDirty(true);};
   const patchDevice=(patch:Partial<StudioDevice>)=>{if(selected)update(p=>({...p,devices:p.devices.map(d=>d.id===selected?{...d,...patch}:d)}));};
   const patchLine=(patch:Partial<StudioLine>)=>{if(selectedLine)update(p=>({...p,lines:p.lines.map(l=>l.id===selectedLine?{...l,...patch}:l)}));};
@@ -50,6 +56,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
     const activeBuilding=draft.devices.find(d=>d.id===selected&&d.type==="gebaude");
     const parent=type!=="gebaude"?activeBuilding:undefined;
     const d=createDevice(type,parent?parent.x+70:55+(count%5)*170,parent?parent.y+95:65+(Math.floor(count/5)%3)*160);
+    d.views=[view];
     if(parent)d.parentId=parent.id;
     update(p=>({...p,devices:[...p.devices,d]}));setSelected(d.id);setSelectedLine(null);
     setShowInspector(true);setMessage("Komponente hinzugefügt. Ziehe sie an den gewünschten Platz.");
@@ -138,12 +145,12 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
       </aside>}
       <main className="studio-workspace">
         <div className="studio-work-header">
-          <strong>{draft.name}</strong>
+          <strong>{pageLabels[view]} · {draft.name}</strong>
           <span>{pending?"● Zielanschluss wählen":"Ziehen · Verbinden · Skalieren"}</span>
           {pending&&<button type="button" onClick={()=>{setPending(null);setMessage("Verbindung abgebrochen");}}>Verbindung abbrechen</button>}
         </div>
         <div className="studio-canvas">
-          <StudioDiagram plant={draft} states={states} editing selectedDevice={selected} selectedLine={selectedLine}
+          <StudioDiagram plant={pagePlant} states={states} editing selectedDevice={selected} selectedLine={selectedLine}
             onPickDevice={chooseDevice} onPickLine={selectLine} onPickPort={pickPort} onConnectPorts={connectDirect}
             portEditing={portMenu&&!!selected}
             onMovePort={(deviceId,portId,side,height)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:d.ports.map(port=>port.id===portId?{...port,side,height}:port)}:d)}))}
@@ -178,6 +185,18 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             <button type="button" onClick={()=>setShowPalette(true)}>＋ Gerät hinzufügen</button>
           </div>}
           <label>Name<input value={device.name} onChange={e=>patchDevice({name:e.target.value})}/></label>
+          <div className="studio-view-picker"><strong>Sichtbar auf HA-Seiten</strong>
+            {(["overview","electric","heat"] as StudioView[]).map(v=><label key={v}><input type="checkbox" checked={!device.views||device.views.includes(v)} onChange={e=>{
+              const current=device.views||(["overview","electric","heat"] as StudioView[]);
+              const next=e.target.checked?[...new Set([...current,v])]:current.filter(n=>n!==v);
+              patchDevice({views:next});
+            }}/>{pageLabels[v]}</label>)}
+          </div>
+          {device.entityId&&<label>Sensor-Darstellung
+            <select value={device.display||"value"} onChange={e=>patchDevice({display:e.target.value as SensorStyle})}>
+              {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+            </select>
+          </label>}
           <div className="studio-columns">
             <label>Breite<input type="number" min="65" max="420" value={Math.round(device.width)} onChange={e=>patchDevice({width:Math.max(65,Math.min(420,Number(e.target.value)||65))})}/></label>
             <label>Höhe<input type="number" min="70" max="440" value={Math.round(device.height)} onChange={e=>patchDevice({height:Math.max(70,Math.min(440,Number(e.target.value)||70))})}/></label>
@@ -206,6 +225,9 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
               <div className="studio-subhead"><strong>{t.label}</strong><button type="button" onClick={()=>patchDevice({temperatures:device.temperatures.filter(p=>p.id!==t.id)})} title="Messpunkt entfernen">×</button></div>
               <label>Name<input value={t.label} onChange={e=>patchTemperature(t.id,{label:e.target.value})}/></label>
               <label>Temperatur-Sensor<input list="studio-entities" placeholder="sensor.speicher_oben" value={t.entityId} onChange={e=>patchTemperature(t.id,{entityId:e.target.value})}/></label>
+              <label>Darstellung<select value={t.display||"value"} onChange={e=>patchTemperature(t.id,{display:e.target.value as SensorStyle})}>
+                {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+              </select></label>
               <label>Messhöhe {t.height}% (0% oben)<input type="range" min="0" max="100" step="1" value={t.height} onChange={e=>patchTemperature(t.id,{height:Number(e.target.value)})}/></label>
             </div>)}
             <button type="button" onClick={()=>patchDevice({temperatures:[...device.temperatures,{id:id(),label:"Zusätzlicher Messpunkt",height:50,entityId:""}]})}>＋ Temperaturmesspunkt</button>
@@ -227,6 +249,9 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
             <div className="studio-subhead"><strong>{s.label}</strong><button type="button" onClick={()=>patchLine({sensors:line.sensors.filter(p=>p.id!==s.id)})}>×</button></div>
             <label>Bezeichnung<input value={s.label} onChange={e=>patchSensor(s.id,{label:e.target.value})}/></label>
             <label>HA-Sensor<input list="studio-entities" value={s.entityId} placeholder="sensor.vorlauf" onChange={e=>patchSensor(s.id,{entityId:e.target.value})}/></label>
+            <label>Darstellung<select value={s.display||"value"} onChange={e=>patchSensor(s.id,{display:e.target.value as SensorStyle})}>
+              {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+            </select></label>
             <label>Position auf Leitung {Math.round(s.position*100)}%<input type="range" min="0" max="100" value={Math.round(s.position*100)} onChange={e=>patchSensor(s.id,{position:Number(e.target.value)/100})}/></label>
           </div>)}
           <button type="button" className="studio-danger" onClick={remove}>✕ Löschen</button>
