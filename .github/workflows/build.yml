@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +24,18 @@ jobs:
         run: npm run build
       - name: Python syntax check for HA backend
         run: python -m compileall -q custom_components/energy_studio
+      - name: Publish ready-to-install dashboard file
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p dist
+          cp dist-card/energy-studio-card.js dist/energy-studio-card.js
+          git add -f dist/energy-studio-card.js
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: update Marketplace dashboard bundle [skip ci]"
+            git push origin HEAD:main
+          fi
       - name: Upload Lovelace card for testing
         uses: actions/upload-artifact@v4
         with:

@@ -1,47 +1,56 @@
-# Energy Studio
+# Energy Studio – Dashboard-Karte für Home Assistant
 
-Ein modularer Energie- und Heizungsanlageneditor für Home Assistant.
+Grafischer Editor für elektrische Energie- und Heizungsanlagen mit frei platzierbaren, skalierbaren Komponenten, Sensoren und Leitungen. **Entwicklungsstand: Beta – eigene Installationen vorher sichern.**
 
-**Status: v0.1 – lokaler Entwicklungsprototyp.** Es gibt einen grafischen Editor mit Demoanlage, 31 Gerätevorlagen, Drag & Drop, typisierten Verbindungen sowie JSON-Import und -Export. Noch keine Home-Assistant-Anbindung oder Anlagensteuerung.
+## Installation der Karte über Home Assistant 2026.11+
 
-## Jetzt auf Windows starten
+1. **Einstellungen → Marketplace → Aus Link hinzufügen**.
+2. Repository `https://github.com/Paul1290/energy-studio` eintragen.
+3. Inhaltstyp **Dashboard** wählen, falls Home Assistant danach fragt. Dieses Repository enthält derzeit außerdem den Quellcode für ein separates HA-Backend; der Marketplace installiert **aus diesem Link zunächst nur die Dashboard-Karte**.
+4. **Installieren** und anschließend den Browser neu laden.
+5. Auf dem gewünschten Dashboard eine Karte mit folgendem YAML anlegen:
 
-PowerShell im Projektordner öffnen:
+```yaml
+type: custom:energy-studio-card
+title: Energie Studio
+project_id: main
+```
 
-```powershell
+Der Marketplace lädt die JavaScript-Datei automatisch nach `/config/www/community/energy-studio/energy-studio-card.js` und registriert sie normalerweise als Dashboard-Ressource. **Nicht zusätzlich** die bisherige manuell eingetragene Resource `/local/energy-studio/energy-studio-card.js?v=7` aktiv lassen, da die Karte sonst doppelt geladen wird. Lösche die alte Resource erst, nachdem die Marketplace-Datei installiert ist, und entferne bei Bedarf deren manuelle Kopie.
+
+Wenn `www/community/energy-studio/energy-studio-card.js` noch nicht im Repo veröffentlicht wurde, ist der Build über GitHub Actions noch nicht abgeschlossen. Siehe `dist/energy-studio-card.js` und den Build-Status.
+
+## Getrennte HA-Seiten
+
+Lege ganz normale Home-Assistant-Views an und füge pro View eine separate Energy-Studio-Karte mit eigenständiger `project_id` hinzu:
+
+```yaml
+type: custom:energy-studio-card
+title: Heizung
+project_id: haus-heizung
+```
+
+Die Kartenverwaltung ist unabhängig, keine künstliche Filterung nach Strom/Heizung.
+
+## Serverseitige Speicherung – separates Backend
+
+Für echte Synchronisation zwischen PC und Tablet ist derzeit **zusätzlich** die Python-Integration nötig. Die Karte selbst funktioniert auch ohne sie, speichert dann aber nur lokal.
+
+Vorhandene Entwürfe im Editor zuerst als JSON exportieren. Dann den Ordner `custom_components/energy_studio` manuell nach `/config/custom_components/energy_studio` kopieren. In `/config/configuration.yaml` einmalig `energy_studio:` ergänzen, Konfiguration prüfen und HA Core neu starten. Mit installiertem Backend speichert die Karte unter `/config/.storage/energy_studio.plants` per HA Storage API.
+
+Eine eigene Marketplace-Verpackung für dieses Python-Backend braucht ein separates Repository. **Dieses Repository ist zuerst für den Dashboard-Typ eingerichtet.**
+
+## Entwicklung
+
+```bash
 npm install
-npm run dev
+npm run build
 ```
 
-Danach die von Vite angezeigte Adresse im Browser öffnen (normalerweise http://localhost:5173).
+- Quellen: `src/`
+- Build der Dashboard-Karte: `dist-card/energy-studio-card.js`
+- Veröffentlichte Marketplace-Datei: `dist/energy-studio-card.js` (automatisch durch GitHub Actions erzeugt)
+- HA-Backend: `custom_components/energy_studio/`
+- Installation: `docs/UPGRADE_V07.md`
 
-### Bestehendes leeres lokales Git-Repository verbinden
-
-Wenn `git init -b main` bereits ausgeführt wurde und lokal noch keine Commits existieren:
-
-```powershell
-git remote add origin https://github.com/Paul1290/energy-studio.git
-git fetch origin
-git switch -C main --track origin/main
-```
-
-Falls `origin` bereits existiert, diesen Schritt nicht erneut ausführen, sondern `git remote -v` prüfen.
-
-## Architektur
-
-- `src/`: React + TypeScript + XYFlow-Editor.
-- `src/model.ts`: Gerätevorlagen und Anlagen-Datenmodell.
-- `docs/ARCHITECTURE.md`: Entscheidungen, Grenzen und nächste Ausbaustufen.
-- `custom_components/energy_studio/`: Reservierter Ordner für die geplante Home-Assistant-Integration (noch **nicht** installieren).
-
-## Grundprinzipien
-
-- Komponenten, Verbindungen und Layout statt fest programmierter Anlagen.
-- Spätere Konfiguration über die Oberfläche statt über Quellcode.
-- Eine Anlagenstruktur für PC, Tablet und Smartphone.
-- Keine verpflichtende Cloud.
-- Bestehende Home-Assistant-Automationen und sicherheitsrelevante Regelungen bleiben unabhängig.
-
-## Sicherheit
-
-Die Werte im Prototyp sind keine Live-Messwerte. Er hat keinen Zugriff auf Home Assistant. Die Anschlussprüfung ist keine technische Prüfung der realen Hydraulik. Niemals HA-Tokens, Zugangsdaten oder persönliche Anlagenkonfigurationen in Git speichern.
+Der Editor steuert keine Kessel, Pumpen oder Relais; er zeigt HA-Zustände an. Niemals HA-Tokens, Benutzerkonfigurationen oder private Sensorwerte in diesem Repository veröffentlichen.
