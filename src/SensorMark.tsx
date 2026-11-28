@@ -28,24 +28,24 @@ export function SensorMark({entityId,label,display="value",hass,onOpen,insideTan
   const value=readTemperature(hass?.states,entityId);
   const color=value===null?"#9fb5c7":temperatureColor(value);
   const title=label||state?.attributes?.friendly_name||entityId;
-  if(display==="dot")return <g className="es-sensor-hit" onClick={onOpen} role={onOpen?"button":undefined} aria-label={title}>
+  if(display==="dot")return <g className="es-sensor-hit" onClick={e=>{e.stopPropagation();onOpen?.();}} role={onOpen?"button":undefined} aria-label={title}>
     <circle r={insideTank?7:11} fill="#192d3e" fillOpacity=".76" stroke="#b8d5e9" strokeOpacity=".53"/>
     <circle r={insideTank?3:5} fill={color}/></g>;
   if(display==="chart"){
     const min=values.length?Math.min(...values):0,max=values.length?Math.max(...values):1;
     const pts=values.map((v,i)=>`${-39+(values.length===1?0:i/(values.length-1))*78},${-1-((v-min)/(max-min||1))*20}`).join(" ");
-    return <g className="es-sensor-hit" onClick={onOpen} role={onOpen?"button":undefined} aria-label={title}>
+    return <g className="es-sensor-hit" onClick={e=>{e.stopPropagation();onOpen?.();}} role={onOpen?"button":undefined} aria-label={title}>
       <rect x="-48" y="-25" width="96" height="48" rx="11" fill="#192d3e" fillOpacity=".78" stroke="#b8d5e9" strokeOpacity=".4"/>
       <path d="M-39 2H39" stroke="#517083" strokeDasharray="2 3"/>
       {pts&&<polyline points={pts} fill="none" stroke="#8acbe8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>}
       <text x="0" y="16" textAnchor="middle" fill="#f1f7fc" fontSize="10" fontWeight="600">{text}</text>
     </g>;
   }
-  if(insideTank)return <g className="es-sensor-hit" onClick={onOpen} role={onOpen?"button":undefined} aria-label={title}>
+  if(insideTank)return <g className="es-sensor-hit" onClick={e=>{e.stopPropagation();onOpen?.();}} role={onOpen?"button":undefined} aria-label={title}>
     <rect x="-28" y="-13" width="56" height="22" rx="8" fill="#1e303f" fillOpacity=".66" stroke="#e1ecf5" strokeOpacity=".22"/>
     <text x="0" y="2" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="650">{text}</text>
   </g>;
-  return <g className="es-sensor-hit" onClick={onOpen} role={onOpen?"button":undefined} aria-label={title}>
+  return <g className="es-sensor-hit" onClick={e=>{e.stopPropagation();onOpen?.();}} role={onOpen?"button":undefined} aria-label={title}>
     <rect x="-43" y="-19" width="86" height="38" rx="11" fill="#17283c" fillOpacity=".76" stroke="#c7daed" strokeOpacity=".42"/>
     <path d="M-32 -16H32" stroke="#fff" strokeWidth="1.5" strokeOpacity=".18"/>
     <circle cx="-31" cy="-2" r="3" fill={color}/>
