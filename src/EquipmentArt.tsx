@@ -11,11 +11,13 @@ export function EquipmentArt({device:d}:Props){
   if(type==="gebaude"){
     return <g>
       <rect x="2" y="2" width={w-4} height={h-4} rx="13" fill="#294158" fillOpacity=".15" stroke="#69849d" strokeOpacity=".35" strokeDasharray="9 7"/>
+      <g transform={`scale(${w/360} ${h/290})`}>
       <path d="M17 56L42 34L67 56V81H17Z" fill="#4a6478" fillOpacity=".48" stroke="#8ba4b5"/>
       <path d="M12 56L42 29L72 56" fill="none" stroke="#9db0bc" strokeWidth="3" strokeLinejoin="round"/>
       <path d="M27 81V63H41V81M50 63H61V73H50Z" fill="#d0a971" fillOpacity=".53"/>
       <text x="81" y="52" fontSize="13" fontWeight="bold" fill="#dce8f2">{d.name}</text>
       <text x="81" y="68" fontSize="10" fill="#99afc2">Gebäude · Gruppe</text>
+      </g>
     </g>;
   }
   if(type==="pv_anlage"||type==="solarthermie"){
