@@ -12,6 +12,7 @@ export interface EditorProps {
   plant:StudioPlant;
   states?:DeviceState;
   onSave:(plant:StudioPlant)=>Promise<void>|void;
+  forceSave?:boolean;
   onClose:()=>void;
 }
 const groups:Record<string,string>={all:"Alle Komponenten",heat:"Wärmeerzeugung",hydraulic:"Hydraulik",electric:"Elektrik",general:"Sonstiges"};
@@ -28,7 +29,7 @@ function SizeInput({value,min,max,onCommit}:{value:number;min:number;max:number;
   return <input type="number" min={min} max={max} value={draft} onChange={e=>setDraft(e.target.value)}
     onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
 }
-export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
+export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:EditorProps) {
   const [draft,setDraft]=useState<StudioPlant>(()=>structuredClone(plant));
   const [selected,setSelected]=useState<string|null>(null);
   const [selectedLine,setSelectedLine]=useState<string|null>(null);
@@ -141,7 +142,7 @@ export function StudioEditor({plant,states,onSave,onClose}:EditorProps) {
       <button title="Anlage als JSON sichern" onClick={fileDownload} type="button">↓</button>
       <label className="studio-import" title="JSON-Anlage importieren">↑<input type="file" accept=".json,application/json" hidden onChange={e=>{void importFile(e);}}/></label>
       <button title="Neue leere Anlage" type="button" onClick={()=>{if(window.confirm("Arbeitsfläche vollständig leeren? Bestehende Objekte und Leitungen werden entfernt. Erst nach Speichern dauerhaft.")){setDraft({schema:2,name:draft.name,devices:[],lines:[]});setDirty(true);setSelected(null);setSelectedLine(null);setPending(null);setMessage("Leere Anlage");}}}>Neu</button>
-      <button className="studio-save" type="button" onClick={save} disabled={!dirty||saving}>{saving?"Speichere …":"Speichern"}</button>
+      <button className="studio-save" type="button" onClick={save} disabled={(!dirty&&!forceSave)||saving}>{saving?"Speichere …":"Speichern"}</button>
       <button className="studio-close" type="button" onClick={onClose}>Schließen</button>
     </div>
     <div className="studio-panels">
