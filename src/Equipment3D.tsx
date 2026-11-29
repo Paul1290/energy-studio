@@ -6,31 +6,45 @@ import React from "react";
  * and small warm/cool accents. Pure vector SVG: sharp at any canvas scale.
  */
 /** A common downward-right facade axis, matched to the uploaded house's
- * oblique aerial perspective (roof/front edges slope ~10° clockwise).
- * Vertical edges stay vertical; shadows/panels follow the same projection.
+ * oblique aerial perspective: top and side faces remain visible.
+ * Vertical edges remain vertical (the image is not globally sheared).
  * The transform is shared by the canvas and the actual SVG gallery.
  */
 export function Equipment3D({type}:{type:string}){
- return <g transform="translate(0,-11) skewY(10)"><Equipment3DBase type={type}/></g>;
+ return <g transform="translate(0,-2)"><Equipment3DBase type={type}/></g>;
 }
 function Equipment3DBase({type}:{type:string}){
- const copper="#b58068",silver="#b2c4cd",edge="#8ba4b5",steel="#5c7484",side="#24394b";
- const g=(kind:string)=><g fill="none" stroke="#9bb6c3" strokeWidth="1.1" strokeLinejoin="round" opacity=".8" data-kind={kind}/>;
- const base=<><ellipse cx="70" cy="104" rx="49" ry="10" fill="#060e1a" opacity=".26"/><path d="M22 96L69 76L115 96L68 116Z" fill="#263e4d" opacity=".37"/></>;
- const box=(c:string,icon:React.ReactNode, tall=false)=><g>{base}
-  <path d={tall?"M38 31L60 18H107L86 31Z":"M30 43L53 30H111L88 43Z"} fill="#8ca1ae" stroke="#b6c8c9" strokeWidth="1"/>
-  <path d={tall?"M86 31L107 18V89L86 102Z":"M88 43L111 30V93L88 106Z"} fill="#2a4454" stroke="#6b8495" strokeWidth="1.2"/>
-  <path d={tall?"M38 31H86V102H38Z":"M30 43H88V106H30Z"} fill={c} stroke={edge} strokeWidth="1.4"/>
-  <path d={tall?"M42 37H82":"M35 48H83"} stroke="#d8e2dc" opacity=".35" strokeWidth="1.6"/>
+ const copper="#b58068",edge="#8ba4b5",steel="#5c7484";
+ const base=<><ellipse cx="71" cy="107" rx="44" ry="7" fill="#050d15" opacity=".32"/></>;
+ const box=(c:string,icon:React.ReactNode,tall=false)=><g>{base}
+  {/* Back faces and chassis bevels provide actual thickness, not a tilted icon. */}
+  <path d={tall?"M38 31L60 18H107L86 31Z":"M30 43L53 30H111L88 43Z"} fill="#a0b1b8" stroke="#d2dcd9" strokeWidth="1.1"/>
+  <path d={tall?"M86 31L107 18V89L86 102Z":"M88 43L111 30V93L88 106Z"} fill="#263a4a" stroke="#637d8b" strokeWidth="1.3"/>
+  <path d={tall?"M38 31H86V102H38Z":"M30 43H88V106H30Z"} fill={c} stroke={edge} strokeWidth="1.6"/>
+  <path d={tall?"M38 31V102H43V37L86 37V31Z":"M30 43V106H35V49L88 49V43Z"} fill="#ffffff" opacity=".075"/>
+  <path d={tall?"M81 32H86V101H81Z":"M83 44H88V105H83Z"} fill="#0b1d2b" opacity=".21"/>
+  <path d={tall?"M42 37H82":"M35 48H83"} stroke="#e8f1e8" opacity=".38" strokeWidth="1.6"/>
+  <path d={tall?"M38 102H86L107 89":"M30 106H88L111 93"} fill="none" stroke="#121e2a" strokeWidth="2" opacity=".57"/>
   {icon}
  </g>;
  if(type==="stromnetz")return <g>{base}
-  <path d="M64 101L73 11L80 101Z" fill="#5b7282" stroke="#9eafba" strokeWidth="1.7"/>
-  <path d="M70 25L36 42L109 43L80 25Z" fill="#526b79" stroke="#a9bac0" strokeWidth="1.8"/>
-  <path d="M70 43L30 58L114 59L80 43Z" fill="#546d7c" stroke="#9fbbc5" strokeWidth="1.5"/>
-  <path d="M42 44L42 52M102 44L102 52M38 60L38 68M106 60L106 68" stroke="#ccdad7" strokeWidth="2"/>
-  <path d="M15 38L42 43M103 43L132 39M9 55L38 59M107 59L137 53" stroke="#829ba9" strokeWidth="1.5"/>
-  <path d="M74 14L64 101M77 26L65 86M66 31L82 81M64 101L80 101" stroke="#cfdddf" opacity=".58"/>
+  {/* Solid timber/steel distribution pole with front, side and top faces. */}
+  <path d="M67 102L73 12L81 12L86 101L76 105Z" fill="#536f7e" stroke="#9bb5be" strokeWidth="1.3"/>
+  <path d="M73 12L77 10L84 13L81 15Z" fill="#c6d3d4"/>
+  <path d="M77 12L84 13L86 101L78 104Z" fill="#263d4d" opacity=".74"/>
+  <path d="M33 36L40 31L112 32L105 38Z" fill="#bbc9c8" stroke="#e1dfd1" strokeWidth="1"/>
+  <path d="M33 36L105 38V43L33 41Z" fill="#627f8d" stroke="#93abb5" strokeWidth="1"/>
+  <path d="M105 38L112 32V38L105 43Z" fill="#344c5c"/>
+  <path d="M24 55L32 50L120 52L112 57Z" fill="#9dadae" stroke="#d4d9d5"/>
+  <path d="M24 55L112 57V63L24 61Z" fill="#617989" stroke="#8ba5b2"/>
+  <path d="M112 57L120 52V59L112 63Z" fill="#344c5c"/>
+  {[37,52,93,108].map((x,i)=><g key={i}>
+    <path d={`M${x} ${i%2===0?36:55}v-9`} fill="none" stroke="#839baa" strokeWidth="3" strokeLinecap="round"/>
+    <ellipse cx={x} cy={i%2===0?26:45} rx="4" ry="2.5" fill="#d0dbd9" stroke="#91aaa9" strokeWidth=".8"/>
+    <path d={`M${x} ${i%2===0?26:45}v-6`} stroke="#b9d1d1" strokeWidth="2"/>
+  </g>)}
+  <path d="M8 28Q23 27 37 26M108 26Q123 28 138 23M4 48Q18 47 28 45M117 45Q127 44 140 43" fill="none" stroke="#7696a5" strokeWidth="1.5" opacity=".8"/>
+  <path d="M71 42L84 67M84 42L69 67" stroke="#cad6d8" strokeWidth="2" opacity=".54"/>
  </g>;
  if(type==="pv_anlage"||type==="solarthermie")return <g>{base}
   <path d="M36 94V75M105 85V68M69 94V81" stroke={steel} strokeWidth="4"/>
@@ -59,16 +73,22 @@ function Equipment3DBase({type}:{type:string}){
   <path d="M25 92Q68 77 119 95" stroke="#4ab7d0" strokeWidth="2" fill="none" opacity=".55"/>
  </g>;
  if(type==="wassertank")return <g>{base}
-  <path d="M34 34L41 27L103 27L110 34V85Q110 103 72 105Q34 103 34 85Z" fill="#3b6877" stroke="#b2c5c6" strokeWidth="1.6"/>
-  <path d="M37 39Q72 55 107 39V85Q104 99 72 101Q40 99 37 85Z" fill="#396e81"/>
-  <path d="M38 69Q72 81 107 69" fill="none" stroke="#7bd3de" strokeWidth="2"/>
-  <path d="M38 71Q72 84 107 71V85Q102 98 72 100Q40 97 38 85Z" fill="#2c88a5" fillOpacity=".52"/>
-  <ellipse cx="72" cy="34" rx="38" ry="11" fill="#708e98" stroke="#c1d3d2" strokeWidth="1.6"/>
-  <ellipse cx="72" cy="34" rx="30" ry="7" fill="#364f61" stroke="#88a9b5" strokeWidth=".9"/>
-  <path d="M101 68H119V83H129" fill="none" stroke="#9ab4bf" strokeWidth="5"/>
-  <path d="M48 53V88" stroke="#c4d9d4" opacity=".38" strokeWidth="3"/>
-  <rect x="59" y="46" width="26" height="32" rx="3" fill="#163448" fillOpacity=".5" stroke="#a1bac3"/>
-  <path d="M65 70V55L71 60L75 53L79 59V70Z" fill="#74d2e6"/>
+  {/* Three-dimensional outdoor water cistern: translucent water level, lip, ribs and pipework. */}
+  <path d="M32 36Q32 29 72 29Q111 29 111 36V88Q111 103 72 104Q32 104 32 88Z" fill="#345b6c" stroke="#a3bbc4" strokeWidth="1.8"/>
+  <path d="M37 40Q72 53 106 40V86Q103 99 72 100Q40 100 37 86Z" fill="#568b96" opacity=".35"/>
+  <path d="M37 68Q72 79 106 68V88Q103 99 72 100Q40 99 37 88Z" fill="#2c90aa" fillOpacity=".65"/>
+  <path d="M37 68Q72 80 106 68" fill="none" stroke="#9cdef0" strokeWidth="1.7"/>
+  {[49,61,73,86].map(y=><path key={y} d={`M34 ${y}Q72 ${y+13} 109 ${y}`} fill="none" stroke="#afc7c9" strokeOpacity=".36" strokeWidth="1.8"/>)}
+  <path d="M47 48V87" stroke="#d4e4e0" opacity=".3" strokeWidth="5"/>
+  <path d="M98 46V91" stroke="#182d42" opacity=".25" strokeWidth="5"/>
+  <ellipse cx="72" cy="35" rx="40" ry="12" fill="#8aa7ae" stroke="#d0dedb" strokeWidth="1.9"/>
+  <ellipse cx="72" cy="34" rx="32" ry="8" fill="#334e60" stroke="#c3d6d5" strokeWidth="1"/>
+  <ellipse cx="72" cy="34" rx="19" ry="5" fill="#223b4b" stroke="#a1b9c3" strokeWidth=".9"/>
+  <ellipse cx="72" cy="34" rx="9" ry="2.7" fill="#648b98"/>
+  <path d="M103 73H118V90H130" fill="none" stroke="#9ab6c2" strokeWidth="6" strokeLinejoin="round"/>
+  <path d="M105 71H118V90H130" fill="none" stroke="#d6e5df" strokeOpacity=".32" strokeWidth="2.2"/>
+  <rect x="57" y="47" width="30" height="29" rx="3" fill="#1d3d50" fillOpacity=".71" stroke="#a0bcc2"/>
+  <path d="M64 68V53L72 61L78 52L82 59V69Z" fill="#7bd5e6"/>
  </g>;
  if(type==="waermepumpe")return box("#7d949e",<g>
   <rect x="36" y="49" width="45" height="49" rx="3" fill="#354d5e" stroke="#a1bbc4" strokeWidth="2"/>
