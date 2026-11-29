@@ -27,8 +27,19 @@ function Graphic({template,onAdd,style,opacity}:{template:Template;onAdd:(id:str
   return <div className="studio-graphic-card">
     <div className="studio-graphic-art">
       <svg viewBox="0 0 140 115" role="img" aria-label={template.label}>
-        <g opacity={opacity}><EquipmentBackdrop width={140} height={115} style={style}/>
-        {special?tankArt(template.id):<Equipment3D type={template.id}/>}</g>
+        <g opacity={opacity}>
+          {["diagramm","textfeld"].includes(template.id)?
+            <g>
+              <rect x="7" y="12" width="126" height="90" rx="11" fill="#192d3e" stroke="#719eab" strokeOpacity=".7"/>
+              <path d="M22 20H117" stroke="#fff" strokeOpacity=".2"/>
+              <text x="21" y="39" fontSize="12" fill="#e2eff1">{template.label}</text>
+              {template.id==="diagramm"?
+                <g><path d="M23 81L45 68L64 74L83 52L103 64L122 42" stroke="#80d4c3" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <text x="24" y="55" fontSize="9" fill="#b9c9d4">Live-Sensor</text></g>:
+                <g><path d="M23 56H110M23 67H102M23 78H85" stroke="#a8bfcb" strokeWidth="3" strokeLinecap="round" opacity=".8"/></g>}
+            </g>:
+            <><EquipmentBackdrop width={140} height={115} style={style}/>{special?tankArt(template.id):<Equipment3D type={template.id}/>}</>}
+        </g>
       </svg>
     </div>
     <div className="studio-graphic-name">{template.label}</div>
