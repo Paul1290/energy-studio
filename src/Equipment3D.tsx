@@ -5,7 +5,15 @@ import React from "react";
  * projection, low-contrast technical outlines, diffuse dusk highlights,
  * and small warm/cool accents. Pure vector SVG: sharp at any canvas scale.
  */
+/** A common downward-right facade axis, matched to the uploaded house's
+ * oblique aerial perspective (roof/front edges slope ~10° clockwise).
+ * Vertical edges stay vertical; shadows/panels follow the same projection.
+ * The transform is shared by the canvas and the actual SVG gallery.
+ */
 export function Equipment3D({type}:{type:string}){
+ return <g transform="translate(0,-11) skewY(10)"><Equipment3DBase type={type}/></g>;
+}
+function Equipment3DBase({type}:{type:string}){
  const copper="#b58068",silver="#b2c4cd",edge="#8ba4b5",steel="#5c7484",side="#24394b";
  const g=(kind:string)=><g fill="none" stroke="#9bb6c3" strokeWidth="1.1" strokeLinejoin="round" opacity=".8" data-kind={kind}/>;
  const base=<><ellipse cx="70" cy="104" rx="49" ry="10" fill="#060e1a" opacity=".26"/><path d="M22 96L69 76L115 96L68 116Z" fill="#263e4d" opacity=".37"/></>;
