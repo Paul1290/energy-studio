@@ -178,7 +178,6 @@ function Equipment3DBase({type}:{type:string}){
     type==="temperatursensor"?<g><path d="M57 58V75" stroke="#dbad8c" strokeWidth="6" strokeLinecap="round"/><circle cx="57" cy="77" r="6" fill="#eca276"/></g>:
     <text x="58" y="76" fontSize="13" textAnchor="middle" fill="#9be5ca" fontWeight="700">42</text>}
  </g>);
- if(type==="solarthermie")return g("solarthermie");
  return box("#556d7b",<g><circle cx="59" cy="73" r="17" fill="#2f5468" stroke="#a4c4ca"/>
    <circle cx="59" cy="73" r="6" fill={copper}/></g>);
 }
