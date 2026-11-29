@@ -1,0 +1,49 @@
+import React from "react";
+import { TEMPLATES, type Template } from "./model";
+import { Equipment3D } from "./Equipment3D";
+import { X, Plus } from "lucide-react";
+
+const sections:{name:string;ids:string[]}[]=[
+ {name:"Wasser & Wärmespeicher",ids:["wassertank","schichtspeicher","warmwasserspeicher"]},
+ {name:"Wärmeerzeugung",ids:["pelletheizung","holzvergaser","gasheizung","oelheizung","waermepumpe","solarthermie","heizstab"]},
+ {name:"Pumpen, Ventile & Heizkreis",ids:["pumpe","mischventil","absperrventil","t_stueck","waermetauscher","heizkreis","waermemengenzaehler"]},
+ {name:"Strom & Erzeugung",ids:["stromnetz","pv_anlage","wechselrichter","batteriespeicher","stromzaehler","wallbox","verbraucher","windkraftanlage","wasserkraftanlage"]},
+ {name:"Sensorik & Anzeige",ids:["temperatursensor","messwertanzeige","statusanzeige","diagramm","textfeld"]}
+];
+const tankArt=(type:string)=><svg viewBox="0 0 140 115" aria-label={type}>
+  <defs><linearGradient id={"gallery-tank-"+type} x1="0" x2="1"><stop stopColor="#385065"/><stop offset=".46" stopColor={type==="warmwasserspeicher"?"#c18a65":"#7793a4"}/><stop offset="1" stopColor="#31485b"/></linearGradient></defs>
+  <ellipse cx="70" cy="104" rx="38" ry="7" fill="#060e18" opacity=".27"/>
+  <rect x="47" y="26" width="46" height="73" rx="13" fill={"url(#gallery-tank-"+type+")"} stroke="#b3c9ce" strokeWidth="1.7"/>
+  <ellipse cx="70" cy="27" rx="23" ry="8" fill="#92a9b5" stroke="#cad5d6" strokeWidth="1.4"/>
+  <ellipse cx="70" cy="99" rx="23" ry="7" fill="#3c596a"/>
+  <path d="M47 48H93M47 73H93" stroke="#e1ab83" strokeOpacity=".46"/>
+  <path d="M47 52H34V63M93 85H106V92" stroke="#90b3bd" strokeWidth="5" fill="none"/>
+</svg>;
+
+function Graphic({template,onAdd}:{template:Template;onAdd:(id:string)=>void}){
+  const special=["schichtspeicher","warmwasserspeicher"].includes(template.id);
+  return <div className="studio-graphic-card">
+    <div className="studio-graphic-art">
+      {special?tankArt(template.id):<svg viewBox="0 0 140 115" role="img" aria-label={template.label}><Equipment3D type={template.id}/></svg>}
+    </div>
+    <div className="studio-graphic-name">{template.label}</div>
+    <button type="button" onClick={()=>onAdd(template.id)} title={template.label+" zur Anlage hinzufügen"}><Plus size={14}/> Einfügen</button>
+  </div>;
+}
+export function GraphicsGallery({onClose,onAdd}:{onClose:()=>void;onAdd:(id:string)=>void}){
+  return <section className="studio-graphics-gallery" role="region" aria-label="Alle Energy Studio Komponentengrafiken">
+    <header className="studio-graphics-head">
+      <div><small>ENERGY STUDIO · KOMPONENTEN</small><h2>Grafikübersicht</h2><p>Skalierbare 2,5D-Vektorgrafiken. Alle Bauteile kannst du direkt einfügen und später positionieren.</p></div>
+      <button type="button" onClick={onClose}><X size={18}/> Zurück zum Editor</button>
+    </header>
+    <div className="studio-graphics-scroll">
+      {sections.map(section=><section className="studio-graphics-section" key={section.name}>
+        <h3>{section.name}</h3>
+        <div className="studio-graphics-grid">{section.ids.map(id=>{
+          const item=TEMPLATES.find(t=>t.id===id);
+          return item?<Graphic key={id} template={item} onAdd={onAdd}/>:null;
+        })}</div>
+      </section>)}
+    </div>
+  </section>;
+}
