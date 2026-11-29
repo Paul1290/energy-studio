@@ -318,6 +318,11 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
                 <label>Position Y (%)<input type="number" min="0" max="100" value={a.y} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,y:Math.min(100,Math.max(0,Number(e.target.value)||0))}:o)})}/></label>
               </div>
               {a.kind!=="sensor"&&a.kind!=="pv"&&<label>Symbolgröße {a.size||1}×<input type="range" min=".5" max="3" step=".1" value={a.size||1} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,size:Number(e.target.value)}:o)})}/></label>}
+              {a.kind!=="sensor"&&<div className="studio-presentation">
+                {([["free","Freigestellt"],["platform","Sockel"],["frame","Rahmen"]] as const).map(([v,n])=><button type="button" key={v} className={(a.visualStyle||"free")===v?"active":""} onClick={()=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,visualStyle:v}:o)})}>{n}</button>)}
+              </div>}
+              <label>Deckkraft: {Math.round((a.visualOpacity??1)*100)} %<input type="range" min="10" max="100" step="5" value={Math.round((a.visualOpacity??1)*100)} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,visualOpacity:Number(e.target.value)/100}:o)})}/></label>
+              {a.kind!=="sensor"&&<label className="studio-setting-row"><span>Objektschatten</span><input type="checkbox" checked={a.visualShadow!==false} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,visualShadow:e.target.checked}:o)})}/></label>}
               {a.kind==="sensor"&&<label>Sensor-Stil<select value={a.display||"value"} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,display:e.target.value as SensorStyle}:o)})}>{Object.entries(displayLabels).map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
               {a.kind==="pv"&&<div className="studio-columns">
                 <label>Module je Reihe<input type="number" min="1" max="12" value={a.cols||4} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,cols:Math.min(12,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>

@@ -373,12 +373,15 @@ export function StudioDiagram({
     {/* Attached equipment and sensor chips are a final transparent interaction layer. */}
     {plant.devices.filter(d=>d.type==="wohnhaus").flatMap(d=>(d.houseAddons||[]).filter(a=>a.enabled!==false&&a.kind!=="pv").map(a=><g key={d.id+"-"+a.id}
       transform={`translate(${d.x+d.width*a.x/100},${d.y+(d.height-29)*a.y/100})`}
+      opacity={a.visualOpacity??1}
       onPointerDown={e=>beginAddon(e,d,a.id)}
       onClick={e=>{if(editing)return;e.stopPropagation();if(a.entityId)onOpenSensor?.({entityId:a.entityId,label:a.label,display:a.display});else onOpenDevice?.(d.id);}}
       style={{cursor:editing?"move":"pointer"}}>
+      {a.kind!=="sensor"&&a.visualStyle==="frame"&&<rect x="-31" y="-43" width="62" height="76" rx="9" fill="#192d3e" fillOpacity=".87" stroke="#7997a5" strokeWidth="1.5"/>}
+      {a.kind!=="sensor"&&a.visualStyle==="platform"&&<g><path d="M-31 16L0 4L31 16L0 33Z" fill="#385366" stroke="#96b9bf" strokeWidth="1.1"/><path d="M-31 16L0 33V37L-31 20Z" fill="#1e3344"/><path d="M0 33L31 16V20L0 37Z" fill="#1a2e3e"/></g>}
       {a.kind==="sensor"?
         <SensorMark entityId={a.entityId||""} label={a.label} display={a.display||"value"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label,display:a.display})}/>:
-        <g transform={`scale(${a.size||1})`}><HouseOverlayArt addon={a}/></g>}
+        <g transform={`scale(${a.size||1})`} filter={a.visualShadow!==false?"url(#es-object-shadow)":undefined}><HouseOverlayArt addon={a}/></g>}
       {a.kind!=="sensor"&&a.entityId&&!editing&&<g transform="translate(0,-32)"><SensorMark entityId={a.entityId} label={a.label} display={a.display||"dot"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label})}/></g>}
       {editing&&<circle r="23" fill="none" stroke="#90d5d3" strokeWidth="1.25" strokeDasharray="4 4" opacity=".8"/>}
     </g>))}

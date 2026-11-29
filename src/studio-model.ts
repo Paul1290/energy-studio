@@ -33,6 +33,9 @@ export interface HouseAddon {
   enabled?:boolean;
   display?:SensorStyle;
   size?:number;
+  visualStyle?:VisualStyle;
+  visualOpacity?:number;
+  visualShadow?:boolean;
 }
 export interface HouseImages {
   day?:string;
@@ -273,7 +276,10 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
           (a.entityId!==undefined&&typeof a.entityId!=="string")||
           (a.enabled!==undefined&&typeof a.enabled!=="boolean")||
           (a.display!==undefined&&!["value","dot","chart","hidden"].includes(a.display))||
-          (a.size!==undefined&&(!valid(a.size)||a.size<.5||a.size>3)))
+          (a.size!==undefined&&(!valid(a.size)||a.size<.5||a.size>3))||
+          (a.visualStyle!==undefined&&!["free","platform","frame"].includes(a.visualStyle))||
+          (a.visualOpacity!==undefined&&(!valid(a.visualOpacity)||a.visualOpacity<.1||a.visualOpacity>1))||
+          (a.visualShadow!==undefined&&typeof a.visualShadow!=="boolean"))
           throw Error("Ungültiges Gebäudeelement");
         addonIds.add(a.id);
       }
