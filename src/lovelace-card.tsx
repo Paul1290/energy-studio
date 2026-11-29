@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Pencil, Zap, PanelLeft } from "lucide-react";
+import { Pencil, PanelLeft } from "lucide-react";
+import { BottomGlassPanel } from "./BottomGlassPanel";
 import { SensorDetails, type SensorFocus, type SensorHass } from "./SensorDetails";
 import { StudioDiagram } from "./StudioDiagram";
 import { EquipmentDrawer } from "./EquipmentDrawer";
@@ -139,19 +140,20 @@ function CardApp({config,hass}:{config:CardConfig;hass?:HassLike}){
   };
   const canEdit=hass?.user?.is_admin!==false;
   return React.createElement("ha-card",null,<div className="es-wrap">
-    <div className="es-head">
-      <div className="es-brand"><Zap size={19}/>{config.title||"ENERGY STUDIO"}</div>
-      <div className="es-head-right"><div className="es-status"><b>●</b> {hass?"Home Assistant":"Vorschau"}</div>
+    <div className="es-head es-head-clean">
+      <span className="es-card-identity">ENERGY STUDIO</span>
+      <div className="es-head-right">
+        <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA verbunden":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span>
         {plant.devices.length>0&&<button type="button" className="es-flow-sidebar-toggle" onClick={()=>setShowSidebar(v=>!v)} title={showSidebar?"Seitenleiste schließen":"Seitenleiste öffnen"}><PanelLeft size={15}/><span>Übersicht</span></button>}
         {canEdit&&<button type="button" className="es-open-editor" onClick={()=>setEdit(true)}><Pencil size={14}/> Bearbeiten</button>}
       </div>
     </div>
-    <div className="es-page-name">Anlagenübersicht <span className={"es-storage-state es-storage-"+backend}>{backend==="connected"?"● HA verbunden":backend==="loading"?"● Verbinde …":"● Nur lokal"}</span></div>
     {plant.devices.length===0&&<div className="es-empty es-start-empty"><div className="es-empty-symbol">＋</div><strong>Deine Anlage beginnt hier</strong><span>Füge Gebäude, Speicher oder Erzeuger hinzu.</span><button type="button" onClick={()=>setEdit(true)}>Anlage erstellen</button></div>}
     {plant.devices.length>0&&<div className="es-flow-layout">
       {showSidebar&&<StudioSidebar plant={plant} states={hass?.states} onSelect={setObjectId} onSensor={setFocus} onClose={()=>setShowSidebar(false)}/>}
       <div className="es-flow-canvas"><div className="es-diagram es-studio-diagram"><StudioDiagram plant={displayPlant} states={hass?.states} hass={hass as SensorHass|undefined} onOpenSensor={setFocus} onOpenDevice={setObjectId}/></div></div>
     </div>}
+    <BottomGlassPanel plant={plant} hass={hass as SensorHass|undefined} onSensor={setFocus}/>
     {plant.devices.length>0&&<div className="es-mobile">{plant.devices.map(d=><div className="es-mobile-row" key={d.id}><span>{d.name}</span><small>{d.entityId?getValue(hass,d.entityId):d.temperatures.find(t=>t.entityId)?getValue(hass,d.temperatures.find(t=>t.entityId)!.entityId):"–"}</small></div>)}</div>}
     {status&&<div className="es-hint">{status}</div>}
     <dialog ref={drawer} className="es-object-dialog" onClose={()=>setObjectId(null)} onClick={e=>{if(e.target===e.currentTarget)setObjectId(null);}}>
@@ -229,4 +231,4 @@ if(!customElements.get("energy-studio-card"))customElements.define("energy-studi
 if(!customElements.get("energy-studio-card-editor"))customElements.define("energy-studio-card-editor",EnergyStudioCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="energy-studio-card"))window.customCards.push({type:"energy-studio-card",name:"Energy Studio",description:"Modulare Energie- und Wärmeübersicht",preview:true});
-console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.9");
+console.info("ENERGY STUDIO · Lovelace Card + Anlageneditor v0.10");
