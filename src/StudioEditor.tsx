@@ -149,7 +149,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const addPort=()=>{
     if(!device)return;
     const medium=TEMPLATES.find(t=>t.id===device.type)?.kind==="electric"?"electric":"thermal";
-    patchDevice({ports:[...device.ports,{id:id(),label:"Neuer Anschluss",medium,role:"neutral",side:"right",height:50}]});
+    patchDevice({ports:[...device.ports,{id:id(),label:"Neuer Anschluss",medium,role:"neutral",side:"right",height:50,x:50,y:50}]});
   };
   const removePort=(portId:string)=>{
     if(!device)return;
@@ -230,7 +230,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             onMoveHouseAddon={(deviceId,addonId,x,y)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,houseAddons:(d.houseAddons||[]).map(a=>a.id===addonId?{...a,x,y}:a)}:d)}))}
             onPickDevice={chooseDevice} onPickLine={selectLine} onPickPort={pickPort} onConnectPorts={connectDirect}
             portEditing={portMenu&&!!selected}
-            onMovePort={(deviceId,portId,side,height)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:d.ports.map(port=>port.id===portId?{...port,side,height}:port)}:d)}))}
+            onMovePort={(deviceId,portId,x,y)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:d.ports.map(port=>port.id===portId?{...port,x,y}:port)}:d)}))}
+            onAddPortAt={(deviceId,x,y)=>update(p=>({...p,devices:p.devices.map(d=>d.id===deviceId?{...d,ports:[...d.ports,{id:id(),label:"Bildanschluss",medium:TEMPLATES.find(t=>t.id===d.type)?.kind==="electric"?"electric":"thermal",role:"neutral",side:"left",height:50,x,y}]}:d)}))}
             onPickLineSensor={(lineId,_sensorId)=>{setSelectedLine(lineId);setShowInspector(true);}}
             onMoveDevice={(deviceId,x,y)=>update(p=>{
               const moving=p.devices.find(d=>d.id===deviceId);
@@ -328,6 +329,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
                 <label>Module je Reihe<input type="number" min="1" max="12" value={a.cols||4} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,cols:Math.min(12,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
                 <label>Reihen<input type="number" min="1" max="8" value={a.rows||2} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,rows:Math.min(8,Math.max(1,Number(e.target.value)||1))}:o)})}/></label>
               </div>}
+              {a.kind==="sensor"&&<label>Sensorgröße {(a.size||1).toFixed(1)}×<input type="range" min=".5" max="3" step=".1" value={a.size||1} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,size:Number(e.target.value)}:o)})}/></label>}
               <label>Home-Assistant-Sensor<input list="studio-entities" placeholder="sensor..." value={a.entityId||""} onChange={e=>patchDevice({houseAddons:device.houseAddons!.map(o=>o.id===a.id?{...o,entityId:e.target.value}:o)})}/></label>
               <button type="button" className="studio-danger" onClick={()=>patchDevice({houseAddons:device.houseAddons!.filter(o=>o.id!==a.id)})}>Element entfernen</button>
             </details>)}
@@ -346,8 +348,10 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
             </select>
           </label>}
+          {device.type==="wohnhaus"&&<label>Hausgröße <span>{Math.round(device.width)} px</span><input type="range" min="300" max="950" step="10" value={device.width} onChange={e=>patchDevice({width:Number(e.target.value),height:Math.round(Number(e.target.value)*.68)})}/></label>}
+          {device.type!=="gebaude"&&<label>Sensorgröße: {(device.sensorScale??1).toFixed(1)}×<input type="range" min=".3" max="3" step=".1" value={device.sensorScale??1} onChange={e=>patchDevice({sensorScale:Number(e.target.value)})}/></label>}
           <div className="studio-columns">
-            <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={800} onCommit={width=>patchDevice({width})}/></label>
+            <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={950} onCommit={width=>patchDevice({width})}/></label>
             <label>Höhe (px)<SizeInput key={device.id+"-h"} value={device.height} min={70} max={650} onCommit={height=>patchDevice({height})}/></label>
           </div>
           {(isTank(device.type)||device.type==="wassertank")&&<label>{device.type==="wassertank"?"Tankvolumen (L)":"Speichervolumen (L)"}<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
@@ -355,8 +359,9 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             <label className="studio-setting-row"><span>Statuspunkt</span><input type="checkbox" checked={device.showStatus!==false} onChange={e=>patchDevice({showStatus:e.target.checked})}/></label>}
           {device.type==="wassertank"&&<small>Regenwasser-/Brauchwassertank. Der Hauptsensor kann z. B. sensor.regenwasser_fuellstand (%, L oder m³) sein.</small>}
           <label>{device.type==="wassertank"?"Füllstandsensor":"Hauptsensor"} <input list="studio-entities" placeholder="sensor..." value={device.entityId||""} onChange={e=>patchDevice({entityId:e.target.value})}/></label>
-          <button type="button" className={"studio-section-toggle"+(portMenu?" active":"")} onClick={()=>setPortMenu(v=>!v)}>◎ Anschlüsse ({device.ports.length}) {portMenu?"· Ziehen aktiv":"⌄"}</button>
+          <button type="button" className={"studio-section-toggle"+(portMenu?" active":"")} onClick={()=>setPortMenu(v=>!v)}>◎ Anschlüsse ({device.ports.length}) {portMenu?"· Bild bearbeiten":"⌄"}</button>
           {portMenu&&<div className="studio-collapsible">
+          <small>Neuen Anschluss: im ausgewählten Bild doppelklicken. Anschlüsse verschieben: Punkt mit der Maus ziehen. Zum Verbinden Bildbearbeitung schließen und von Punkt zu Punkt ziehen.</small>
           {device.ports.map(p=><div key={p.id} className="studio-subpanel">
             <div className="studio-subhead"><strong>{p.label}</strong><button type="button" onClick={()=>removePort(p.id)} title="Anschluss entfernen">×</button></div>
             <label>Bezeichnung<input value={p.label} onChange={e=>patchPort(p.id,{label:e.target.value})}/></label>
@@ -364,10 +369,11 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               <label>Typ<select value={p.role} disabled={p.medium==="electric"} onChange={e=>patchPort(p.id,{role:e.target.value as StudioPort["role"]})}>
                 <option value="supply">Vorlauf</option><option value="return">Rücklauf</option><option value="neutral">Universal</option>
               </select></label>
-              <label>Seite<select value={p.side} onChange={e=>patchPort(p.id,{side:e.target.value as StudioPort["side"]})}>
+              <label>Seite (alte Anschlüsse)<select disabled={p.x!==undefined} value={p.side} onChange={e=>patchPort(p.id,{side:e.target.value as StudioPort["side"]})}>
                 <option value="left">Links</option><option value="right">Rechts</option><option value="top">Oben</option><option value="bottom">Unten</option>
               </select></label>
             </div>
+            {p.x!==undefined&&p.y!==undefined&&<div className="studio-columns"><label>Bild X (%)<input type="number" min="0" max="100" value={p.x} onChange={e=>patchPort(p.id,{x:Math.min(100,Math.max(0,Number(e.target.value)))})}/></label><label>Bild Y (%)<input type="number" min="0" max="100" value={p.y} onChange={e=>patchPort(p.id,{y:Math.min(100,Math.max(0,Number(e.target.value)))})}/></label></div>}
             <label>Position {p.height}%<input type="range" min="0" max="100" step="1" value={p.height} onChange={e=>patchPort(p.id,{height:Number(e.target.value)})}/></label>
           </div>)}
           <button type="button" onClick={addPort}>＋ Anschluss</button></div>}
@@ -379,6 +385,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               <label>Darstellung<select value={t.display||"value"} onChange={e=>patchTemperature(t.id,{display:e.target.value as SensorStyle})}>
                 {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
               </select></label>
+              <label>Sensorgröße {(t.size??device.sensorScale??1).toFixed(1)}×<input type="range" min=".3" max="3" step=".1" value={t.size??device.sensorScale??1} onChange={e=>patchTemperature(t.id,{size:Number(e.target.value)})}/></label>
               <label>Messhöhe {t.height}% (0% oben)<input type="range" min="0" max="100" step="1" value={t.height} onChange={e=>patchTemperature(t.id,{height:Number(e.target.value)})}/></label>
             </div>)}
             <button type="button" onClick={()=>patchDevice({temperatures:[...device.temperatures,{id:id(),label:"Zusätzlicher Messpunkt",height:50,entityId:""}]})}>＋ Temperaturmesspunkt</button>
