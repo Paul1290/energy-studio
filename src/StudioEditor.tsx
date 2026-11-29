@@ -440,6 +440,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
           <small>Freigestellt: nur das Objekt. Sockel: 3D-Plattform. Rahmen: dunkle Glas-Kachel. Alle Einstellungen gelten nur für dieses Objekt.</small>
           <h4>Objekt</h4>
           <label>Name<input value={device.name} onChange={e=>patchDevice({name:e.target.value})}/></label>
+          {device.type==="textfeld"&&<label>Text / Hinweis<textarea rows={5} maxLength={1000} value={device.textContent||""} placeholder="Hier deinen eigenen Text eingeben …" onChange={e=>patchDevice({textContent:e.target.value})}/></label>}
+          {device.type==="diagramm"&&<small>Das Diagramm verwendet den unter „Hauptsensor“ angegebenen HA-Sensor und dessen Messwerte der letzten 24 Stunden.</small>}
           {device.entityId&&<label>Sensor-Darstellung
             <select value={device.display||"value"} onChange={e=>patchDevice({display:e.target.value as SensorStyle})}>
               {Object.entries(displayLabels).map(([v,n])=><option key={v} value={v}>{n}</option>)}
