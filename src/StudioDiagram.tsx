@@ -22,7 +22,8 @@ interface Props {
   onPickPort?:(deviceId:string,portId:string)=>void;
   onConnectPorts?:(fromId:string,fromPort:string,toId:string,toPort:string)=>void;
   portEditing?:boolean;
-  onMovePort?:(deviceId:string,portId:string,side:StudioPort["side"],height:number)=>void;
+  onMovePort?:(deviceId:string,portId:string,x:number,y:number)=>void;
+  onAddPortAt?:(deviceId:string,x:number,y:number)=>void;
   onPickLine?:(id:string)=>void;
   onPickLineSensor?:(lineId:string,sensorId:string)=>void;
   onMoveDevice?:(id:string,x:number,y:number)=>void;
@@ -83,7 +84,7 @@ function TemperatureTank({device,index,states,hass,onOpenSensor}:{device:StudioD
     <ellipse cx={device.width*.5} cy={12+tankHeight} rx={device.width*.23} ry="7" fill="#425b73"/>
     {readings.map(t=><g key={t.id} transform={`translate(${device.width*.5},${16+t.height/100*(tankHeight-8)})`}>
       <path d={`M-${device.width*.2} 0H${device.width*.2}`} stroke="#fff" strokeOpacity=".22" strokeDasharray="3 4"/>
-      <g transform="translate(0,-4)"><SensorMark entityId={device.temperatures.find(p=>p.id===t.id)?.entityId||""} label={t.label} display={device.temperatures.find(p=>p.id===t.id)?.display||"value"} hass={hass} insideTank onOpen={()=>onOpenSensor?.({entityId:device.temperatures.find(p=>p.id===t.id)?.entityId||"",label:device.name+" · "+t.label})}/></g>
+      <g transform={`translate(0,-4) scale(${device.temperatures.find(p=>p.id===t.id)?.size||device.sensorScale||1})`}><SensorMark entityId={device.temperatures.find(p=>p.id===t.id)?.entityId||""} label={t.label} display={device.temperatures.find(p=>p.id===t.id)?.display||"value"} hass={hass} insideTank onOpen={()=>onOpenSensor?.({entityId:device.temperatures.find(p=>p.id===t.id)?.entityId||"",label:device.name+" · "+t.label})}/></g>
     </g>)}
   </g>;
 }
@@ -122,7 +123,7 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
         <circle r="3.5" fill={["on","running","heating"].includes(hass?.states?.[device.entityId||""]?.state||"")?"#6bc6a3":
           ["off","idle","standby"].includes(hass?.states?.[device.entityId||""]?.state||"")?"#778b9c":"#a8b7c3"}/>
       </g>}
-    {device.entityId&&<g transform={`translate(${device.width/2},${device.height-9})`}><SensorMark entityId={device.entityId} label={device.name} display={device.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:device.entityId||"",label:device.name})}/></g>}
+    {device.entityId&&<g transform={`translate(${device.width/2},${device.height-9}) scale(${device.sensorScale||1})`}><SensorMark entityId={device.entityId} label={device.name} display={device.display} hass={hass} onOpen={()=>onOpenSensor?.({entityId:device.entityId||"",label:device.name})}/></g>}
   </g>;
 }
 export function StudioDiagram({
@@ -275,16 +276,9 @@ export function StudioDiagram({
     if(active.type==="port-adjust"&&active.portId){
       const d=plant.devices.find(d=>d.id===active.id);
       if(!d)return;
-      const distances=[
-        {side:"left" as const,v:Math.abs(p.x-d.x)},
-        {side:"right" as const,v:Math.abs(p.x-(d.x+d.width))},
-        {side:"top" as const,v:Math.abs(p.y-d.y)},
-        {side:"bottom" as const,v:Math.abs(p.y-(d.y+d.height))}
-      ];
-      distances.sort((a,b)=>a.v-b.v);
-      const side=distances[0].side;
-      const ratio=(side==="left"||side==="right")?(p.y-d.y)/d.height:(p.x-d.x)/d.width;
-      onMovePort?.(d.id,active.portId,side,Math.round(clamp(ratio*100,0,100)));
+      onMovePort?.(d.id,active.portId,
+        Math.round(clamp((p.x-d.x)/d.width*100,0,100)),
+        Math.round(clamp((p.y-d.y)/d.height*100,0,100)));
       return;
     }
     const dx=p.x-active.start.x,dy=p.y-active.start.y;
@@ -328,7 +322,7 @@ export function StudioDiagram({
       <g filter={d.visualShadow!==false?"url(#es-object-shadow)":undefined}>
         <Equipment device={d} states={states} index={i} hass={hass} editing={editing} onOpenSensor={editing?undefined:onOpenSensor}/>
       </g>
-      {editing&&<rect x="0" y="0" width={d.width} height={d.type==="gebaude"?87:d.type==="wohnhaus"?d.height: d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
+      {editing&&<rect x="0" y="0" width={d.width} height={d.type==="gebaude"?87:d.height} rx="12" fill="transparent" style={{cursor:portEditing&&selectedDevice===d.id?"crosshair":"grab"}} onPointerDown={e=>{if(portEditing&&selectedDevice===d.id)return;begin(e,d.id,"device");}} onDoubleClick={e=>{if(!portEditing||selectedDevice!==d.id)return;e.stopPropagation();const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);if(p)onAddPortAt?.(d.id,Math.round(clamp((p.x-d.x)/d.width*100,0,100)),Math.round(clamp((p.y-d.y)/d.height*100,0,100)));}}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
         return <g key={port.id} transform={`translate(${pt.x-d.x},${pt.y-d.y})`} className="es-studio-port" style={{cursor:portEditing&&selectedDevice===d.id?"move":"crosshair"}} onPointerDown={e=>startPort(e,d,port)}>
@@ -380,7 +374,7 @@ export function StudioDiagram({
       {a.kind!=="sensor"&&a.visualStyle==="frame"&&<rect x="-31" y="-43" width="62" height="76" rx="9" fill="#192d3e" fillOpacity=".87" stroke="#7997a5" strokeWidth="1.5"/>}
       {a.kind!=="sensor"&&a.visualStyle==="platform"&&<g><path d="M-31 16L0 4L31 16L0 33Z" fill="#385366" stroke="#96b9bf" strokeWidth="1.1"/><path d="M-31 16L0 33V37L-31 20Z" fill="#1e3344"/><path d="M0 33L31 16V20L0 37Z" fill="#1a2e3e"/></g>}
       {a.kind==="sensor"?
-        <SensorMark entityId={a.entityId||""} label={a.label} display={a.display||"value"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label,display:a.display})}/>:
+        <g transform={`scale(${a.size||1})`}><SensorMark entityId={a.entityId||""} label={a.label} display={a.display||"value"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label,display:a.display})}/></g>:
         <g transform={`scale(${a.size||1})`} filter={a.visualShadow!==false?"url(#es-object-shadow)":undefined}><HouseOverlayArt addon={a}/></g>}
       {a.kind!=="sensor"&&a.entityId&&!editing&&<g transform="translate(0,-32)"><SensorMark entityId={a.entityId} label={a.label} display={a.display||"dot"} hass={hass} onOpen={()=>onOpenSensor?.({entityId:a.entityId||"",label:a.label})}/></g>}
       {editing&&<circle r="23" fill="none" stroke="#90d5d3" strokeWidth="1.25" strokeDasharray="4 4" opacity=".8"/>}

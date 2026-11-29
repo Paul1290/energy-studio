@@ -12,7 +12,9 @@ export interface StudioPort {
   medium: Medium;
   role: ThermalRole;
   side: Side;
-  height: number; // 0..100, measured from top of equipment
+  height: number; // legacy edge position
+  x?:number; // free anchor X within object, 0..100
+  y?:number; // free anchor Y within object, 0..100
 }
 export interface TemperaturePoint {
   id: string;
@@ -20,6 +22,7 @@ export interface TemperaturePoint {
   height: number; // 0 = top, 100 = bottom
   entityId: string;
   display?: SensorStyle;
+  size?: number;
 }
 export interface HouseAddon {
   id:string;
@@ -74,6 +77,7 @@ export interface StudioDevice {
   views?: StudioView[]; // explicit HA page assignments
   display?: SensorStyle;
   showStatus?: boolean;
+  sensorScale?:number;
   visualStyle?:VisualStyle;
   visualOpacity?:number;
   visualShadow?:boolean;
@@ -156,15 +160,15 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
   const isBuilding=type==="gebaude";
   const isHouse=type==="wohnhaus";
   return {
-    id:uid(),type,name:name||tpl.label,x,y,width:isHouse?440:isBuilding?360:isTank?118:waterTank?144:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
-    height:isHouse?315:isBuilding?290:isTank?190:waterTank?152:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
+    id:uid(),type,name:name||tpl.label,x,y,width:isHouse?700:isBuilding?360:isTank?118:waterTank?144:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
+    height:isHouse?475:isBuilding?290:isTank?190:waterTank?152:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
     ports:createPorts(type),
     temperatures:isTank?[
       {id:"top",label:"Oben",height:8,entityId:""},
       {id:"middle",label:"Mitte",height:50,entityId:""},
       {id:"bottom",label:"Unten",height:92,entityId:""}
     ]:[],
-    visualStyle:"free",visualOpacity:1,visualShadow:true,
+    visualStyle:"free",visualOpacity:1,visualShadow:true,sensorScale:1,
     houseAddons:isHouse?[]:undefined,
     houseImages:isHouse?{mode:"auto",nightFrom:19,dayFrom:7}:undefined,
     volumeLiters:isTank?1000:waterTank?3000:undefined
@@ -175,6 +179,7 @@ export function portOf(plant:StudioPlant,deviceId:string,portId:string):StudioPo
 }
 export function portPoint(d:StudioDevice,p:StudioPort):XY {
   const amount=Math.max(0,Math.min(100,p.height))/100;
+  if(p.x!==undefined&&p.y!==undefined)return {x:d.x+d.width*p.x/100,y:d.y+d.height*p.y/100};
   if(p.side==="top")return {x:d.x+d.width*amount,y:d.y};
   if(p.side==="bottom")return {x:d.x+d.width*amount,y:d.y+d.height};
   return {x:d.x+(p.side==="left"?0:d.width),y:d.y+d.height*amount};
@@ -252,6 +257,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
+    if(d.sensorScale!==undefined&&(!valid(d.sensorScale)||d.sensorScale<.3||d.sensorScale>3))throw Error("Ungültige Sensorgröße");
     if(d.visualStyle!==undefined&&!["free","platform","frame"].includes(d.visualStyle))throw Error("Ungültiger Objektrahmen");
     if(d.visualOpacity!==undefined&&(!valid(d.visualOpacity)||d.visualOpacity<.1||d.visualOpacity>1))throw Error("Ungültige Transparenz");
     if(d.visualShadow!==undefined&&typeof d.visualShadow!=="boolean")throw Error("Ungültiger Schatten");
@@ -287,6 +293,8 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     const portIds=new Set<string>();
     for(const port of d.ports){
       if(!port||typeof port.id!=="string"||portIds.has(port.id)||!valid(port.height)||port.height<0||port.height>100||
+        ((port.x===undefined)!==(port.y===undefined))||
+        (port.x!==undefined&&(!valid(port.x)||port.x<0||port.x>100||!valid(port.y)||port.y!<0||port.y!>100))||
         !["left","right","top","bottom"].includes(port.side)||!["thermal","electric"].includes(port.medium)||
         !["supply","return","neutral"].includes(port.role)||typeof port.label!=="string")throw Error("Ungültiger Anschluss");
       portIds.add(port.id);
@@ -294,7 +302,8 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     const sensorIds=new Set<string>();
     for(const sensor of d.temperatures){
       if(!sensor||typeof sensor.id!=="string"||sensorIds.has(sensor.id)||!valid(sensor.height)||sensor.height<0||sensor.height>100||
-        typeof sensor.entityId!=="string"||typeof sensor.label!=="string"||(sensor.display!==undefined&&!["value","dot","chart","hidden"].includes(sensor.display)))throw Error("Ungültiger Temperatursensor");
+        typeof sensor.entityId!=="string"||typeof sensor.label!=="string"||(sensor.display!==undefined&&!["value","dot","chart","hidden"].includes(sensor.display))||
+        (sensor.size!==undefined&&(!valid(sensor.size)||sensor.size<.3||sensor.size>3)))throw Error("Ungültiger Temperatursensor");
       sensorIds.add(sensor.id);
     }
   }
