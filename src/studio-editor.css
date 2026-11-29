@@ -233,3 +233,29 @@
   .studio-inspector{position:absolute;width:min(332px,90vw);top:0;bottom:0;z-index:5}
   .studio-toolbar-title strong{font-size:14px}
 }
+
+/* Consistent built-in graphic library: shows exact SVG component designs. */
+.studio-graphics-gallery{flex:1;min-height:0;display:flex;flex-direction:column;background:#141e2b;color:#e8f0f7}
+.studio-graphics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 25px;border-bottom:1px solid #2d4154;background:linear-gradient(180deg,#1d2b3c,#152131)}
+.studio-graphics-head small{color:#7ac4b2;letter-spacing:1.2px;font-size:11px;font-weight:700}
+.studio-graphics-head h2{margin:4px 0;font-size:23px;letter-spacing:-.3px}
+.studio-graphics-head p{margin:0;color:#a6bbc9;font-size:13px;line-height:1.5}
+.studio-graphics-head button{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.studio-graphics-scroll{overflow:auto;flex:1;padding:20px 25px 35px}
+.studio-graphics-section{margin:0 0 25px}
+.studio-graphics-section h3{margin:0 0 13px;font-size:15px;font-weight:750;color:#c5d5df}
+.studio-graphics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:13px}
+.studio-graphic-card{min-width:0;background:linear-gradient(160deg,#203247,#1b2939);border:1px solid #344d60;border-radius:15px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .15s,background .15s}
+.studio-graphic-card:hover{border-color:#6baca2;background:linear-gradient(160deg,#28445a,#1c3442)}
+.studio-graphic-art{height:130px;width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2c4053 2%,transparent 73%)}
+.studio-graphic-art svg{width:140px;height:115px;max-width:100%;overflow:visible}
+.studio-graphic-name{font-size:13px;text-align:center;font-weight:650;min-height:22px}
+.studio-editor .studio-graphic-card button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;background:#29483f;border:1px solid #417765;color:#c8f6df;font-size:12px}
+.studio-editor .studio-graphic-card button:hover{background:#356655}
+@media(max-width:750px){
+ .studio-graphics-head{padding:14px;flex-direction:column}
+ .studio-graphics-scroll{padding:14px}
+ .studio-graphics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-graphic-art{height:100px}
+ .studio-graphic-art svg{width:115px;height:94px}
+}

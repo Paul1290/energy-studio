@@ -5,6 +5,7 @@ import {
   createDevice, createLine, addSensor, parseStudioPlant
 } from "./studio-model";
 import { StudioDiagram } from "./StudioDiagram";
+import { GraphicsGallery } from "./GraphicsGallery";
 
 const id=()=>crypto.randomUUID?.()||Math.random().toString(36).slice(2);
 type DeviceState=Record<string,{state:string;attributes?:{friendly_name?:string;unit_of_measurement?:string}}>;
@@ -40,6 +41,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const [drawing,setDrawing]=useState(false);
   const [drawingPoints,setDrawingPoints]=useState<XY[]>([]);
   const [sidebarEditing,setSidebarEditing]=useState(false);
+  const [showGallery,setShowGallery]=useState(false);
   const [selectedAddon,setSelectedAddon]=useState<string|null>(null);
   const [pending,setPending]=useState<{device:string;port:string}|null>(null);
   const [category,setCategory]=useState("all");
@@ -188,6 +190,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <div className="studio-toolbar-title"><strong>ENERGY STUDIO</strong><span>EDITOR</span></div>
       <span className="studio-toolbar-count">{draft.devices.length} Objekte · {draft.lines.length} Leitungen</span>
       <button title="Komponenten" onClick={()=>setShowPalette(v=>!v)} type="button">＋</button>
+      <button type="button" className={showGallery?"studio-active":""} onClick={()=>setShowGallery(v=>!v)} title="Alle 3D-Komponentengrafiken ansehen">▦ Grafikübersicht</button>
       <button title="Eigenschaften" onClick={()=>setShowInspector(v=>!v)} type="button">⚙</button>
       <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
       <button title="Im Hausbild frei zeichnen" className={drawing?"studio-active":""} onClick={drawing?()=>{setDrawing(false);setDrawingPoints([]);setMessage("Zeichnen abgebrochen.");}:enterDrawing} type="button">{drawing?"✕ Zeichnen abbrechen":"✎ Leitung zeichnen"}</button>
@@ -199,7 +202,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <button className="studio-save" type="button" onClick={save} disabled={(!dirty&&!forceSave)||saving}>{saving?"Speichere …":"Speichern"}</button>
       <button className="studio-close" type="button" onClick={onClose}>Schließen</button>
     </div>
-    <div className="studio-panels">
+    {showGallery?<GraphicsGallery onClose={()=>setShowGallery(false)} onAdd={type=>{add(type);setShowGallery(false);}}/>:<div className="studio-panels">
       {showPalette&&<aside className="studio-palette">
         <h3>Bauteile <span className="studio-palette-count">{filtered.length}</span></h3>
         <input className="studio-search" placeholder="⌕  Suchen …" value={search} onChange={e=>setSearch(e.target.value)}/>
@@ -408,7 +411,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
         {showTempLegend&&<div className="studio-legend"><h4>Speichertemperaturen</h4><div className="studio-legend-bar"/><div>10–25 °C blau · 25–35 °C hellblau · 35–45 °C türkis · 45–55 °C gelb · 55–65 °C bernstein · 65–75 °C orange · ab 75 °C rot</div></div>}
         <button type="button" className="studio-muted-btn" onClick={()=>setShowTempLegend(v=>!v)}>{showTempLegend?"Legende ausblenden":"Legende zeigen"}</button>
       </aside>}
-    </div>
+    </div>}
     
   </div>;
 }
