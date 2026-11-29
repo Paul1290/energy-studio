@@ -259,3 +259,8 @@
  .studio-graphic-art{height:100px}
  .studio-graphic-art svg{width:115px;height:94px}
 }
+
+/* Independent per-component appearance controls */
+.studio-presentation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.studio-editor .studio-presentation button{font-size:11px;padding:8px 4px;line-height:1.2;min-height:43px;background:#1a2c3c;border-color:#38536a}
+.studio-editor .studio-presentation button.active{background:#315c54;border-color:#7bccb6;color:#e5fff2}

@@ -4,6 +4,7 @@ export type Medium = "thermal" | "electric";
 export type ThermalRole = "supply" | "return" | "neutral";
 export type StudioView = "overview" | "electric" | "heat";
 export type SensorStyle = "value" | "dot" | "chart" | "hidden";
+export type VisualStyle = "free" | "platform" | "frame";
 export type Side = "left" | "right" | "top" | "bottom";
 export interface StudioPort {
   id: string;
@@ -70,6 +71,9 @@ export interface StudioDevice {
   views?: StudioView[]; // explicit HA page assignments
   display?: SensorStyle;
   showStatus?: boolean;
+  visualStyle?:VisualStyle;
+  visualOpacity?:number;
+  visualShadow?:boolean;
   houseAddons?:HouseAddon[];
   houseImages?:HouseImages;
 }
@@ -157,6 +161,7 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
       {id:"middle",label:"Mitte",height:50,entityId:""},
       {id:"bottom",label:"Unten",height:92,entityId:""}
     ]:[],
+    visualStyle:"free",visualOpacity:1,visualShadow:true,
     houseAddons:isHouse?[]:undefined,
     houseImages:isHouse?{mode:"auto",nightFrom:19,dayFrom:7}:undefined,
     volumeLiters:isTank?1000:waterTank?3000:undefined
@@ -244,6 +249,9 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.views!==undefined&&(!Array.isArray(d.views)||d.views.some(v=>!["overview","electric","heat"].includes(v))))throw Error("Ungültige Seitenzuordnung");
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
+    if(d.visualStyle!==undefined&&!["free","platform","frame"].includes(d.visualStyle))throw Error("Ungültiger Objektrahmen");
+    if(d.visualOpacity!==undefined&&(!valid(d.visualOpacity)||d.visualOpacity<.1||d.visualOpacity>1))throw Error("Ungültige Transparenz");
+    if(d.visualShadow!==undefined&&typeof d.visualShadow!=="boolean")throw Error("Ungültiger Schatten");
     if(d.houseImages!==undefined){
       const im=d.houseImages;
       if(d.type!=="wohnhaus"||typeof im!=="object"||im===null||

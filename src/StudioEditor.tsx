@@ -327,6 +327,13 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               <button type="button" className="studio-danger" onClick={()=>patchDevice({houseAddons:device.houseAddons!.filter(o=>o.id!==a.id)})}>Element entfernen</button>
             </details>)}
           </div>}
+          <h4>Darstellung</h4>
+          <div className="studio-presentation">
+            {([["free","Freigestellt"],["platform","3D-Sockel"],["frame","Rahmen"]] as const).map(([v,n])=><button type="button" key={v} className={(device.visualStyle||"free")===v?"active":""} onClick={()=>patchDevice({visualStyle:v})}>{n}</button>)}
+          </div>
+          <label>Deckkraft: {Math.round((device.visualOpacity??1)*100)} %<input type="range" min="10" max="100" step="5" value={Math.round((device.visualOpacity??1)*100)} onChange={e=>patchDevice({visualOpacity:Number(e.target.value)/100})}/></label>
+          <label className="studio-setting-row"><span>Weicher Objektschatten</span><input type="checkbox" checked={device.visualShadow!==false} onChange={e=>patchDevice({visualShadow:e.target.checked})}/></label>
+          <small>Freigestellt: nur das Objekt. Sockel: 3D-Plattform. Rahmen: dunkle Glas-Kachel. Alle Einstellungen gelten nur für dieses Objekt.</small>
           <h4>Objekt</h4>
           <label>Name<input value={device.name} onChange={e=>patchDevice({name:e.target.value})}/></label>
           {device.entityId&&<label>Sensor-Darstellung

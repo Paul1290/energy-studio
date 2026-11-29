@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { EquipmentArt } from "./EquipmentArt";
+import { EquipmentBackdrop } from "./EquipmentBackdrop";
 import { HouseOverlayArt } from "./HouseOverlayArt";
 import { SensorMark } from "./SensorMark";
 import type { SensorFocus, SensorHass } from "./SensorDetails";
@@ -108,7 +109,7 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
     </g>;
   }
   return <g>
-    <rect width={device.width} height={device.height} rx="12" fill="#26394a" fillOpacity=".15" stroke="#90a5b6" strokeOpacity=".14"/>
+    {/* Presentation modes are rendered separately by EquipmentBackdrop. */}
     {tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:
       <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)}
         viewBox="0 0 140 115" preserveAspectRatio="none" overflow="hidden">
@@ -318,12 +319,15 @@ export function StudioDiagram({
   }
   return <svg ref={svgRef} viewBox={sceneViewBox} preserveAspectRatio="xMidYMid meet" className={"es-studio-svg"+(editing?" editing":"")} aria-label="Energy Studio Anlagenübersicht"
     onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
-    <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern><filter id="es-flow-glow"><feGaussianBlur stdDeviation="3" /></filter></defs>
+    <defs><pattern id="es-studio-grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#324458"/></pattern><filter id="es-flow-glow"><feGaussianBlur stdDeviation="3" /></filter><filter id="es-object-shadow" x="-35%" y="-35%" width="170%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="4.5" floodColor="#040b16" floodOpacity=".42"/></filter></defs>
     {editing&&<rect width={W} height={H} fill="url(#es-studio-grid)"/>}
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
-    {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
+    {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} opacity={d.visualOpacity??1} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
-      <Equipment device={d} states={states} index={i} hass={hass} editing={editing} onOpenSensor={editing?undefined:onOpenSensor}/>
+      {d.type!=="gebaude"&&<EquipmentBackdrop width={d.width} height={d.height} style={d.visualStyle||"free"}/>}
+      <g filter={d.visualShadow!==false?"url(#es-object-shadow)":undefined}>
+        <Equipment device={d} states={states} index={i} hass={hass} editing={editing} onOpenSensor={editing?undefined:onOpenSensor}/>
+      </g>
       {editing&&<rect x="0" y="0" width={d.width} height={d.type==="gebaude"?87:d.type==="wohnhaus"?d.height: d.height} rx="12" fill="transparent" style={{cursor:"grab"}} onPointerDown={e=>begin(e,d.id,"device")}/>}
       {editing&&d.ports.map(port=>{
         const pt=portPoint(d,port);
