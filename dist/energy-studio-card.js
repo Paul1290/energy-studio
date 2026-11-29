@@ -20,16 +20,16 @@ function am() {
   Rp = 1;
   var o = Symbol.for("react.transitional.element"), h = Symbol.for("react.fragment");
   function y(d, f, m) {
-    var b = null;
-    if (m !== void 0 && (b = "" + m), f.key !== void 0 && (b = "" + f.key), "key" in f) {
+    var p = null;
+    if (m !== void 0 && (p = "" + m), f.key !== void 0 && (p = "" + f.key), "key" in f) {
       m = {};
-      for (var x in f)
-        x !== "key" && (m[x] = f[x]);
+      for (var b in f)
+        b !== "key" && (m[b] = f[b]);
     } else m = f;
     return f = m.ref, {
       $$typeof: o,
       type: d,
-      key: b,
+      key: p,
       ref: f !== void 0 ? f : null,
       props: m
     };
@@ -50,7 +50,7 @@ var Bp;
 function im() {
   if (Bp) return ce;
   Bp = 1;
-  var o = Symbol.for("react.transitional.element"), h = Symbol.for("react.portal"), y = Symbol.for("react.fragment"), d = Symbol.for("react.strict_mode"), f = Symbol.for("react.profiler"), m = Symbol.for("react.consumer"), b = Symbol.for("react.context"), x = Symbol.for("react.forward_ref"), w = Symbol.for("react.suspense"), R = Symbol.for("react.memo"), C = Symbol.for("react.lazy"), E = Symbol.for("react.activity"), D = Symbol.for("react.view_transition"), q = Symbol.iterator;
+  var o = Symbol.for("react.transitional.element"), h = Symbol.for("react.portal"), y = Symbol.for("react.fragment"), d = Symbol.for("react.strict_mode"), f = Symbol.for("react.profiler"), m = Symbol.for("react.consumer"), p = Symbol.for("react.context"), b = Symbol.for("react.forward_ref"), w = Symbol.for("react.suspense"), R = Symbol.for("react.memo"), C = Symbol.for("react.lazy"), E = Symbol.for("react.activity"), D = Symbol.for("react.view_transition"), q = Symbol.iterator;
   function pe(S) {
     return S === null || typeof S != "object" ? null : (S = q && S[q] || S["@@iterator"], typeof S == "function" ? S : null);
   }
@@ -327,7 +327,7 @@ function im() {
     return ae(S.type, ye, te);
   }, ce.createContext = function(S) {
     return S = {
-      $$typeof: b,
+      $$typeof: p,
       _currentValue: S,
       _currentValue2: S,
       _threadCount: 0,
@@ -356,7 +356,7 @@ function im() {
   }, ce.createRef = function() {
     return { current: null };
   }, ce.forwardRef = function(S) {
-    return { $$typeof: x, render: S };
+    return { $$typeof: b, render: S };
   }, ce.isValidElement = Ie, ce.lazy = function(S) {
     return {
       $$typeof: C,
@@ -476,9 +476,9 @@ function um() {
         return m.now();
       };
     } else {
-      var b = Date, x = b.now();
+      var p = Date, b = p.now();
       o.unstable_now = function() {
-        return b.now() - x;
+        return p.now() - b;
       };
     }
     var w = [], R = [], C = 1, E = null, D = 3, q = !1, pe = !1, be = !1, P = !1, de = typeof setTimeout == "function" ? setTimeout : null, ve = typeof clearTimeout == "function" ? clearTimeout : null, Le = typeof setImmediate < "u" ? setImmediate : null;
@@ -700,12 +700,12 @@ function om() {
     },
     p: 0,
     findDOMNode: null
-  }, f = Symbol.for("react.portal"), m = Symbol.for("react.recoverable"), b = Symbol.for("react.optimistic_key");
-  function x(C, E, D) {
+  }, f = Symbol.for("react.portal"), m = Symbol.for("react.recoverable"), p = Symbol.for("react.optimistic_key");
+  function b(C, E, D) {
     var q = 3 < arguments.length && arguments[3] !== void 0 ? arguments[3] : null;
     return {
       $$typeof: f,
-      key: q == null ? null : q === b ? b : "" + q,
+      key: q == null ? null : q === p ? p : "" + q,
       children: C,
       containerInfo: E,
       implementation: D
@@ -723,7 +723,7 @@ function om() {
     var D = 2 < arguments.length && arguments[2] !== void 0 ? arguments[2] : null;
     if (!E || E.nodeType !== 1 && E.nodeType !== 9 && E.nodeType !== 11)
       throw Error(h(299));
-    return x(C, E, null, D);
+    return b(C, E, null, D);
   }, wt.flushSync = function(C) {
     var E = w.T, D = d.p;
     try {
@@ -852,14 +852,14 @@ function cm() {
     for (; t.return; ) t = t.return;
     return t.tag === 3 ? e : null;
   }
-  function b(e) {
+  function p(e) {
     if (e.tag === 13) {
       var t = e.memoizedState;
       if (t === null && (e = e.alternate, e !== null && (t = e.memoizedState)), t !== null) return t.dehydrated;
     }
     return null;
   }
-  function x(e) {
+  function b(e) {
     if (e.tag === 31) {
       var t = e.memoizedState;
       if (t === null && (e = e.alternate, e !== null && (t = e.memoizedState)), t !== null) return t.dehydrated;
@@ -1217,25 +1217,25 @@ function cm() {
       );
       var n = a.DetermineComponentFrameRoot(), s = n[0], c = n[1];
       if (s && c) {
-        var p = s.split(`
+        var g = s.split(`
 `), N = c.split(`
 `);
-        for (i = a = 0; a < p.length && !p[a].includes("DetermineComponentFrameRoot"); )
+        for (i = a = 0; a < g.length && !g[a].includes("DetermineComponentFrameRoot"); )
           a++;
         for (; i < N.length && !N[i].includes(
           "DetermineComponentFrameRoot"
         ); )
           i++;
-        if (a === p.length || i === N.length)
-          for (a = p.length - 1, i = N.length - 1; 1 <= a && 0 <= i && p[a] !== N[i]; )
+        if (a === g.length || i === N.length)
+          for (a = g.length - 1, i = N.length - 1; 1 <= a && 0 <= i && g[a] !== N[i]; )
             i--;
         for (; 1 <= a && 0 <= i; a--, i--)
-          if (p[a] !== N[i]) {
+          if (g[a] !== N[i]) {
             if (a !== 1 || i !== 1)
               do
-                if (a--, i--, 0 > i || p[a] !== N[i]) {
+                if (a--, i--, 0 > i || g[a] !== N[i]) {
                   var O = `
-` + p[a].replace(" at new ", " at ");
+` + g[a].replace(" at new ", " at ");
                   return e.displayName && O.includes("<anonymous>") && (O = O.replace("<anonymous>", e.displayName)), O;
                 }
               while (1 <= a && 0 <= i);
@@ -1288,7 +1288,7 @@ Error generating stack: ` + a.message + `
     }
   }
   var Ka = Object.prototype.hasOwnProperty, Vi = o.unstable_scheduleCallback, Zi = o.unstable_cancelCallback, Ts = o.unstable_shouldYield, Qn = o.unstable_requestPaint, Mt = o.unstable_now, Xn = o.unstable_getCurrentPriorityLevel, qi = o.unstable_ImmediatePriority, Qi = o.unstable_UserBlockingPriority, ja = o.unstable_NormalPriority, Kn = o.unstable_LowPriority, Xi = o.unstable_IdlePriority, Jn = o.log, Wn = o.unstable_setDisableYieldValue, Ql = null, r = null;
-  function g(e) {
+  function x(e) {
     if (typeof Jn == "function" && Wn(e), r && typeof r.setStrictMode == "function")
       try {
         r.setStrictMode(Ql, e);
@@ -1431,10 +1431,10 @@ Error generating stack: ` + a.message + `
   function g1(e, t, l, a, i, n) {
     var s = e.pendingLanes;
     e.pendingLanes = l, e.suspendedLanes = 0, e.pingedLanes = 0, e.warmLanes = 0, e.expiredLanes &= l, e.entangledLanes &= l, e.errorRecoveryDisabledLanes &= l, e.shellSuspendCounter = 0;
-    var c = e.entanglements, p = e.expirationTimes, N = e.hiddenUpdates;
+    var c = e.entanglements, g = e.expirationTimes, N = e.hiddenUpdates;
     for (l = s & ~l; 0 < l; ) {
       var O = 31 - j(l), H = 1 << O;
-      c[O] = 0, p[O] = -1;
+      c[O] = 0, g[O] = -1;
       var M = N[O];
       if (M !== null)
         for (N[O] = null, O = 0; O < M.length; O++) {
@@ -2811,8 +2811,8 @@ Error generating stack: ` + a.message + `
         e: for (; n !== null; ) {
           var c = n;
           n = i;
-          for (var p = 0; p < t.length; p++)
-            if (c.context === t[p]) {
+          for (var g = 0; g < t.length; g++)
+            if (c.context === t[g]) {
               n.lanes |= l, c = n.alternate, c !== null && (c.lanes |= l), xu(
                 n.return,
                 l,
@@ -3124,7 +3124,7 @@ Error generating stack: ` + a.message + `
     function c(T, v, k, U) {
       return v === null || v.tag !== 6 ? (v = lo(k, T.mode, U), v.return = T, v) : (v = i(v, k), v.return = T, v);
     }
-    function p(T, v, k, U) {
+    function g(T, v, k, U) {
       var $ = k.type;
       return $ === Me ? (T = O(
         T,
@@ -3205,7 +3205,7 @@ Error generating stack: ` + a.message + `
       if (typeof k == "object" && k !== null) {
         switch (k.$$typeof) {
           case We:
-            return k.key === $ ? p(T, v, k, U) : null;
+            return k.key === $ ? g(T, v, k, U) : null;
           case ae:
             return k.key === $ ? N(T, v, k, U) : null;
           case je:
@@ -3239,7 +3239,7 @@ Error generating stack: ` + a.message + `
           case We:
             return T = T.get(
               U.key === null ? k : U.key
-            ) || null, p(v, T, U, $);
+            ) || null, g(v, T, U, $);
           case ae:
             return T = T.get(
               U.key === null ? k : U.key
@@ -3547,14 +3547,14 @@ Error generating stack: ` + a.message + `
     var n = i.firstBaseUpdate, s = i.lastBaseUpdate, c = i.shared.pending;
     if (c !== null) {
       i.shared.pending = null;
-      var p = c, N = p.next;
-      p.next = null, s === null ? n = N : s.next = N, s = p;
+      var g = c, N = g.next;
+      g.next = null, s === null ? n = N : s.next = N, s = g;
       var O = e.alternate;
-      O !== null && (O = O.updateQueue, c = O.lastBaseUpdate, c !== s && (c === null ? O.firstBaseUpdate = N : c.next = N, O.lastBaseUpdate = p));
+      O !== null && (O = O.updateQueue, c = O.lastBaseUpdate, c !== s && (c === null ? O.firstBaseUpdate = N : c.next = N, O.lastBaseUpdate = g));
     }
     if (n !== null) {
       var H = i.baseState;
-      s = 0, O = N = p = null, c = n;
+      s = 0, O = N = g = null, c = n;
       do {
         var M = c.lane & -536870913, _ = M !== c.lane;
         if (_ ? (we & M) === M : (a & M) === M) {
@@ -3595,14 +3595,14 @@ Error generating stack: ` + a.message + `
             payload: c.payload,
             callback: c.callback,
             next: null
-          }, O === null ? (N = O = _, p = H) : O = O.next = _, s |= M;
+          }, O === null ? (N = O = _, g = H) : O = O.next = _, s |= M;
         if (c = c.next, c === null) {
           if (c = i.shared.pending, c === null)
             break;
           _ = c, c = _.next, _.next = null, i.lastBaseUpdate = _, i.shared.pending = null;
         }
       } while (!0);
-      O === null && (p = H), i.baseState = p, i.firstBaseUpdate = N, i.lastBaseUpdate = O, n === null && (i.shared.lanes = 0), oa |= s, e.lanes = s, e.memoizedState = H;
+      O === null && (g = H), i.baseState = g, i.firstBaseUpdate = N, i.lastBaseUpdate = O, n === null && (i.shared.lanes = 0), oa |= s, e.lanes = s, e.memoizedState = H;
     }
   }
   function Dd(e, t) {
@@ -3813,13 +3813,13 @@ Error generating stack: ` + a.message + `
     if (n = e.baseState, i === null) e.memoizedState = n;
     else {
       t = i.next;
-      var c = s = null, p = null, N = t, O = !1;
+      var c = s = null, g = null, N = t, O = !1;
       do {
         var H = N.lane & -536870913;
         if (H !== N.lane ? (we & H) === H : (Hl & H) === H) {
           var M = N.revertLane;
           if (M === 0)
-            p !== null && (p = p.next = {
+            g !== null && (g = g.next = {
               lane: 0,
               revertLane: 0,
               gesture: null,
@@ -3840,7 +3840,7 @@ Error generating stack: ` + a.message + `
               hasEagerState: N.hasEagerState,
               eagerState: N.eagerState,
               next: null
-            }, p === null ? (c = p = H, s = n) : p = p.next = H, fe.lanes |= M, oa |= M;
+            }, g === null ? (c = g = H, s = n) : g = g.next = H, fe.lanes |= M, oa |= M;
           H = N.action, Ra && l(n, H), n = N.hasEagerState ? N.eagerState : l(n, H);
         } else
           M = {
@@ -3851,12 +3851,12 @@ Error generating stack: ` + a.message + `
             hasEagerState: N.hasEagerState,
             eagerState: N.eagerState,
             next: null
-          }, p === null ? (c = p = M, s = n) : p = p.next = M, fe.lanes |= H, oa |= H;
+          }, g === null ? (c = g = M, s = n) : g = g.next = M, fe.lanes |= H, oa |= H;
         N = N.next;
       } while (N !== null && N !== t);
-      if (p === null ? s = n : p.next = c, !Yt(n, e.memoizedState) && (ot = !0, O && (l = ci, l !== null)))
+      if (g === null ? s = n : g.next = c, !Yt(n, e.memoizedState) && (ot = !0, O && (l = ci, l !== null)))
         throw l;
-      e.memoizedState = n, e.baseState = s, e.baseQueue = p, a.lastRenderedState = n;
+      e.memoizedState = n, e.baseState = s, e.baseQueue = g, a.lastRenderedState = n;
     }
     return i === null && (a.lanes = 0), [e.memoizedState, a.dispatch];
   }
@@ -3928,11 +3928,11 @@ Error generating stack: ` + a.message + `
     if (typeof e == "function") {
       var l = e;
       if (e = l(), Ra) {
-        g(!0);
+        x(!0);
         try {
           l();
         } finally {
-          g(!1);
+          x(!1);
         }
       }
     }
@@ -3976,8 +3976,8 @@ Error generating stack: ` + a.message + `
       var n = J.T, s = {};
       s.types = n !== null ? n.types : null, J.T = s;
       try {
-        var c = l(i, a), p = J.S;
-        p !== null && p(s, c), Wd(e, t, c);
+        var c = l(i, a), g = J.S;
+        g !== null && g(s, c), Wd(e, t, c);
       } catch (N) {
         _o(e, t, N);
       } finally {
@@ -4207,11 +4207,11 @@ Error generating stack: ` + a.message + `
     if (t !== null && So(t, a[1]))
       return a[0];
     if (a = e(), Ra) {
-      g(!0);
+      x(!0);
       try {
         e();
       } finally {
-        g(!1);
+        x(!1);
       }
     }
     return l.memoizedState = [a, t], a;
@@ -4228,10 +4228,10 @@ Error generating stack: ` + a.message + `
     var s = J.T, c = {};
     c.types = s !== null ? s.types : null, J.T = c, Ho(e, !1, t, l);
     try {
-      var p = i(), N = J.S;
-      if (N !== null && N(c, p), p !== null && typeof p == "object" && typeof p.then == "function") {
+      var g = i(), N = J.S;
+      if (N !== null && N(c, g), g !== null && typeof g == "object" && typeof g.then == "function") {
         var O = yg(
-          p,
+          g,
           a
         );
         yn(
@@ -4468,11 +4468,11 @@ Error generating stack: ` + a.message + `
       t = t === void 0 ? null : t;
       var a = e();
       if (Ra) {
-        g(!0);
+        x(!0);
         try {
           e();
         } finally {
-          g(!1);
+          x(!1);
         }
       }
       return l.memoizedState = [a, t], a;
@@ -4482,11 +4482,11 @@ Error generating stack: ` + a.message + `
       if (l !== void 0) {
         var i = l(t);
         if (Ra) {
-          g(!0);
+          x(!0);
           try {
             l(t);
           } finally {
-            g(!1);
+            x(!1);
           }
         }
       } else i = t;
@@ -5066,8 +5066,8 @@ Error generating stack: ` + a.message + `
       ), n.state = t.memoizedState), typeof l.getDerivedStateFromProps == "function" || typeof n.getSnapshotBeforeUpdate == "function" || typeof n.UNSAFE_componentWillMount != "function" && typeof n.componentWillMount != "function" || (s = n.state, typeof n.componentWillMount == "function" && n.componentWillMount(), typeof n.UNSAFE_componentWillMount == "function" && n.UNSAFE_componentWillMount(), s !== n.state && Bo.enqueueReplaceState(n, n.state, null), gn(t, a, n, i), pn(), n.state = t.memoizedState), typeof n.componentDidMount == "function" && (t.flags |= 4194308), a = !0;
     } else if (e === null) {
       n = t.stateNode;
-      var c = t.memoizedProps, p = Ba(l, c);
-      n.props = p;
+      var c = t.memoizedProps, g = Ba(l, c);
+      n.props = g;
       var N = n.context, O = l.contextType;
       s = ui, typeof O == "object" && O !== null && (s = yt(O));
       var H = l.getDerivedStateFromProps;
@@ -5083,21 +5083,21 @@ Error generating stack: ` + a.message + `
         l,
         H,
         a
-      ), N = t.memoizedState), (p = Pl || wf(
+      ), N = t.memoizedState), (g = Pl || wf(
         t,
         l,
-        p,
+        g,
         a,
         M,
         N,
         s
-      )) ? (O || typeof n.UNSAFE_componentWillMount != "function" && typeof n.componentWillMount != "function" || (typeof n.componentWillMount == "function" && n.componentWillMount(), typeof n.UNSAFE_componentWillMount == "function" && n.UNSAFE_componentWillMount()), typeof n.componentDidMount == "function" && (t.flags |= 4194308)) : (typeof n.componentDidMount == "function" && (t.flags |= 4194308), t.memoizedProps = a, t.memoizedState = N), n.props = a, n.state = N, n.context = s, a = p) : (typeof n.componentDidMount == "function" && (t.flags |= 4194308), a = !1);
+      )) ? (O || typeof n.UNSAFE_componentWillMount != "function" && typeof n.componentWillMount != "function" || (typeof n.componentWillMount == "function" && n.componentWillMount(), typeof n.UNSAFE_componentWillMount == "function" && n.UNSAFE_componentWillMount()), typeof n.componentDidMount == "function" && (t.flags |= 4194308)) : (typeof n.componentDidMount == "function" && (t.flags |= 4194308), t.memoizedProps = a, t.memoizedState = N), n.props = a, n.state = N, n.context = s, a = g) : (typeof n.componentDidMount == "function" && (t.flags |= 4194308), a = !1);
     } else {
-      n = t.stateNode, go(e, t), s = t.memoizedProps, O = Ba(l, s), n.props = O, H = t.pendingProps, M = n.context, N = l.contextType, p = ui, typeof N == "object" && N !== null && (p = yt(N)), c = l.getDerivedStateFromProps, (N = typeof c == "function" || typeof n.getSnapshotBeforeUpdate == "function") || typeof n.UNSAFE_componentWillReceiveProps != "function" && typeof n.componentWillReceiveProps != "function" || (s !== H || M !== p) && Ef(
+      n = t.stateNode, go(e, t), s = t.memoizedProps, O = Ba(l, s), n.props = O, H = t.pendingProps, M = n.context, N = l.contextType, g = ui, typeof N == "object" && N !== null && (g = yt(N)), c = l.getDerivedStateFromProps, (N = typeof c == "function" || typeof n.getSnapshotBeforeUpdate == "function") || typeof n.UNSAFE_componentWillReceiveProps != "function" && typeof n.componentWillReceiveProps != "function" || (s !== H || M !== g) && Ef(
         t,
         n,
         a,
-        p
+        g
       ), Pl = !1, M = t.memoizedState, n.state = M, gn(t, a, n, i), pn();
       var _ = t.memoizedState;
       s !== H || M !== _ || Pl || e !== null && e.dependencies !== null && bu(e.dependencies) ? (typeof c == "function" && (Ro(
@@ -5112,12 +5112,12 @@ Error generating stack: ` + a.message + `
         a,
         M,
         _,
-        p
-      ) || e !== null && e.dependencies !== null && bu(e.dependencies)) ? (N || typeof n.UNSAFE_componentWillUpdate != "function" && typeof n.componentWillUpdate != "function" || (typeof n.componentWillUpdate == "function" && n.componentWillUpdate(a, _, p), typeof n.UNSAFE_componentWillUpdate == "function" && n.UNSAFE_componentWillUpdate(
+        g
+      ) || e !== null && e.dependencies !== null && bu(e.dependencies)) ? (N || typeof n.UNSAFE_componentWillUpdate != "function" && typeof n.componentWillUpdate != "function" || (typeof n.componentWillUpdate == "function" && n.componentWillUpdate(a, _, g), typeof n.UNSAFE_componentWillUpdate == "function" && n.UNSAFE_componentWillUpdate(
         a,
         _,
-        p
-      )), typeof n.componentDidUpdate == "function" && (t.flags |= 4), typeof n.getSnapshotBeforeUpdate == "function" && (t.flags |= 1024)) : (typeof n.componentDidUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 4), typeof n.getSnapshotBeforeUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 1024), t.memoizedProps = a, t.memoizedState = _), n.props = a, n.state = _, n.context = p, a = O) : (typeof n.componentDidUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 4), typeof n.getSnapshotBeforeUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 1024), a = !1);
+        g
+      )), typeof n.componentDidUpdate == "function" && (t.flags |= 4), typeof n.getSnapshotBeforeUpdate == "function" && (t.flags |= 1024)) : (typeof n.componentDidUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 4), typeof n.getSnapshotBeforeUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 1024), t.memoizedProps = a, t.memoizedState = _), n.props = a, n.state = _, n.context = g, a = O) : (typeof n.componentDidUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 4), typeof n.getSnapshotBeforeUpdate != "function" || s === e.memoizedProps && M === e.memoizedState || (t.flags |= 1024), a = !1);
     }
     return n = a, mi(e, t), a = (t.flags & 128) !== 0, n || a ? (n = t.stateNode, l = a && typeof l.getDerivedStateFromError != "function" ? null : n.render(), t.flags |= 1, e !== null && a ? (t.child = Ha(
       t,
@@ -5181,23 +5181,23 @@ Error generating stack: ` + a.message + `
     }
     var c = e.memoizedState;
     if (c !== null) {
-      var p = c.dehydrated;
-      if (p !== null)
+      var g = c.dehydrated;
+      if (g !== null)
         return _g(
           e,
           t,
           n,
           s,
           a,
-          p,
+          g,
           c,
           l
         );
     }
-    return i ? (ia(), i = a.fallback, n = t.mode, c = e.child, p = c.sibling, a = Cl(c, {
+    return i ? (ia(), i = a.fallback, n = t.mode, c = e.child, g = c.sibling, a = Cl(c, {
       mode: "hidden",
       children: a.children
-    }), a.subtreeFlags = c.subtreeFlags & 1206910976, p !== null ? i = Cl(p, i) : (i = Na(
+    }), a.subtreeFlags = c.subtreeFlags & 1206910976, g !== null ? i = Cl(g, i) : (i = Na(
       i,
       n,
       l,
@@ -5249,8 +5249,8 @@ Error generating stack: ` + a.message + `
         c
       ), t.memoizedState = Zo, vn(null, i));
     if (aa(t), qr(n)) {
-      if (a = n.nextSibling && n.nextSibling.dataset, a) var p = a.dgst;
-      return a = p, a !== "" && (i = Error(d(419)), i.stack = "", i.digest = a, on({ value: i, source: null, stack: null })), Bu(
+      if (a = n.nextSibling && n.nextSibling.dataset, a) var g = a.dgst;
+      return a = g, a !== "" && (i = Error(d(419)), i.stack = "", i.digest = a, on({ value: i, source: null, stack: null })), Bu(
         e,
         t,
         c
@@ -6194,13 +6194,13 @@ Error generating stack: ` + a.message + `
             var s = a.inst, c = s.destroy;
             if (c !== void 0) {
               s.destroy = void 0, i = t;
-              var p = l, N = c;
+              var g = l, N = c;
               try {
                 N();
               } catch (O) {
                 Ge(
                   i,
-                  p,
+                  g,
                   O
                 );
               }
@@ -6570,9 +6570,9 @@ Error generating stack: ` + a.message + `
   function sr(e, t, l, a, i, n, s) {
     for (var c = !1; t !== null; ) {
       if (t.tag === 5) {
-        var p = t.stateNode;
+        var g = t.stateNode;
         if (n !== null && Ut < n.length) {
-          var N = n[Ut], O = Br(p);
+          var N = n[Ut], O = Br(g);
           (N.view || O.view) && (c = !0);
           var H;
           if (H = (e.flags & 4) === 0)
@@ -6585,11 +6585,11 @@ Error generating stack: ` + a.message + `
           H && (e.flags |= 4), O.abs ? O = !N.abs : (N = N.rect, O = O.rect, O = N.height !== O.height || N.width !== O.width), O && (e.flags |= 32);
         } else e.flags |= 32;
         (e.flags & 4) !== 0 && ep(
-          p,
+          g,
           Ut === 0 ? l : l + "_" + Ut,
           i
         ), c && (e.flags & 4) !== 0 || (xl === null && (xl = []), xl.push(
-          p,
+          g,
           Ut === 0 ? a : a + "_" + Ut,
           t.memoizedProps
         )), Ut++;
@@ -6648,18 +6648,18 @@ Error generating stack: ` + a.message + `
               a = null;
               break e;
             }
-            var c = 0, p = -1, N = -1, O = 0, H = 0, M = e, _ = null;
+            var c = 0, g = -1, N = -1, O = 0, H = 0, M = e, _ = null;
             t: for (; ; ) {
-              for (var K; M !== a || n !== 0 && M.nodeType !== 3 || (p = c + n), M !== s || i !== 0 && M.nodeType !== 3 || (N = c + i), M.nodeType === 3 && (c += M.nodeValue.length), (K = M.firstChild) !== null; )
+              for (var K; M !== a || n !== 0 && M.nodeType !== 3 || (g = c + n), M !== s || i !== 0 && M.nodeType !== 3 || (N = c + i), M.nodeType === 3 && (c += M.nodeValue.length), (K = M.firstChild) !== null; )
                 _ = M, M = K;
               for (; ; ) {
                 if (M === e) break t;
-                if (_ === a && ++O === n && (p = c), _ === s && ++H === i && (N = c), (K = M.nextSibling) !== null) break;
+                if (_ === a && ++O === n && (g = c), _ === s && ++H === i && (N = c), (K = M.nextSibling) !== null) break;
                 M = _, _ = M.parentNode;
               }
               M = K;
             }
-            a = p === -1 || N === -1 ? null : { start: p, end: N };
+            a = g === -1 || N === -1 ? null : { start: g, end: N };
           } else a = null;
         }
       a = a || { start: 0, end: 0 };
@@ -6866,24 +6866,24 @@ Error generating stack: ` + a.message + `
             var i = e.stateNode, n = e.memoizedProps.style, s = n != null && n.hasOwnProperty("display") ? n.display : null;
             i.style.display = s == null || typeof s == "boolean" ? "" : ("" + s).trim();
           }
-        } catch (p) {
-          Ge(e, e.return, p);
+        } catch (g) {
+          Ge(e, e.return, g);
         }
         dr(e, t);
         break;
       case 6:
         try {
           e.stateNode.nodeValue = t ? "" : e.memoizedProps, Oe = !0;
-        } catch (p) {
-          Ge(e, e.return, p);
+        } catch (g) {
+          Ge(e, e.return, g);
         }
         break;
       case 18:
         try {
           var c = e.stateNode;
           t ? Ph(c, !0) : Ph(e.stateNode, !1);
-        } catch (p) {
-          Ge(e, e.return, p);
+        } catch (g) {
+          Ge(e, e.return, g);
         }
         break;
       case 22:
@@ -7093,24 +7093,24 @@ Error generating stack: ` + a.message + `
     var a = t.deletions;
     if (a !== null)
       for (var i = 0; i < a.length; i++) {
-        var n = a[i], s = e, c = t, p = c;
-        e: for (; p !== null; ) {
-          switch (p.tag) {
+        var n = a[i], s = e, c = t, g = c;
+        e: for (; g !== null; ) {
+          switch (g.tag) {
             case 27:
-              if (fa(p.type)) {
-                $e = p.stateNode, Ht = !1;
+              if (fa(g.type)) {
+                $e = g.stateNode, Ht = !1;
                 break e;
               }
               break;
             case 5:
-              $e = p.stateNode, Ht = !1;
+              $e = g.stateNode, Ht = !1;
               break e;
             case 3:
             case 4:
-              $e = p.stateNode.containerInfo, Ht = !0;
+              $e = g.stateNode.containerInfo, Ht = !0;
               break e;
           }
-          p = p.return;
+          g = g.return;
         }
         if ($e === null) throw Error(d(160));
         rh(s, c, n), $e = null, Ht = !1, s = n.alternate, s !== null && (s.return = null), n.return = null;
@@ -7268,8 +7268,8 @@ Error generating stack: ` + a.message + `
         break;
       case 22:
         n = e.memoizedState !== null, s = a !== null && a.memoizedState !== null;
-        var c = gt, p = Re, N = yl;
-        gt = c || n, yl = N || n, Re = p || s, Ot(t, e, l), Re = p, yl = N, gt = c, Ct(e), i & 8192 && (t = e.stateNode, t._visibility = n ? t._visibility & -2 : t._visibility | 1, !n || a === null || s || gt || Re || (t = s || Re, l = gt, a = Re, gt = n || gt, Re = t, ua(e, 2), gt = l, Re = a), !n && yl || cr(e, n)), i & 4 && (t = e.updateQueue, t !== null && (l = t.retryQueue, l !== null && (t.retryQueue = null, Wu(e, l))));
+        var c = gt, g = Re, N = yl;
+        gt = c || n, yl = N || n, Re = g || s, Ot(t, e, l), Re = g, yl = N, gt = c, Ct(e), i & 8192 && (t = e.stateNode, t._visibility = n ? t._visibility & -2 : t._visibility | 1, !n || a === null || s || gt || Re || (t = s || Re, l = gt, a = Re, gt = n || gt, Re = t, ua(e, 2), gt = l, Re = a), !n && yl || cr(e, n)), i & 4 && (t = e.updateQueue, t !== null && (l = t.retryQueue, l !== null && (t.retryQueue = null, Wu(e, l))));
         break;
       case 19:
         Ot(t, e, l), Ct(e), i & 4 && (t = e.updateQueue, t !== null && (e.updateQueue = null, Wu(e, t)));
@@ -7312,10 +7312,10 @@ Error generating stack: ` + a.message + `
         if (l == null) throw Error(d(160));
         switch (l.tag) {
           case 27:
-            var c = l.stateNode, p = tr(e);
+            var c = l.stateNode, g = tr(e);
             Zu(
               e,
-              p,
+              g,
               c,
               s
             );
@@ -7532,12 +7532,12 @@ Error generating stack: ` + a.message + `
               Ge(a, a.return, O);
             }
           if (a = n, i = a.updateQueue, i !== null) {
-            var p = a.stateNode;
+            var g = a.stateNode;
             try {
               var N = i.shared.hiddenCallbacks;
               if (N !== null)
                 for (i.shared.hiddenCallbacks = null, i = 0; i < N.length; i++)
-                  Dd(N[i], p);
+                  Dd(N[i], g);
             } catch (O) {
               Ge(a, a.return, O);
             }
@@ -7557,10 +7557,10 @@ Error generating stack: ` + a.message + `
           If(n);
           break;
         case 26:
-          p = n.stateNode, n.memoizedState !== null || p === null || gt || Wr(
-            Cn(p.ownerDocument),
+          g = n.stateNode, n.memoizedState !== null || g === null || gt || Wr(
+            Cn(g.ownerDocument),
             n.type,
-            p
+            g
           ), ol(
             i,
             n,
@@ -7673,8 +7673,8 @@ Error generating stack: ` + a.message + `
             a
           ), n = t.stateNode;
           try {
-            var s = t.memoizedProps, c = s.id, p = s.onPostCommit;
-            typeof p == "function" && p(
+            var s = t.memoizedProps, c = s.id, g = s.onPostCommit;
+            typeof g == "function" && g(
               c,
               t.alternate === null ? "mount" : "update",
               n.passiveEffectDuration,
@@ -7758,7 +7758,7 @@ Error generating stack: ` + a.message + `
   }
   function yi(e, t, l, a, i) {
     for (i = i && ((t.subtreeFlags & 10256) !== 0 || !1), t = t.child; t !== null; ) {
-      var n = e, s = t, c = l, p = a, N = s.flags;
+      var n = e, s = t, c = l, g = a, N = s.flags;
       switch (s.tag) {
         case 0:
         case 11:
@@ -7767,7 +7767,7 @@ Error generating stack: ` + a.message + `
             n,
             s,
             c,
-            p,
+            g,
             i
           ), Sn(8, s);
           break;
@@ -7779,7 +7779,7 @@ Error generating stack: ` + a.message + `
             n,
             s,
             c,
-            p,
+            g,
             i
           ) : En(
             n,
@@ -7788,7 +7788,7 @@ Error generating stack: ` + a.message + `
             n,
             s,
             c,
-            p,
+            g,
             i
           )), i && N & 2048 && fr(
             s.alternate,
@@ -7800,7 +7800,7 @@ Error generating stack: ` + a.message + `
             n,
             s,
             c,
-            p,
+            g,
             i
           ), i && N & 2048 && hr(s.alternate, s);
           break;
@@ -7809,7 +7809,7 @@ Error generating stack: ` + a.message + `
             n,
             s,
             c,
-            p,
+            g,
             i
           );
       }
@@ -8081,13 +8081,13 @@ Error generating stack: ` + a.message + `
             e: {
               var c = e;
               i = Tn;
-              var p = c.current.memoizedState.isDehydrated;
-              if (p && (Mi(c, s).flags |= 256), s = yr(
+              var g = c.current.memoizedState.isDehydrated;
+              if (g && (Mi(c, s).flags |= 256), s = yr(
                 c,
                 s,
                 !1
               ), s !== 2 && s !== 6) {
-                if (pr && !p) {
+                if (pr && !g) {
                   c.errorRecoveryDisabledLanes |= n, Va |= n, i = 4;
                   break e;
                 }
@@ -8181,7 +8181,7 @@ Error generating stack: ` + a.message + `
     } while (!0);
     zl(e);
   }
-  function wh(e, t, l, a, i, n, s, c, p, N, O, H, M, _) {
+  function wh(e, t, l, a, i, n, s, c, g, N, O, H, M, _) {
     e.timeoutHandle = -1;
     var K = t.subtreeFlags, F = (n & 335544064) === n;
     if (H = null, (F || K & 8192 || (K & 16785408) === 16785408) && (H = {
@@ -8212,7 +8212,7 @@ Error generating stack: ` + a.message + `
           i,
           s,
           c,
-          p,
+          g,
           N,
           O,
           H,
@@ -8232,7 +8232,7 @@ Error generating stack: ` + a.message + `
       i,
       s,
       c,
-      p,
+      g,
       N,
       O,
       H
@@ -8325,7 +8325,7 @@ Error generating stack: ` + a.message + `
     e: do
       try {
         if (Be !== 0 && Se !== null) {
-          var c = Se, p = qt;
+          var c = Se, g = qt;
           switch (Be) {
             case 8:
               br(), s = 6;
@@ -8336,13 +8336,13 @@ Error generating stack: ` + a.message + `
             case 6:
               vt.current === null && (t = !0);
               var N = Be;
-              if (Be = 0, qt = null, Ti(e, c, p, N), l && vi) {
+              if (Be = 0, qt = null, Ti(e, c, g, N), l && vi) {
                 s = 0;
                 break e;
               }
               break;
             default:
-              N = Be, Be = 0, qt = null, Ti(e, c, p, N);
+              N = Be, Be = 0, qt = null, Ti(e, c, g, N);
           }
         }
         Gg(), s = lt;
@@ -8402,8 +8402,8 @@ Error generating stack: ` + a.message + `
                   var c = Se;
                   if (s ? jp(s) : c.stateNode.complete) {
                     Be = 0, qt = null;
-                    var p = c.sibling;
-                    if (p !== null) Se = p;
+                    var g = c.sibling;
+                    if (g !== null) Se = g;
                     else {
                       var N = c.return;
                       N !== null ? (Se = N, is(N)) : Se = null;
@@ -8542,7 +8542,7 @@ Error generating stack: ` + a.message + `
     } while (e !== null);
     lt = 6, Se = null;
   }
-  function Oh(e, t, l, a, i, n, s, c, p, N, O, H) {
+  function Oh(e, t, l, a, i, n, s, c, g, N, O, H) {
     e.cancelPendingCommit = null;
     do
       ns();
@@ -8556,7 +8556,7 @@ Error generating stack: ` + a.message + `
         l,
         s,
         c,
-        p,
+        g,
         H
       );
     }
@@ -8613,13 +8613,13 @@ Error generating stack: ` + a.message + `
         Ue |= 4;
         try {
           wn = Ku = !1, fh(t, e, l), l = Dr;
-          var s = od(e.containerInfo), c = l.focusedElem, p = l.selectionRange;
+          var s = od(e.containerInfo), c = l.focusedElem, g = l.selectionRange;
           if (s !== c && c && c.ownerDocument && sd(
             c.ownerDocument.documentElement,
             c
           )) {
-            if (p !== null && Js(c)) {
-              var N = p.start, O = p.end;
+            if (g !== null && Js(c)) {
+              var N = g.start, O = g.end;
               if (O === void 0 && (O = N), "selectionStart" in c)
                 c.selectionStart = N, c.selectionEnd = Math.min(
                   O,
@@ -8628,7 +8628,7 @@ Error generating stack: ` + a.message + `
               else {
                 var H = c.ownerDocument || document, M = H && H.defaultView || window;
                 if (M.getSelection) {
-                  var _ = M.getSelection(), K = c.textContent.length, F = Math.min(p.start, K), he = p.end === void 0 ? F : Math.min(p.end, K);
+                  var _ = M.getSelection(), K = c.textContent.length, F = Math.min(g.start, K), he = g.end === void 0 ? F : Math.min(g.end, K);
                   !_.extend && F > he && (s = he, he = F, F = s);
                   var T = ud(
                     c,
@@ -8702,9 +8702,9 @@ Error generating stack: ` + a.message + `
         l = J.T, n = W.p, W.p = 2, J.T = null;
         try {
           for (var s = t.onRecoverableError, c = 0; c < i.length; c++) {
-            var p = i[c];
-            s(p.value, {
-              componentStack: p.stack
+            var g = i[c];
+            s(g.value, {
+              componentStack: g.stack
             });
           }
         } finally {
@@ -8712,8 +8712,8 @@ Error generating stack: ` + a.message + `
         }
       }
       if (i = zi, s = wi, wi = null, i !== null && (zi = null, s === null && (s = []), e !== null))
-        for (p = 0; p < i.length; p++)
-          l = (0, i[p])(
+        for (g = 0; g < i.length; g++)
+          l = (0, i[g])(
             s
           ), l !== void 0 && e.finished.finally(l);
       (Sl & 3) !== 0 && ns(), zl(t), n = t.pendingLanes, (a & 261930) !== 0 && (n & 42) !== 0 ? t === ts ? Nn++ : (Nn = 0, ts = t) : (Nn = 0, ts = null), An(0);
@@ -8867,8 +8867,8 @@ Error generating stack: ` + a.message + `
   }
   function Hh(e, t) {
     for (var l = e.suspendedLanes, a = e.pingedLanes, i = e.expirationTimes, n = e.pendingLanes & -62914561; 0 < n; ) {
-      var s = 31 - j(n), c = 1 << s, p = i[s];
-      p === -1 ? ((c & l) === 0 || (c & a) !== 0) && (i[s] = p1(c, t)) : p <= t && (e.expiredLanes |= c), n &= ~c;
+      var s = 31 - j(n), c = 1 << s, g = i[s];
+      g === -1 ? ((c & l) === 0 || (c & a) !== 0) && (i[s] = p1(c, t)) : g <= t && (e.expiredLanes |= c), n &= ~c;
     }
     if (t = qe, l = we, l = $n(
       e,
@@ -8952,30 +8952,30 @@ Error generating stack: ` + a.message + `
             listener: function() {
               if (a.defaultPrevented) {
                 if (da !== 0) {
-                  var p = new FormData(i, s);
+                  var g = new FormData(i, s);
                   Do(
                     l,
                     {
                       pending: !0,
-                      data: p,
+                      data: g,
                       method: i.method,
                       action: n
                     },
                     null,
-                    p
+                    g
                   );
                 }
               } else
-                typeof n == "function" && (c.preventDefault(), p = new FormData(i, s), Do(
+                typeof n == "function" && (c.preventDefault(), g = new FormData(i, s), Do(
                   l,
                   {
                     pending: !0,
-                    data: p,
+                    data: g,
                     method: i.method,
                     action: n
                   },
                   n,
-                  p
+                  g
                 ));
             },
             currentTarget: i
@@ -9028,8 +9028,8 @@ Error generating stack: ` + a.message + `
         var n = void 0;
         if (t)
           for (var s = a.length - 1; 0 <= s; s--) {
-            var c = a[s], p = c.instance, N = c.currentTarget;
-            if (c = c.listener, p !== n && i.isPropagationStopped())
+            var c = a[s], g = c.instance, N = c.currentTarget;
+            if (c = c.listener, g !== n && i.isPropagationStopped())
               break e;
             n = c, i.currentTarget = N;
             try {
@@ -9037,11 +9037,11 @@ Error generating stack: ` + a.message + `
             } catch (O) {
               ru(O);
             }
-            i.currentTarget = null, n = p;
+            i.currentTarget = null, n = g;
           }
         else
           for (s = 0; s < a.length; s++) {
-            if (c = a[s], p = c.instance, N = c.currentTarget, c = c.listener, p !== n && i.isPropagationStopped())
+            if (c = a[s], g = c.instance, N = c.currentTarget, c = c.listener, g !== n && i.isPropagationStopped())
               break e;
             n = c, i.currentTarget = N;
             try {
@@ -9049,7 +9049,7 @@ Error generating stack: ` + a.message + `
             } catch (O) {
               ru(O);
             }
-            i.currentTarget = null, n = p;
+            i.currentTarget = null, n = g;
           }
       }
     }
@@ -9113,14 +9113,14 @@ Error generating stack: ` + a.message + `
           if (c === i) break;
           if (s === 4)
             for (s = a.return; s !== null; ) {
-              var p = s.tag;
-              if ((p === 3 || p === 4) && s.stateNode.containerInfo === i)
+              var g = s.tag;
+              if ((g === 3 || g === 4) && s.stateNode.containerInfo === i)
                 return;
               s = s.return;
             }
           for (; c !== null; ) {
             if (s = za(c), s === null) return;
-            if (p = s.tag, p === 5 || p === 6 || p === 26 || p === 27) {
+            if (g = s.tag, g === 5 || g === 6 || g === 26 || g === 27) {
               a = n = s;
               continue e;
             }
@@ -9385,12 +9385,12 @@ Error generating stack: ` + a.message + `
   }
   function Zh(e, t, l, a, i) {
     for (var n = t._reactName, s = []; l !== null && l !== a; ) {
-      var c = l, p = c.alternate, N = c.stateNode;
-      if (c = c.tag, p !== null && p === a) break;
-      c !== 5 && c !== 26 && c !== 27 || N === null || (p = N, i ? (N = $i(l, n), N != null && s.unshift(
-        _n(l, N, p)
+      var c = l, g = c.alternate, N = c.stateNode;
+      if (c = c.tag, g !== null && g === a) break;
+      c !== 5 && c !== 26 && c !== 27 || N === null || (g = N, i ? (N = $i(l, n), N != null && s.unshift(
+        _n(l, N, g)
       )) : i || (N = $i(l, n), N != null && s.push(
-        _n(l, N, p)
+        _n(l, N, g)
       ))), l = l.return;
     }
     s.length !== 0 && e.push({ event: t, listeners: s });
@@ -9752,7 +9752,7 @@ Error generating stack: ` + a.message + `
         return;
       case "input":
         ze("invalid", e);
-        var c = n = s = i = null, p = null, N = null;
+        var c = n = s = i = null, g = null, N = null;
         for (a in l)
           if (l.hasOwnProperty(a)) {
             var O = l[a];
@@ -9765,7 +9765,7 @@ Error generating stack: ` + a.message + `
                   s = O;
                   break;
                 case "checked":
-                  p = O;
+                  g = O;
                   break;
                 case "defaultChecked":
                   N = O;
@@ -9789,7 +9789,7 @@ Error generating stack: ` + a.message + `
           e,
           n,
           c,
-          p,
+          g,
           N,
           s,
           i,
@@ -9837,14 +9837,14 @@ Error generating stack: ` + a.message + `
         Hc(e, a, i, n);
         return;
       case "option":
-        for (p in l)
-          if (l.hasOwnProperty(p) && (a = l[p], a != null))
-            switch (p) {
+        for (g in l)
+          if (l.hasOwnProperty(g) && (a = l[g], a != null))
+            switch (g) {
               case "selected":
                 e.selected = a && typeof a != "function" && typeof a != "symbol";
                 break;
               default:
-                Ye(e, t, p, a, l, null);
+                Ye(e, t, g, a, l, null);
             }
         return;
       case "dialog":
@@ -9920,7 +9920,7 @@ Error generating stack: ` + a.message + `
       case "li":
         break;
       case "input":
-        var i = null, n = null, s = null, c = null, p = null, N = null, O = null;
+        var i = null, n = null, s = null, c = null, g = null, N = null, O = null;
         for (_ in l) {
           var H = l[_];
           if (l.hasOwnProperty(_) && H != null)
@@ -9930,7 +9930,7 @@ Error generating stack: ` + a.message + `
               case "value":
                 break;
               case "defaultValue":
-                p = H;
+                g = H;
               default:
                 a.hasOwnProperty(_) || Ye(e, t, _, null, a, H);
             }
@@ -9977,7 +9977,7 @@ Error generating stack: ` + a.message + `
           e,
           s,
           c,
-          p,
+          g,
           N,
           O,
           n,
@@ -9987,12 +9987,12 @@ Error generating stack: ` + a.message + `
       case "select":
         _ = s = c = M = null;
         for (n in l)
-          if (p = l[n], l.hasOwnProperty(n) && p != null)
+          if (g = l[n], l.hasOwnProperty(n) && g != null)
             switch (n) {
               case "value":
                 break;
               case "multiple":
-                _ = p;
+                _ = g;
               default:
                 a.hasOwnProperty(n) || Ye(
                   e,
@@ -10000,28 +10000,28 @@ Error generating stack: ` + a.message + `
                   n,
                   null,
                   a,
-                  p
+                  g
                 );
             }
         for (i in a)
-          if (n = a[i], p = l[i], a.hasOwnProperty(i) && (n != null || p != null))
+          if (n = a[i], g = l[i], a.hasOwnProperty(i) && (n != null || g != null))
             switch (i) {
               case "value":
-                n !== p && (Oe = !0), M = n;
+                n !== g && (Oe = !0), M = n;
                 break;
               case "defaultValue":
-                n !== p && (Oe = !0), c = n;
+                n !== g && (Oe = !0), c = n;
                 break;
               case "multiple":
-                n !== p && (Oe = !0), s = n;
+                n !== g && (Oe = !0), s = n;
               default:
-                n !== p && Ye(
+                n !== g && Ye(
                   e,
                   t,
                   i,
                   n,
                   a,
-                  p
+                  g
                 );
             }
         t = c, l = s, a = _, M != null ? Fa(e, !!l, M, !1) : !!a != !!l && (t != null ? Fa(e, !!l, t, !0) : Fa(e, !!l, l ? [] : "", !1));
@@ -10074,9 +10074,9 @@ Error generating stack: ` + a.message + `
                   M
                 );
             }
-        for (p in a)
-          if (M = a[p], _ = l[p], a.hasOwnProperty(p) && M !== _ && (M != null || _ != null))
-            switch (p) {
+        for (g in a)
+          if (M = a[g], _ = l[g], a.hasOwnProperty(g) && M !== _ && (M != null || _ != null))
+            switch (g) {
               case "selected":
                 M !== _ && (Oe = !0), e.selected = M && typeof M != "function" && typeof M != "symbol";
                 break;
@@ -10084,7 +10084,7 @@ Error generating stack: ` + a.message + `
                 Ye(
                   e,
                   t,
-                  p,
+                  g,
                   M,
                   a,
                   _
@@ -10175,10 +10175,10 @@ Error generating stack: ` + a.message + `
         var i = l[a], n = i.transferSize, s = i.initiatorType, c = i.duration;
         if (n && c && Xh(s)) {
           for (s = 0, c = i.responseEnd, a += 1; a < l.length; a++) {
-            var p = l[a], N = p.startTime;
+            var g = l[a], N = g.startTime;
             if (N > c) break;
-            var O = p.transferSize, H = p.initiatorType;
-            O && Xh(H) && (p = p.responseEnd, s += O * (p < c ? 1 : (c - N) / (p - N)));
+            var O = g.transferSize, H = g.initiatorType;
+            O && Xh(H) && (g = g.responseEnd, s += O * (g < c ? 1 : (c - N) / (g - N)));
           }
           if (--a, t += 8 * (n + s) / (i.duration / 1e3), e++, 10 < e) break;
         }
@@ -10314,7 +10314,7 @@ Error generating stack: ` + a.message + `
   function p0(e) {
     this.addEventListener("load", e), this.addEventListener("error", e);
   }
-  function g0(e, t, l, a, i, n, s, c, p) {
+  function g0(e, t, l, a, i, n, s, c, g) {
     var N = t.nodeType === 9 ? t : t.ownerDocument;
     try {
       var O = N.startViewTransition({
@@ -10394,7 +10394,7 @@ Error generating stack: ` + a.message + `
                 case "InvalidStateError":
                   (M.message === "View transition was skipped because document visibility state is hidden." || M.message === "Skipping view transition because document visibility state has become hidden." || M.message === "Skipping view transition because viewport size changed." || M.message === "Transition was aborted because of invalid state") && (M = null);
               }
-            M !== null && p(M);
+            M !== null && g(M);
           } finally {
             a(), i(), s();
           }
@@ -10441,12 +10441,12 @@ Error generating stack: ` + a.message + `
       var n = this._eventListeners;
       if (ip(n, e, t, l) === -1) {
         var s = this, c = t;
-        l != null && typeof l != "boolean" && l.once === !0 && (c = function(p) {
+        l != null && typeof l != "boolean" && l.once === !0 && (c = function(g) {
           s.removeEventListener(
             e,
             t,
             l
-          ), typeof t == "function" ? t.call(this, p) : t.handleEvent(p);
+          ), typeof t == "function" ? t.call(this, g) : t.handleEvent(g);
         }), a !== null && (i = s.removeEventListener.bind(
           s,
           e,
@@ -10710,8 +10710,8 @@ Error generating stack: ` + a.message + `
     if (n == null)
       return Node.DOCUMENT_POSITION_DISCONNECTED;
     a = n.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_CONTAINED_BY, n = n.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_CONTAINED_BY;
-    var s = t.compareDocumentPosition(e), c = i.compareDocumentPosition(e), p = s & Node.DOCUMENT_POSITION_CONTAINED_BY || c & Node.DOCUMENT_POSITION_CONTAINED_BY;
-    return c = a && n && s & Node.DOCUMENT_POSITION_FOLLOWING && c & Node.DOCUMENT_POSITION_PRECEDING, t = a && t === e || n && i === e || p || c ? Node.DOCUMENT_POSITION_CONTAINED_BY : !a && t === e || !n && i === e ? Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC : s, t & Node.DOCUMENT_POSITION_DISCONNECTED || t & Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC || z0(
+    var s = t.compareDocumentPosition(e), c = i.compareDocumentPosition(e), g = s & Node.DOCUMENT_POSITION_CONTAINED_BY || c & Node.DOCUMENT_POSITION_CONTAINED_BY;
+    return c = a && n && s & Node.DOCUMENT_POSITION_FOLLOWING && c & Node.DOCUMENT_POSITION_PRECEDING, t = a && t === e || n && i === e || g || c ? Node.DOCUMENT_POSITION_CONTAINED_BY : !a && t === e || !n && i === e ? Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC : s, t & Node.DOCUMENT_POSITION_DISCONNECTED || t & Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC || z0(
       t,
       this._fragmentFiber,
       l[0],
@@ -10832,8 +10832,8 @@ Error generating stack: ` + a.message + `
       }
     e.nodeType !== 3 && (l = t._observers, l !== null && l.forEach(function(n) {
       for (var s = 0, c = 0; c < cl.length; c++) {
-        var p = cl[c];
-        (p.fragmentInstance !== t || p.observer !== n || p.instance !== e) && (cl[s++] = p);
+        var g = cl[c];
+        (g.fragmentInstance !== t || g.observer !== n || g.instance !== e) && (cl[s++] = g);
       }
       cl.length = s, n.observe(e);
     }), sp(e, t));
@@ -11154,12 +11154,12 @@ Error generating stack: ` + a.message + `
             { rel: "stylesheet", href: e, "data-precedence": t },
             l
           ), (l = al.get(n)) && Kr(e, l);
-          var p = s = a.createElement("link");
-          ht(p), zt(p, "link", e), p._p = new Promise(function(N, O) {
-            p.onload = N, p.onerror = O;
-          }), p.addEventListener("load", function() {
+          var g = s = a.createElement("link");
+          ht(g), zt(g, "link", e), g._p = new Promise(function(N, O) {
+            g.onload = N, g.onerror = O;
+          }), g.addEventListener("load", function() {
             c.loading |= 1;
-          }), p.addEventListener("error", function() {
+          }), g.addEventListener("error", function() {
             c.loading |= 2;
           }), c.loading |= 4, rs(s, t, a);
         }
@@ -11322,8 +11322,8 @@ Error generating stack: ` + a.message + `
             return t.state.loading |= 4, t.instance = n, ht(n), n;
           a = xp(l), (i = al.get(i)) && Kr(a, i), n = (e.ownerDocument || e).createElement("link"), ht(n);
           var s = n;
-          return s._p = new Promise(function(c, p) {
-            s.onload = c, s.onerror = p;
+          return s._p = new Promise(function(c, g) {
+            s.onload = c, s.onerror = g;
           }), zt(n, "link", a), t.state.loading |= 4, rs(n, l.precedence, e), t.instance = n;
         case "script":
           return n = Ci(l.src), (i = e.querySelector(
@@ -11428,8 +11428,8 @@ Error generating stack: ` + a.message + `
         }
         n = t.ownerDocument || t, a = xp(a), (i = al.get(i)) && Kr(a, i), n = n.createElement("link"), ht(n);
         var s = n;
-        s._p = new Promise(function(c, p) {
-          s.onload = c, s.onerror = p;
+        s._p = new Promise(function(c, g) {
+          s.onload = c, s.onerror = g;
         }), zt(n, "link", a), l.instance = n;
       }
       e.stylesheets === null && (e.stylesheets = /* @__PURE__ */ new Map()), e.stylesheets.set(l, t), (t = l.state.preload) && (l.state.loading & 3) === 0 && (e.count++, l = Un.bind(e), t.addEventListener("load", l), t.addEventListener("error", l));
@@ -11503,16 +11503,16 @@ Error generating stack: ` + a.message + `
     _currentValue2: z,
     _threadCount: 0
   };
-  function X0(e, t, l, a, i, n, s, c, p) {
-    this.tag = 1, this.containerInfo = e, this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = -1, this.callbackNode = this.next = this.pendingContext = this.context = this.cancelPendingCommit = null, this.callbackPriority = 0, this.expirationTimes = Ns(-1), this.entangledLanes = this.shellSuspendCounter = this.errorRecoveryDisabledLanes = this.expiredLanes = this.warmLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = Ns(0), this.hiddenUpdates = Ns(null), this.identifierPrefix = a, this.onUncaughtError = i, this.onCaughtError = n, this.onRecoverableError = s, this.pooledCache = null, this.pooledCacheLanes = 0, this.formState = p, this.transitionTypes = null, this.incompleteTransitions = /* @__PURE__ */ new Map();
+  function X0(e, t, l, a, i, n, s, c, g) {
+    this.tag = 1, this.containerInfo = e, this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = -1, this.callbackNode = this.next = this.pendingContext = this.context = this.cancelPendingCommit = null, this.callbackPriority = 0, this.expirationTimes = Ns(-1), this.entangledLanes = this.shellSuspendCounter = this.errorRecoveryDisabledLanes = this.expiredLanes = this.warmLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = Ns(0), this.hiddenUpdates = Ns(null), this.identifierPrefix = a, this.onUncaughtError = i, this.onCaughtError = n, this.onRecoverableError = s, this.pooledCache = null, this.pooledCacheLanes = 0, this.formState = g, this.transitionTypes = null, this.incompleteTransitions = /* @__PURE__ */ new Map();
   }
-  function Ep(e, t, l, a, i, n, s, c, p, N, O, H) {
+  function Ep(e, t, l, a, i, n, s, c, g, N, O, H) {
     return e = new X0(
       e,
       t,
       l,
       s,
-      p,
+      g,
       N,
       O,
       H,
@@ -11603,8 +11603,8 @@ Error generating stack: ` + a.message + `
                   if (s !== 0) {
                     var c = n;
                     for (c.pendingLanes |= 2, c.entangledLanes |= 2; s; ) {
-                      var p = 1 << 31 - j(s);
-                      c.entanglements[1] |= p, s &= ~p;
+                      var g = 1 << 31 - j(s);
+                      c.entanglements[1] |= g, s &= ~g;
                     }
                     zl(n), (Ue & 6) === 0 && (Pu = Mt() + 500, An(0));
                   }
@@ -11645,10 +11645,10 @@ Error generating stack: ` + a.message + `
       else {
         var l = t.tag;
         if (l === 13) {
-          if (e = b(t), e !== null) return e;
+          if (e = p(t), e !== null) return e;
           e = null;
         } else if (l === 31) {
-          if (e = x(t), e !== null) return e;
+          if (e = b(t), e !== null) return e;
           e = null;
         } else if (l === 3) {
           if (t.stateNode.current.memoizedState.isDehydrated)
@@ -11851,14 +11851,14 @@ Error generating stack: ` + a.message + `
       var l = m(t);
       if (l !== null) {
         if (t = l.tag, t === 13) {
-          if (t = b(l), t !== null) {
+          if (t = p(l), t !== null) {
             e.blockedOn = t, wc(e.priority, function() {
               kp(l);
             });
             return;
           }
         } else if (t === 31) {
-          if (t = x(l), t !== null) {
+          if (t = b(l), t !== null) {
             e.blockedOn = t, wc(e.priority, function() {
               kp(l);
             });
@@ -11931,8 +11931,8 @@ Error generating stack: ` + a.message + `
     ));
   }
   function Ui(e) {
-    function t(p) {
-      return ms(p, e);
+    function t(g) {
+      return ms(g, e);
     }
     ha !== null && ms(ha, e), pa !== null && ms(pa, e), ga !== null && ms(ga, e), Hn.forEach(t), Rn.forEach(t);
     for (var l = 0; l < ma.length; l++) {
@@ -12067,8 +12067,8 @@ Error generating stack: ` + a.message + `
     ), e[Ja] = t.current, _r(e), new tc(t);
   }, Yn.hydrateRoot = function(e, t, l) {
     if (!f(e)) throw Error(d(299));
-    var a = !1, i = "", n = Mf, s = Tf, c = Nf, p = null;
-    return l != null && (l.unstable_strictMode === !0 && (a = !0), l.identifierPrefix !== void 0 && (i = l.identifierPrefix), l.onUncaughtError !== void 0 && (n = l.onUncaughtError), l.onCaughtError !== void 0 && (s = l.onCaughtError), l.onRecoverableError !== void 0 && (c = l.onRecoverableError), l.formState !== void 0 && (p = l.formState)), t = Ep(
+    var a = !1, i = "", n = Mf, s = Tf, c = Nf, g = null;
+    return l != null && (l.unstable_strictMode === !0 && (a = !0), l.identifierPrefix !== void 0 && (i = l.identifierPrefix), l.onUncaughtError !== void 0 && (n = l.onUncaughtError), l.onCaughtError !== void 0 && (s = l.onCaughtError), l.onRecoverableError !== void 0 && (c = l.onRecoverableError), l.formState !== void 0 && (g = l.formState)), t = Ep(
       e,
       1,
       !0,
@@ -12076,7 +12076,7 @@ Error generating stack: ` + a.message + `
       l ?? null,
       a,
       i,
-      p,
+      g,
       n,
       s,
       c,
@@ -12137,8 +12137,8 @@ const gm = Ce.forwardRef(
     absoluteStrokeWidth: d,
     className: f = "",
     children: m,
-    iconNode: b,
-    ...x
+    iconNode: p,
+    ...b
   }, w) => Ce.createElement(
     "svg",
     {
@@ -12149,10 +12149,10 @@ const gm = Ce.forwardRef(
       stroke: o,
       strokeWidth: d ? Number(y) * 24 / Number(h) : y,
       className: a1("lucide", f),
-      ...x
+      ...b
     },
     [
-      ...b.map(([R, C]) => Ce.createElement(R, C)),
+      ...p.map(([R, C]) => Ce.createElement(R, C)),
       ...Array.isArray(m) ? m : [m]
     ]
   )
@@ -12376,7 +12376,7 @@ function Tm({ data: o, unit: h }) {
   if (y.length < 2) return /* @__PURE__ */ u.jsx("p", { className: "es-sensor-note", children: "Für diesen Zeitraum sind noch nicht genügend numerische Messpunkte vorhanden." });
   let d = Math.min(...y.map((C) => C.v)), f = Math.max(...y.map((C) => C.v));
   d === f && (d -= 1, f += 1);
-  const m = y[0].t, b = y[y.length - 1].t, x = (C) => 34 + (C - m) / Math.max(1, b - m) * 462, w = (C) => 162 - (C - d) / (f - d) * 139, R = y.map((C) => `${x(C.t)},${w(C.v)}`).join(" ");
+  const m = y[0].t, p = y[y.length - 1].t, b = (C) => 34 + (C - m) / Math.max(1, p - m) * 462, w = (C) => 162 - (C - d) / (f - d) * 139, R = y.map((C) => `${b(C.t)},${w(C.v)}`).join(" ");
   return /* @__PURE__ */ u.jsx("div", { className: "es-history-chart", children: /* @__PURE__ */ u.jsxs("svg", { viewBox: "0 0 530 204", role: "img", "aria-label": "Messwertverlauf", children: [
     /* @__PURE__ */ u.jsx("defs", { children: /* @__PURE__ */ u.jsxs("linearGradient", { id: "es-history-fill", x1: "0", x2: "0", y1: "0", y2: "1", children: [
       /* @__PURE__ */ u.jsx("stop", { stopColor: "#79bbdd", stopOpacity: ".25" }),
@@ -12389,17 +12389,17 @@ function Tm({ data: o, unit: h }) {
     /* @__PURE__ */ u.jsx("polygon", { points: `34,162 ${R} 496,162`, fill: "url(#es-history-fill)" }),
     /* @__PURE__ */ u.jsx("polyline", { points: R, fill: "none", stroke: "#88d1f4", strokeWidth: "2.7", strokeLinejoin: "round", strokeLinecap: "round" }),
     /* @__PURE__ */ u.jsx("text", { x: "34", y: "188", fontSize: "10", fill: "#9db3c7", children: new Date(m).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) }),
-    /* @__PURE__ */ u.jsx("text", { x: "496", y: "188", fontSize: "10", fill: "#9db3c7", textAnchor: "end", children: new Date(b).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) }),
+    /* @__PURE__ */ u.jsx("text", { x: "496", y: "188", fontSize: "10", fill: "#9db3c7", textAnchor: "end", children: new Date(p).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) }),
     /* @__PURE__ */ u.jsx("text", { x: "265", y: "203", fontSize: "10", fill: "#9db3c7", textAnchor: "middle", children: h })
   ] }) });
 }
 function Nm({ sensor: o, hass: h, onClose: y }) {
   var q, pe, be, P;
-  const [d, f] = He.useState(24), [m, b] = He.useState([]), [x, w] = He.useState(!1), [R, C] = He.useState(""), E = (q = h == null ? void 0 : h.states) == null ? void 0 : q[o.entityId], D = ((pe = E == null ? void 0 : E.attributes) == null ? void 0 : pe.unit_of_measurement) || "";
+  const [d, f] = He.useState(24), [m, p] = He.useState([]), [b, w] = He.useState(!1), [R, C] = He.useState(""), E = (q = h == null ? void 0 : h.states) == null ? void 0 : q[o.entityId], D = ((pe = E == null ? void 0 : E.attributes) == null ? void 0 : pe.unit_of_measurement) || "";
   return He.useEffect(() => {
     let de = !1;
     return (async () => {
-      if (b([]), C(""), !o.entityId) {
+      if (p([]), C(""), !o.entityId) {
         C("Noch keine Home-Assistant-Entität zugeordnet.");
         return;
       }
@@ -12410,7 +12410,7 @@ function Nm({ sensor: o, hass: h, onClose: y }) {
       w(!0);
       try {
         const Le = /* @__PURE__ */ new Date(), Ze = new Date(Le.getTime() - d * 36e5), Je = "history/period/" + encodeURIComponent(Ze.toISOString()) + "?filter_entity_id=" + encodeURIComponent(o.entityId) + "&end_time=" + encodeURIComponent(Le.toISOString()) + "&minimal_response&no_attributes", Ae = await h.callApi("GET", Je);
-        de || b(Array.isArray(Ae == null ? void 0 : Ae[0]) ? Ae[0] : []);
+        de || p(Array.isArray(Ae == null ? void 0 : Ae[0]) ? Ae[0] : []);
       } catch (Le) {
         de || C("Historie konnte nicht geladen werden: " + (Le instanceof Error ? Le.message : "HA Recorder prüfen"));
       } finally {
@@ -12455,7 +12455,7 @@ function Nm({ sensor: o, hass: h, onClose: y }) {
       ] }),
       /* @__PURE__ */ u.jsx("div", { children: [6, 24, 168].map((de) => /* @__PURE__ */ u.jsx("button", { type: "button", className: d === de ? "active" : "", onClick: () => f(de), children: de === 168 ? "7 Tage" : de + " h" }, de)) })
     ] }),
-    x ? /* @__PURE__ */ u.jsx("p", { className: "es-sensor-note", children: "Verlauf wird geladen …" }) : R ? /* @__PURE__ */ u.jsx("p", { className: "es-sensor-note", children: R }) : /* @__PURE__ */ u.jsx(Tm, { data: m, unit: D }),
+    b ? /* @__PURE__ */ u.jsx("p", { className: "es-sensor-note", children: "Verlauf wird geladen …" }) : R ? /* @__PURE__ */ u.jsx("p", { className: "es-sensor-note", children: R }) : /* @__PURE__ */ u.jsx(Tm, { data: m, unit: D }),
     /* @__PURE__ */ u.jsx("p", { className: "es-sensor-foot", children: "Messwerte und Historie stammen aus Home Assistant. Die Verfügbarkeit hängt vom Recorder und der Aufzeichnung dieser Entität ab." })
   ] }) });
 }
@@ -12464,20 +12464,20 @@ const ba = { tl: { x: 97, y: 47 }, tr: { x: 298, y: 97 }, bl: { x: 30, y: 139 },
   return { x: Ri(y.x, d.x, h), y: Ri(y.y, d.y, h) };
 }, Wp = (o) => o.map((h) => h.x.toFixed(2) + "," + h.y.toFixed(2)).join(" "), Ip = (o) => Math.max(0, Math.min(1, o));
 function dl({ x: o, y: h, w: y = 20, h: d = 28, side: f = !1, lit: m = !0 }) {
-  const b = f ? [[o, h], [o + y, h - 8], [o + y, h + d - 8], [o, h + d]] : [[o, h], [o + y, h + 5], [o + y, h + d + 5], [o, h + d]];
+  const p = f ? [[o, h], [o + y, h - 8], [o + y, h + d - 8], [o, h + d]] : [[o, h], [o + y, h + 5], [o + y, h + d + 5], [o, h + d]];
   return /* @__PURE__ */ u.jsxs("g", { children: [
-    /* @__PURE__ */ u.jsx("polygon", { points: b.map((x) => x.join(",")).join(" "), fill: m ? "#b47c55" : "#304857", stroke: "#263b47", strokeWidth: "3", strokeLinejoin: "round" }),
-    /* @__PURE__ */ u.jsx("polygon", { points: b.map((x) => x.join(",")).join(" "), fill: "#f3bd75", opacity: m ? ".15" : "0" }),
+    /* @__PURE__ */ u.jsx("polygon", { points: p.map((b) => b.join(",")).join(" "), fill: m ? "#b47c55" : "#304857", stroke: "#263b47", strokeWidth: "3", strokeLinejoin: "round" }),
+    /* @__PURE__ */ u.jsx("polygon", { points: p.map((b) => b.join(",")).join(" "), fill: "#f3bd75", opacity: m ? ".15" : "0" }),
     f ? /* @__PURE__ */ u.jsx("path", { d: `M${o + y / 2} ${h - 4}v${d}`, stroke: "#2b4051", strokeWidth: "2" }) : /* @__PURE__ */ u.jsx("path", { d: `M${o + y / 2} ${h + 2}v${d}`, stroke: "#2b4051", strokeWidth: "2" }),
     /* @__PURE__ */ u.jsx("path", { d: f ? `M${o + 2} ${h + d - 2}l${y - 4} -7` : `M${o + 2} ${h + d - 2}l${y - 4} 5`, stroke: "#fff1d2", strokeOpacity: ".22", strokeWidth: "1.5" })
   ] });
 }
 function Am({ a: o }) {
-  const h = o.cols || 4, y = o.rows || 2, d = Ip(o.x / 100) * 0.7 + 0.08, f = Ip(o.y / 100) * 0.55 + 0.09, m = Math.min(h * 0.044, 0.96 - d), b = Math.min(y * 0.1, 0.97 - f), x = (R, C, E, D) => [vs(R, C), vs(R + E, C), vs(R + E, C + D), vs(R, C + D)], w = x(d, f, m, b);
+  const h = o.cols || 4, y = o.rows || 2, d = Ip(o.x / 100) * 0.7 + 0.08, f = Ip(o.y / 100) * 0.55 + 0.09, m = Math.min(h * 0.044, 0.96 - d), p = Math.min(y * 0.1, 0.97 - f), b = (R, C, E, D) => [vs(R, C), vs(R + E, C), vs(R + E, C + D), vs(R, C + D)], w = b(d, f, m, p);
   return /* @__PURE__ */ u.jsxs("g", { "aria-label": o.label, children: [
     /* @__PURE__ */ u.jsx("polygon", { points: Wp(w), fill: "#112735", stroke: "#688f9e", strokeWidth: "1.7", strokeLinejoin: "round" }),
     Array.from({ length: h * y }, (R, C) => {
-      const E = C % h, D = Math.floor(C / h), q = x(d + E * m / h, f + D * b / y, m / h, b / y);
+      const E = C % h, D = Math.floor(C / h), q = b(d + E * m / h, f + D * p / y, m / h, p / y);
       return /* @__PURE__ */ u.jsx("polygon", { points: Wp(q), fill: (D + E) % 3 === 0 ? "#325571" : "#28445c", stroke: "#668ca3", strokeWidth: ".42", opacity: ".97" }, C);
     }),
     /* @__PURE__ */ u.jsx("path", { d: `M${w[0].x} ${w[0].y}L${w[1].x} ${w[1].y}`, stroke: "#b6cfd1", strokeWidth: ".8", opacity: ".65" })
@@ -12489,7 +12489,7 @@ function km({ device: o }) {
     const D = window.setInterval(() => m((/* @__PURE__ */ new Date()).getHours()), 6e4);
     return () => window.clearInterval(D);
   }, []);
-  const b = o.houseImages, x = (b == null ? void 0 : b.mode) || "auto", w = (b == null ? void 0 : b.nightFrom) ?? 19, R = (b == null ? void 0 : b.dayFrom) ?? 7, C = w > R ? f >= w || f < R : f >= w && f < R, E = x === "day" ? (b == null ? void 0 : b.day) || (b == null ? void 0 : b.night) : x === "night" || C ? (b == null ? void 0 : b.night) || (b == null ? void 0 : b.day) : (b == null ? void 0 : b.day) || (b == null ? void 0 : b.night);
+  const p = o.houseImages, b = (p == null ? void 0 : p.mode) || "auto", w = (p == null ? void 0 : p.nightFrom) ?? 19, R = (p == null ? void 0 : p.dayFrom) ?? 7, C = w > R ? f >= w || f < R : f >= w && f < R, E = b === "day" ? (p == null ? void 0 : p.day) || (p == null ? void 0 : p.night) : b === "night" || C ? (p == null ? void 0 : p.night) || (p == null ? void 0 : p.day) : (p == null ? void 0 : p.day) || (p == null ? void 0 : p.night);
   return E ? /* @__PURE__ */ u.jsxs("svg", { viewBox: "0 0 480 280", width: "100%", height: "100%", preserveAspectRatio: "xMidYMid meet", role: "img", "aria-label": "Gebäude " + o.name, children: [
     /* @__PURE__ */ u.jsxs("defs", { children: [
       /* @__PURE__ */ u.jsx("filter", { id: d + "-edgeblur", x: "-40", y: "-40", width: "560", height: "360", filterUnits: "userSpaceOnUse", children: /* @__PURE__ */ u.jsx("feGaussianBlur", { stdDeviation: "13" }) }),
@@ -12562,16 +12562,16 @@ function u1({ type: o }) {
   return /* @__PURE__ */ u.jsx("g", { transform: "translate(0,-2)", children: /* @__PURE__ */ u.jsx(_m, { type: o }) });
 }
 function _m({ type: o }) {
-  const h = "#b58068", y = "#8ba4b5", d = "#5c7484", f = /* @__PURE__ */ u.jsx(u.Fragment, { children: /* @__PURE__ */ u.jsx("ellipse", { cx: "71", cy: "107", rx: "44", ry: "7", fill: "#050d15", opacity: ".32" }) }), m = (b, x, w = !1) => /* @__PURE__ */ u.jsxs("g", { children: [
+  const h = "#b58068", y = "#8ba4b5", d = "#5c7484", f = /* @__PURE__ */ u.jsx(u.Fragment, { children: /* @__PURE__ */ u.jsx("ellipse", { cx: "71", cy: "107", rx: "44", ry: "7", fill: "#050d15", opacity: ".32" }) }), m = (p, b, w = !1) => /* @__PURE__ */ u.jsxs("g", { children: [
     f,
     /* @__PURE__ */ u.jsx("path", { d: w ? "M38 31L60 18H107L86 31Z" : "M30 43L53 30H111L88 43Z", fill: "#a0b1b8", stroke: "#d2dcd9", strokeWidth: "1.1" }),
     /* @__PURE__ */ u.jsx("path", { d: w ? "M86 31L107 18V89L86 102Z" : "M88 43L111 30V93L88 106Z", fill: "#263a4a", stroke: "#637d8b", strokeWidth: "1.3" }),
-    /* @__PURE__ */ u.jsx("path", { d: w ? "M38 31H86V102H38Z" : "M30 43H88V106H30Z", fill: b, stroke: y, strokeWidth: "1.6" }),
+    /* @__PURE__ */ u.jsx("path", { d: w ? "M38 31H86V102H38Z" : "M30 43H88V106H30Z", fill: p, stroke: y, strokeWidth: "1.6" }),
     /* @__PURE__ */ u.jsx("path", { d: w ? "M38 31V102H43V37L86 37V31Z" : "M30 43V106H35V49L88 49V43Z", fill: "#ffffff", opacity: ".075" }),
     /* @__PURE__ */ u.jsx("path", { d: w ? "M81 32H86V101H81Z" : "M83 44H88V105H83Z", fill: "#0b1d2b", opacity: ".21" }),
     /* @__PURE__ */ u.jsx("path", { d: w ? "M42 37H82" : "M35 48H83", stroke: "#e8f1e8", opacity: ".38", strokeWidth: "1.6" }),
     /* @__PURE__ */ u.jsx("path", { d: w ? "M38 102H86L107 89" : "M30 106H88L111 93", fill: "none", stroke: "#121e2a", strokeWidth: "2", opacity: ".57" }),
-    x
+    b
   ] });
   if (o === "stromnetz") return /* @__PURE__ */ u.jsxs("g", { children: [
     f,
@@ -12584,11 +12584,11 @@ function _m({ type: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M24 55L32 50L120 52L112 57Z", fill: "#9dadae", stroke: "#d4d9d5" }),
     /* @__PURE__ */ u.jsx("path", { d: "M24 55L112 57V63L24 61Z", fill: "#617989", stroke: "#8ba5b2" }),
     /* @__PURE__ */ u.jsx("path", { d: "M112 57L120 52V59L112 63Z", fill: "#344c5c" }),
-    [37, 52, 93, 108].map((b, x) => /* @__PURE__ */ u.jsxs("g", { children: [
-      /* @__PURE__ */ u.jsx("path", { d: `M${b} ${x % 2 === 0 ? 36 : 55}v-9`, fill: "none", stroke: "#839baa", strokeWidth: "3", strokeLinecap: "round" }),
-      /* @__PURE__ */ u.jsx("ellipse", { cx: b, cy: x % 2 === 0 ? 26 : 45, rx: "4", ry: "2.5", fill: "#d0dbd9", stroke: "#91aaa9", strokeWidth: ".8" }),
-      /* @__PURE__ */ u.jsx("path", { d: `M${b} ${x % 2 === 0 ? 26 : 45}v-6`, stroke: "#b9d1d1", strokeWidth: "2" })
-    ] }, x)),
+    [37, 52, 93, 108].map((p, b) => /* @__PURE__ */ u.jsxs("g", { children: [
+      /* @__PURE__ */ u.jsx("path", { d: `M${p} ${b % 2 === 0 ? 36 : 55}v-9`, fill: "none", stroke: "#839baa", strokeWidth: "3", strokeLinecap: "round" }),
+      /* @__PURE__ */ u.jsx("ellipse", { cx: p, cy: b % 2 === 0 ? 26 : 45, rx: "4", ry: "2.5", fill: "#d0dbd9", stroke: "#91aaa9", strokeWidth: ".8" }),
+      /* @__PURE__ */ u.jsx("path", { d: `M${p} ${b % 2 === 0 ? 26 : 45}v-6`, stroke: "#b9d1d1", strokeWidth: "2" })
+    ] }, b)),
     /* @__PURE__ */ u.jsx("path", { d: "M8 28Q23 27 37 26M108 26Q123 28 138 23M4 48Q18 47 28 45M117 45Q127 44 140 43", fill: "none", stroke: "#7696a5", strokeWidth: "1.5", opacity: ".8" }),
     /* @__PURE__ */ u.jsx("path", { d: "M71 42L84 67M84 42L69 67", stroke: "#cad6d8", strokeWidth: "2", opacity: ".54" })
   ] });
@@ -12618,7 +12618,7 @@ function _m({ type: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M29 51L47 62V88L29 78Z", fill: "#466479", stroke: "#a3b8c2" }),
     /* @__PURE__ */ u.jsx("path", { d: "M47 62L70 48V74L47 88Z", fill: "#253e52", stroke: "#768c9e" }),
     /* @__PURE__ */ u.jsx("circle", { cx: "87", cy: "69", r: "22", fill: "#3c596a", stroke: "#acbdc4", strokeWidth: "3" }),
-    Array.from({ length: 8 }, (b, x) => /* @__PURE__ */ u.jsx("path", { d: "M87 61L93 44L101 50L92 68Z", fill: "#a2c2cb", stroke: "#446679", strokeWidth: ".8", transform: `rotate(${x * 45} 87 69)` }, x)),
+    Array.from({ length: 8 }, (p, b) => /* @__PURE__ */ u.jsx("path", { d: "M87 61L93 44L101 50L92 68Z", fill: "#a2c2cb", stroke: "#446679", strokeWidth: ".8", transform: `rotate(${b * 45} 87 69)` }, b)),
     /* @__PURE__ */ u.jsx("circle", { cx: "87", cy: "69", r: "7", fill: "#d2e0e0" }),
     /* @__PURE__ */ u.jsx("path", { d: "M25 92Q68 77 119 95", stroke: "#4ab7d0", strokeWidth: "2", fill: "none", opacity: ".55" })
   ] });
@@ -12628,7 +12628,7 @@ function _m({ type: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M37 40Q72 53 106 40V86Q103 99 72 100Q40 100 37 86Z", fill: "#568b96", opacity: ".35" }),
     /* @__PURE__ */ u.jsx("path", { d: "M37 68Q72 79 106 68V88Q103 99 72 100Q40 99 37 88Z", fill: "#2c90aa", fillOpacity: ".65" }),
     /* @__PURE__ */ u.jsx("path", { d: "M37 68Q72 80 106 68", fill: "none", stroke: "#9cdef0", strokeWidth: "1.7" }),
-    [49, 61, 73, 86].map((b) => /* @__PURE__ */ u.jsx("path", { d: `M34 ${b}Q72 ${b + 13} 109 ${b}`, fill: "none", stroke: "#afc7c9", strokeOpacity: ".36", strokeWidth: "1.8" }, b)),
+    [49, 61, 73, 86].map((p) => /* @__PURE__ */ u.jsx("path", { d: `M34 ${p}Q72 ${p + 13} 109 ${p}`, fill: "none", stroke: "#afc7c9", strokeOpacity: ".36", strokeWidth: "1.8" }, p)),
     /* @__PURE__ */ u.jsx("path", { d: "M47 48V87", stroke: "#d4e4e0", opacity: ".3", strokeWidth: "5" }),
     /* @__PURE__ */ u.jsx("path", { d: "M98 46V91", stroke: "#182d42", opacity: ".25", strokeWidth: "5" }),
     /* @__PURE__ */ u.jsx("ellipse", { cx: "72", cy: "35", rx: "40", ry: "12", fill: "#8aa7ae", stroke: "#d0dedb", strokeWidth: "1.9" }),
@@ -12643,7 +12643,7 @@ function _m({ type: o }) {
   if (o === "waermepumpe") return m("#7d949e", /* @__PURE__ */ u.jsxs("g", { children: [
     /* @__PURE__ */ u.jsx("rect", { x: "36", y: "49", width: "45", height: "49", rx: "3", fill: "#354d5e", stroke: "#a1bbc4", strokeWidth: "2" }),
     /* @__PURE__ */ u.jsx("circle", { cx: "58", cy: "72", r: "19", fill: "#172f40", stroke: "#a4bdc4", strokeWidth: "2.5" }),
-    Array.from({ length: 5 }, (b, x) => /* @__PURE__ */ u.jsx("path", { d: "M58 67Q66 49 73 60L60 75Z", fill: "#91afbb", transform: `rotate(${x * 72} 58 72)` }, x)),
+    Array.from({ length: 5 }, (p, b) => /* @__PURE__ */ u.jsx("path", { d: "M58 67Q66 49 73 60L60 75Z", fill: "#91afbb", transform: `rotate(${b * 72} 58 72)` }, b)),
     /* @__PURE__ */ u.jsx("circle", { cx: "58", cy: "72", r: "4", fill: "#d2e1e3" }),
     /* @__PURE__ */ u.jsx("path", { d: "M94 61L103 57M94 67L103 63M94 73L103 69", stroke: "#718e9d" })
   ] }));
@@ -12682,10 +12682,10 @@ function _m({ type: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M45 90H75", stroke: "#c3d4d7", opacity: ".6" })
   ] }));
   if (["pelletheizung", "holzvergaser", "gasheizung", "oelheizung"].includes(o)) {
-    const b = o === "pelletheizung" ? "#eac07e" : o === "holzvergaser" ? "#efa46e" : o === "gasheizung" ? "#89cde4" : "#e7b37b";
+    const p = o === "pelletheizung" ? "#eac07e" : o === "holzvergaser" ? "#efa46e" : o === "gasheizung" ? "#89cde4" : "#e7b37b";
     return m("#566e7b", /* @__PURE__ */ u.jsxs("g", { children: [
       /* @__PURE__ */ u.jsx("rect", { x: "36", y: "53", width: "36", height: "43", rx: "3", fill: "#25394b", stroke: "#9eb4bd", strokeWidth: "1.4" }),
-      /* @__PURE__ */ u.jsx("path", { d: "M54 91Q36 78 52 62Q49 75 60 72Q73 83 54 91Z", fill: b }),
+      /* @__PURE__ */ u.jsx("path", { d: "M54 91Q36 78 52 62Q49 75 60 72Q73 83 54 91Z", fill: p }),
       /* @__PURE__ */ u.jsx("path", { d: "M74 60H85M74 68H85M74 76H85", stroke: "#8ca4b0", strokeWidth: "2" }),
       /* @__PURE__ */ u.jsx("circle", { cx: "80", cy: "92", r: "3", fill: "#83cfae" }),
       o === "pelletheizung" && /* @__PURE__ */ u.jsx("path", { d: "M92 26V9H102V31", stroke: "#7c909c", strokeWidth: "4", fill: "none" })
@@ -12723,7 +12723,7 @@ function _m({ type: o }) {
     f,
     /* @__PURE__ */ u.jsx("path", { d: "M34 56L57 42H107L84 56Z", fill: "#9bb0b8" }),
     /* @__PURE__ */ u.jsx("path", { d: "M84 56L107 42V93L84 105Z", fill: "#29465a" }),
-    Array.from({ length: 7 }, (b, x) => /* @__PURE__ */ u.jsx("path", { d: `M${35 + x * 7} 58v45l5 -3V55`, fill: "#537b8c", stroke: "#c4d0d1", strokeWidth: "1.4" }, x)),
+    Array.from({ length: 7 }, (p, b) => /* @__PURE__ */ u.jsx("path", { d: `M${35 + b * 7} 58v45l5 -3V55`, fill: "#537b8c", stroke: "#c4d0d1", strokeWidth: "1.4" }, b)),
     /* @__PURE__ */ u.jsx("path", { d: "M16 71H36M97 86H122", stroke: "#e9a381", strokeWidth: "5" })
   ] }) : o === "heizkreis" ? /* @__PURE__ */ u.jsxs("g", { children: [
     f,
@@ -12758,13 +12758,13 @@ function s1({ width: o, height: h, style: y = "free" }) {
     /* @__PURE__ */ u.jsx("rect", { x: "6", y: "6", width: o - 12, height: h - 12, rx: "11", fill: "none", stroke: "#d7eff3", strokeOpacity: ".065" }),
     /* @__PURE__ */ u.jsx("path", { d: `M18 7H${Math.max(18, o - 19)}`, stroke: "#bce0e7", strokeOpacity: ".2", strokeWidth: "1.2", strokeLinecap: "round" })
   ] });
-  const d = Math.max(48, h - 21), f = 10, m = Math.max(35, o - 10), b = o / 2, x = Math.max(11, Math.min(23, o * 0.15));
+  const d = Math.max(48, h - 21), f = 10, m = Math.max(35, o - 10), p = o / 2, b = Math.max(11, Math.min(23, o * 0.15));
   return /* @__PURE__ */ u.jsxs("g", { pointerEvents: "none", children: [
-    /* @__PURE__ */ u.jsx("ellipse", { cx: b, cy: d + x * 0.45, rx: o * 0.43, ry: x * 0.72, fill: "#07101b", opacity: ".3" }),
-    /* @__PURE__ */ u.jsx("path", { d: `M${f} ${d}L${b} ${d - x * 0.66}L${m} ${d}L${b} ${d + x * 0.62}Z`, fill: "#294458", stroke: "#688799", strokeWidth: "1.3" }),
-    /* @__PURE__ */ u.jsx("path", { d: `M${f} ${d}L${b} ${d + x * 0.62}L${b} ${d + x * 0.94}L${f} ${d + x * 0.31}Z`, fill: "#203443", stroke: "#56758b", strokeWidth: ".7" }),
-    /* @__PURE__ */ u.jsx("path", { d: `M${b} ${d + x * 0.62}L${m} ${d}L${m} ${d + x * 0.31}L${b} ${d + x * 0.94}Z`, fill: "#172c3c", stroke: "#56758b", strokeWidth: ".7" }),
-    /* @__PURE__ */ u.jsx("path", { d: `M${f + 8} ${d - 2}L${b} ${d - x * 0.66 + 7}L${m - 8} ${d - 2}`, stroke: "#87c3c0", strokeOpacity: ".3", strokeWidth: "1.2", fill: "none" })
+    /* @__PURE__ */ u.jsx("ellipse", { cx: p, cy: d + b * 0.45, rx: o * 0.43, ry: b * 0.72, fill: "#07101b", opacity: ".3" }),
+    /* @__PURE__ */ u.jsx("path", { d: `M${f} ${d}L${p} ${d - b * 0.66}L${m} ${d}L${p} ${d + b * 0.62}Z`, fill: "#294458", stroke: "#688799", strokeWidth: "1.3" }),
+    /* @__PURE__ */ u.jsx("path", { d: `M${f} ${d}L${p} ${d + b * 0.62}L${p} ${d + b * 0.94}L${f} ${d + b * 0.31}Z`, fill: "#203443", stroke: "#56758b", strokeWidth: ".7" }),
+    /* @__PURE__ */ u.jsx("path", { d: `M${p} ${d + b * 0.62}L${m} ${d}L${m} ${d + b * 0.31}L${p} ${d + b * 0.94}Z`, fill: "#172c3c", stroke: "#56758b", strokeWidth: ".7" }),
+    /* @__PURE__ */ u.jsx("path", { d: `M${f + 8} ${d - 2}L${p} ${d - b * 0.66 + 7}L${m - 8} ${d - 2}`, stroke: "#87c3c0", strokeOpacity: ".3", strokeWidth: "1.2", fill: "none" })
   ] });
 }
 function Om({ addon: o }) {
@@ -12787,7 +12787,7 @@ function Om({ addon: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M14 -17L22 -22V13L14 17Z", fill: "#4d6671" }),
     /* @__PURE__ */ u.jsx("rect", { x: "-23", y: "-17", width: "37", height: "34", rx: "3", fill: d, stroke: "#b1c2c4", strokeWidth: "1.4" }),
     /* @__PURE__ */ u.jsx("circle", { cx: "-4", cy: "0", r: "14", fill: "#263e4d", stroke: "#96a9b0", strokeWidth: "2.7" }),
-    Array.from({ length: 5 }, (m, b) => /* @__PURE__ */ u.jsx("path", { d: "M-4 -1Q3 -15 5 -6L-2 2Z", fill: "#8ca7b1", transform: `rotate(${b * 72} -4 0)` }, b)),
+    Array.from({ length: 5 }, (m, p) => /* @__PURE__ */ u.jsx("path", { d: "M-4 -1Q3 -15 5 -6L-2 2Z", fill: "#8ca7b1", transform: `rotate(${p * 72} -4 0)` }, p)),
     /* @__PURE__ */ u.jsx("circle", { cx: "-4", cy: "0", r: "3", fill: "#c6d8d8" })
   ] }) : o.kind === "batterie" ? /* @__PURE__ */ u.jsxs("g", { "aria-label": o.label, children: [
     /* @__PURE__ */ u.jsx("ellipse", { cx: "0", cy: "19", rx: "17", ry: "5", fill: "#080d18", opacity: ".37" }),
@@ -12804,7 +12804,7 @@ function Om({ addon: o }) {
     /* @__PURE__ */ u.jsx("path", { d: "M-10 -2H10", stroke: "#e0b398", strokeOpacity: ".5", strokeWidth: "1.5" })
   ] }) : /* @__PURE__ */ u.jsxs("g", { "aria-label": o.label, children: [
     /* @__PURE__ */ u.jsx("path", { d: "M-14 -19L14 -19L21 8L-7 8Z", fill: "#284c66", stroke: "#83a6bb", strokeWidth: "1.4" }),
-    Array.from({ length: 3 }, (m, b) => /* @__PURE__ */ u.jsx("path", { d: `M${-6 + b * 8} -18L${1 + b * 8} 7`, stroke: "#7194a6", strokeWidth: ".65" }, b))
+    Array.from({ length: 3 }, (m, p) => /* @__PURE__ */ u.jsx("path", { d: `M${-6 + p * 8} -18L${1 + p * 8} 7`, stroke: "#7194a6", strokeWidth: ".65" }, p))
   ] });
 }
 const Cm = ["Pelletheizung", "Holzvergaser", "Gasheizung", "Ölheizung", "Wärmepumpe", "Solarthermie", "Heizstab"], Lm = ["Schichtspeicher", "Warmwasserspeicher", "Wassertank", "Pumpe", "Mischventil", "Absperrventil", "T-Stück", "Wärmetauscher", "Heizkreis", "Wärmemengenzähler"], Dm = ["PV-Anlage", "Windkraftanlage", "Wasserkraftanlage", "Wechselrichter", "Batteriespeicher", "Stromnetz", "Stromzähler", "Wallbox", "Verbraucher"], Um = ["Wohnhaus", "Gruppe", "Temperatursensor", "Messwertanzeige", "Textfeld", "Statusanzeige", "Diagramm"], Hm = (o) => o.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), Zl = [
@@ -12875,15 +12875,15 @@ function Bm(o) {
 function r1(o, h = 120, y = 100, d) {
   const f = Zl.find((R) => R.id === o);
   if (!f) throw Error("Unbekannter Komponententyp");
-  const m = o === "schichtspeicher" || o === "warmwasserspeicher", b = o === "wassertank", x = o === "gebaude", w = o === "wohnhaus";
+  const m = o === "schichtspeicher" || o === "warmwasserspeicher", p = o === "wassertank", b = o === "gebaude", w = o === "wohnhaus";
   return {
     id: xc(),
     type: o,
     name: d || f.label,
     x: h,
     y,
-    width: w ? 700 : x ? 360 : m ? 118 : b ? 144 : o === "pumpe" ? 96 : ["temperatursensor", "messwertanzeige", "statusanzeige"].includes(o) ? 106 : 140,
-    height: w ? 475 : x ? 290 : m ? 190 : b ? 152 : o === "pumpe" ? 105 : ["temperatursensor", "messwertanzeige", "statusanzeige"].includes(o) ? 77 : 130,
+    width: w ? 700 : b ? 360 : m ? 118 : p ? 144 : o === "pumpe" ? 96 : ["temperatursensor", "messwertanzeige", "statusanzeige"].includes(o) ? 106 : 140,
+    height: w ? 475 : b ? 290 : m ? 190 : p ? 152 : o === "pumpe" ? 105 : ["temperatursensor", "messwertanzeige", "statusanzeige"].includes(o) ? 77 : 130,
     ports: Bm(o),
     temperatures: m ? [
       { id: "top", label: "Oben", height: 8, entityId: "" },
@@ -12896,7 +12896,7 @@ function r1(o, h = 120, y = 100, d) {
     sensorScale: 1,
     houseAddons: w ? [] : void 0,
     houseImages: w ? { mode: "auto", nightFrom: 19, dayFrom: 7 } : void 0,
-    volumeLiters: m ? 1e3 : b ? 3e3 : void 0
+    volumeLiters: m ? 1e3 : p ? 3e3 : void 0
   };
 }
 function ws(o, h, y) {
@@ -12912,9 +12912,9 @@ function c1(o, h) {
 }
 function $p(o, h, y, d, f) {
   if (h === d) throw Error("Eine Leitung muss zwei unterschiedliche Objekte verbinden.");
-  const m = ws(o, h, y), b = ws(o, d, f);
-  if (!m || !b || !c1(m, b)) throw Error("Die Anschlusstypen passen nicht zusammen.");
-  const x = o.devices.find((D) => D.id === h), w = o.devices.find((D) => D.id === d), R = Xa(x, m), C = Xa(w, b), E = (R.x + C.x) / 2;
+  const m = ws(o, h, y), p = ws(o, d, f);
+  if (!m || !p || !c1(m, p)) throw Error("Die Anschlusstypen passen nicht zusammen.");
+  const b = o.devices.find((D) => D.id === h), w = o.devices.find((D) => D.id === d), R = Xa(b, m), C = Xa(w, p), E = (R.x + C.x) / 2;
   return {
     id: xc(),
     fromId: h,
@@ -12922,7 +12922,7 @@ function $p(o, h, y, d, f) {
     toId: d,
     toPort: f,
     medium: m.medium,
-    role: m.medium === "electric" ? "neutral" : m.role === "neutral" ? b.role : m.role,
+    role: m.medium === "electric" ? "neutral" : m.role === "neutral" ? p.role : m.role,
     width: 4,
     waypoints: [{ x: E, y: R.y }, { x: E, y: C.y }],
     sensors: []
@@ -12933,23 +12933,23 @@ function Gm(o) {
 }
 function Ym(o) {
   const h = o.devices.map((f) => {
-    var b;
+    var p;
     const m = r1(f.type, f.x, f.y, f.name);
-    return m.id = f.id, m.entityId = (b = f.bindings) == null ? void 0 : b.primary, f.id === "central" && (m.volumeLiters = 1500), (f.id === "house" || f.id === "eduard") && (m.volumeLiters = 1e3), m;
+    return m.id = f.id, m.entityId = (p = f.bindings) == null ? void 0 : p.primary, f.id === "central" && (m.volumeLiters = 1500), (f.id === "house" || f.id === "eduard") && (m.volumeLiters = 1e3), m;
   }), y = { schema: 2, name: o.name, devices: h, lines: [] }, d = (f) => h.find((m) => m.id === f);
   for (const f of o.pipes) {
-    const m = d(f.source), b = d(f.target);
-    if (!m || !b) continue;
-    const x = f.kind === "electric" ? "electric" : "thermal", w = m.ports.find((E) => E.medium === x && E.role !== "return" && E.side === "right") || m.ports.find((E) => E.medium === x && E.role !== "return") || m.ports[0], R = b.ports.find((E) => E.medium === x && E.role === (w == null ? void 0 : w.role) && E.side === "left") || b.ports.find((E) => E.medium === x && E.role === (w == null ? void 0 : w.role)) || b.ports.find((E) => E.medium === x) || b.ports[0];
+    const m = d(f.source), p = d(f.target);
+    if (!m || !p) continue;
+    const b = f.kind === "electric" ? "electric" : "thermal", w = m.ports.find((E) => E.medium === b && E.role !== "return" && E.side === "right") || m.ports.find((E) => E.medium === b && E.role !== "return") || m.ports[0], R = p.ports.find((E) => E.medium === b && E.role === (w == null ? void 0 : w.role) && E.side === "left") || p.ports.find((E) => E.medium === b && E.role === (w == null ? void 0 : w.role)) || p.ports.find((E) => E.medium === b) || p.ports[0];
     if (!w || !R) continue;
     const C = {
       id: f.id,
       fromId: m.id,
       fromPort: w.id,
-      toId: b.id,
+      toId: p.id,
       toPort: R.id,
-      medium: x,
-      role: x === "electric" ? "neutral" : "supply",
+      medium: b,
+      role: b === "electric" ? "neutral" : "supply",
       width: 4,
       waypoints: [],
       sensors: []
@@ -12965,9 +12965,9 @@ function Zn(o) {
   if (h.schema !== 2 || typeof h.name != "string" || !Array.isArray(h.devices) || !Array.isArray(h.lines) || h.devices.length > 400 || h.lines.length > 1200) throw Error("Falsches Anlagenformat (Schema 2)");
   const y = /* @__PURE__ */ new Set();
   for (const f of h.devices) {
-    if (!f || typeof f.id != "string" || y.has(f.id) || !Zl.some((x) => x.id === f.type) || typeof f.name != "string" || !Ke(f.x) || !Ke(f.y) || !Ke(f.width) || !Ke(f.height) || f.width < 60 || f.height < 60 || f.width > 1e3 || f.height > 1e3 || !Array.isArray(f.ports) || !Array.isArray(f.temperatures) || f.ports.length > 30 || f.temperatures.length > 20) throw Error("Ungültige Komponente");
+    if (!f || typeof f.id != "string" || y.has(f.id) || !Zl.some((b) => b.id === f.type) || typeof f.name != "string" || !Ke(f.x) || !Ke(f.y) || !Ke(f.width) || !Ke(f.height) || f.width < 60 || f.height < 60 || f.width > 1e3 || f.height > 1e3 || !Array.isArray(f.ports) || !Array.isArray(f.temperatures) || f.ports.length > 30 || f.temperatures.length > 20) throw Error("Ungültige Komponente");
     if (y.add(f.id), f.parentId !== void 0 && typeof f.parentId != "string") throw Error("Ungültige Gebäudezuordnung");
-    if (f.views !== void 0 && (!Array.isArray(f.views) || f.views.some((x) => !["overview", "electric", "heat"].includes(x)))) throw Error("Ungültige Seitenzuordnung");
+    if (f.views !== void 0 && (!Array.isArray(f.views) || f.views.some((b) => !["overview", "electric", "heat"].includes(b)))) throw Error("Ungültige Seitenzuordnung");
     if (f.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(f.display)) throw Error("Ungültige Sensor-Darstellung");
     if (f.showStatus !== void 0 && typeof f.showStatus != "boolean") throw Error("Ungültiger Statuspunkt");
     if (f.sensorScale !== void 0 && (!Ke(f.sensorScale) || f.sensorScale < 0.3 || f.sensorScale > 3)) throw Error("Ungültige Sensorgröße");
@@ -12977,28 +12977,28 @@ function Zn(o) {
     if (f.visualOpacity !== void 0 && (!Ke(f.visualOpacity) || f.visualOpacity < 0.1 || f.visualOpacity > 1)) throw Error("Ungültige Transparenz");
     if (f.visualShadow !== void 0 && typeof f.visualShadow != "boolean") throw Error("Ungültiger Schatten");
     if (f.houseImages !== void 0) {
-      const x = f.houseImages;
-      if (f.type !== "wohnhaus" || typeof x != "object" || x === null || x.day !== void 0 && (typeof x.day != "string" || !x.day.startsWith("data:image/") || x.day.length > 9e5) || x.night !== void 0 && (typeof x.night != "string" || !x.night.startsWith("data:image/") || x.night.length > 9e5) || x.mode !== void 0 && !["auto", "day", "night"].includes(x.mode) || x.dayFrom !== void 0 && (!Number.isInteger(x.dayFrom) || x.dayFrom < 0 || x.dayFrom > 23) || x.nightFrom !== void 0 && (!Number.isInteger(x.nightFrom) || x.nightFrom < 0 || x.nightFrom > 23))
+      const b = f.houseImages;
+      if (f.type !== "wohnhaus" || typeof b != "object" || b === null || b.day !== void 0 && (typeof b.day != "string" || !b.day.startsWith("data:image/") || b.day.length > 9e5) || b.night !== void 0 && (typeof b.night != "string" || !b.night.startsWith("data:image/") || b.night.length > 9e5) || b.mode !== void 0 && !["auto", "day", "night"].includes(b.mode) || b.dayFrom !== void 0 && (!Number.isInteger(b.dayFrom) || b.dayFrom < 0 || b.dayFrom > 23) || b.nightFrom !== void 0 && (!Number.isInteger(b.nightFrom) || b.nightFrom < 0 || b.nightFrom > 23))
         throw Error("Ungültige Tag-/Nachtbilder");
     }
     if (f.houseAddons !== void 0) {
       if (f.type !== "wohnhaus" || !Array.isArray(f.houseAddons) || f.houseAddons.length > 35) throw Error("Ungültige Gebäudeelemente");
-      const x = /* @__PURE__ */ new Set();
+      const b = /* @__PURE__ */ new Set();
       for (const w of f.houseAddons) {
-        if (!w || typeof w.id != "string" || x.has(w.id) || !["pv", "wallbox", "klima", "speicher", "grid", "batterie", "sensor"].includes(w.kind) || typeof w.label != "string" || !Ke(w.x) || !Ke(w.y) || w.x < 0 || w.x > 100 || w.y < 0 || w.y > 100 || w.cols !== void 0 && (!Number.isInteger(w.cols) || w.cols < 1 || w.cols > 12) || w.rows !== void 0 && (!Number.isInteger(w.rows) || w.rows < 1 || w.rows > 8) || w.entityId !== void 0 && typeof w.entityId != "string" || w.enabled !== void 0 && typeof w.enabled != "boolean" || w.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(w.display) || w.size !== void 0 && (!Ke(w.size) || w.size < 0.5 || w.size > 3) || w.visualStyle !== void 0 && !["free", "platform", "frame"].includes(w.visualStyle) || w.visualOpacity !== void 0 && (!Ke(w.visualOpacity) || w.visualOpacity < 0.1 || w.visualOpacity > 1) || w.visualShadow !== void 0 && typeof w.visualShadow != "boolean")
+        if (!w || typeof w.id != "string" || b.has(w.id) || !["pv", "wallbox", "klima", "speicher", "grid", "batterie", "sensor"].includes(w.kind) || typeof w.label != "string" || !Ke(w.x) || !Ke(w.y) || w.x < 0 || w.x > 100 || w.y < 0 || w.y > 100 || w.cols !== void 0 && (!Number.isInteger(w.cols) || w.cols < 1 || w.cols > 12) || w.rows !== void 0 && (!Number.isInteger(w.rows) || w.rows < 1 || w.rows > 8) || w.entityId !== void 0 && typeof w.entityId != "string" || w.enabled !== void 0 && typeof w.enabled != "boolean" || w.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(w.display) || w.size !== void 0 && (!Ke(w.size) || w.size < 0.5 || w.size > 3) || w.visualStyle !== void 0 && !["free", "platform", "frame"].includes(w.visualStyle) || w.visualOpacity !== void 0 && (!Ke(w.visualOpacity) || w.visualOpacity < 0.1 || w.visualOpacity > 1) || w.visualShadow !== void 0 && typeof w.visualShadow != "boolean")
           throw Error("Ungültiges Gebäudeelement");
-        x.add(w.id);
+        b.add(w.id);
       }
     }
     const m = /* @__PURE__ */ new Set();
-    for (const x of f.ports) {
-      if (!x || typeof x.id != "string" || m.has(x.id) || !Ke(x.height) || x.height < 0 || x.height > 100 || x.x === void 0 != (x.y === void 0) || x.x !== void 0 && (!Ke(x.x) || x.x < 0 || x.x > 100 || !Ke(x.y) || x.y < 0 || x.y > 100) || !["left", "right", "top", "bottom"].includes(x.side) || !["thermal", "electric"].includes(x.medium) || !["supply", "return", "neutral"].includes(x.role) || typeof x.label != "string") throw Error("Ungültiger Anschluss");
-      m.add(x.id);
+    for (const b of f.ports) {
+      if (!b || typeof b.id != "string" || m.has(b.id) || !Ke(b.height) || b.height < 0 || b.height > 100 || b.x === void 0 != (b.y === void 0) || b.x !== void 0 && (!Ke(b.x) || b.x < 0 || b.x > 100 || !Ke(b.y) || b.y < 0 || b.y > 100) || !["left", "right", "top", "bottom"].includes(b.side) || !["thermal", "electric"].includes(b.medium) || !["supply", "return", "neutral"].includes(b.role) || typeof b.label != "string") throw Error("Ungültiger Anschluss");
+      m.add(b.id);
     }
-    const b = /* @__PURE__ */ new Set();
-    for (const x of f.temperatures) {
-      if (!x || typeof x.id != "string" || b.has(x.id) || !Ke(x.height) || x.height < 0 || x.height > 100 || typeof x.entityId != "string" || typeof x.label != "string" || x.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(x.display) || x.size !== void 0 && (!Ke(x.size) || x.size < 0.3 || x.size > 3)) throw Error("Ungültiger Temperatursensor");
-      b.add(x.id);
+    const p = /* @__PURE__ */ new Set();
+    for (const b of f.temperatures) {
+      if (!b || typeof b.id != "string" || p.has(b.id) || !Ke(b.height) || b.height < 0 || b.height > 100 || typeof b.entityId != "string" || typeof b.label != "string" || b.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(b.display) || b.size !== void 0 && (!Ke(b.size) || b.size < 0.3 || b.size > 3)) throw Error("Ungültiger Temperatursensor");
+      p.add(b.id);
     }
   }
   if (h.canvasZoom !== void 0 && (!Ke(h.canvasZoom) || h.canvasZoom < 0.5 || h.canvasZoom > 3)) throw Error("Ungültiger Ansichtszoom");
@@ -13007,51 +13007,62 @@ function Zn(o) {
     if (!Array.isArray(h.freeLines) || h.freeLines.length > 200) throw Error("Ungültige freie Leitungen");
     const f = /* @__PURE__ */ new Set();
     for (const m of h.freeLines) {
-      if (!m || typeof m.id != "string" || f.has(m.id) || typeof m.name != "string" || !Array.isArray(m.points) || m.points.length < 2 || m.points.length > 40 || m.points.some((b) => !Ke(b == null ? void 0 : b.x) || !Ke(b == null ? void 0 : b.y)) || typeof m.color != "string" || !/^#[0-9a-fA-F]{6}$/.test(m.color) || !Ke(m.width) || m.width < 1 || m.width > 24 || m.glow !== void 0 && typeof m.glow != "boolean") throw Error("Ungültige freie Leitung");
+      if (!m || typeof m.id != "string" || f.has(m.id) || typeof m.name != "string" || !Array.isArray(m.points) || m.points.length < 2 || m.points.length > 40 || m.points.some((p) => !Ke(p == null ? void 0 : p.x) || !Ke(p == null ? void 0 : p.y)) || typeof m.color != "string" || !/^#[0-9a-fA-F]{6}$/.test(m.color) || !Ke(m.width) || m.width < 1 || m.width > 24 || m.glow !== void 0 && typeof m.glow != "boolean") throw Error("Ungültige freie Leitung");
       f.add(m.id);
+    }
+  }
+  if (h.bottomPanel !== void 0) {
+    const f = h.bottomPanel;
+    if (!f || typeof f != "object" || !Array.isArray(f.tiles) || f.tiles.length > 60 || f.showHeading !== void 0 && typeof f.showHeading != "boolean" || f.heading !== void 0 && (typeof f.heading != "string" || f.heading.length > 80))
+      throw Error("Ungültige untere Glas-Kacheln");
+    const m = /* @__PURE__ */ new Set();
+    for (const p of f.tiles) {
+      if (!p || typeof p.id != "string" || m.has(p.id) || !["sensor", "chart", "group", "text", "link"].includes(p.kind) || typeof p.title != "string" || p.title.length > 100 || p.category !== void 0 && !["energie", "heizung", "wasser", "gebaeude", "sonstiges"].includes(p.category) || p.size !== void 0 && !["small", "medium", "wide"].includes(p.size) || p.enabled !== void 0 && typeof p.enabled != "boolean" || p.entityId !== void 0 && (typeof p.entityId != "string" || p.entityId.length > 200) || p.entityIds !== void 0 && (!Array.isArray(p.entityIds) || p.entityIds.length > 6 || p.entityIds.some((b) => typeof b != "string" || b.length > 200)) || p.text !== void 0 && (typeof p.text != "string" || p.text.length > 1e3) || p.path !== void 0 && (typeof p.path != "string" || p.path.length > 300 || !p.path.startsWith("/") || p.path.startsWith("//") || p.path.includes("\\") || /\s/.test(p.path)) || p.unit !== void 0 && (typeof p.unit != "string" || p.unit.length > 20) || p.icon !== void 0 && (typeof p.icon != "string" || p.icon.length > 30) || p.color !== void 0 && (typeof p.color != "string" || !/^#[0-9a-fA-F]{6}$/.test(p.color)) || p.hours !== void 0 && ![6, 24, 168].includes(p.hours))
+        throw Error("Ungültige Glas-Kachel");
+      m.add(p.id);
     }
   }
   if (h.sidebar !== void 0) {
     const f = h.sidebar;
     if (!f || !Ke(f.width) || f.width < 140 || f.width > 450 || !Array.isArray(f.widgets) || f.widgets.length > 40 || f.showAuto !== void 0 && typeof f.showAuto != "boolean") throw Error("Ungültige Sidebar");
     const m = /* @__PURE__ */ new Set();
-    for (const b of f.widgets) {
-      if (!b || typeof b.id != "string" || m.has(b.id) || !["device", "sensor", "text", "clock"].includes(b.kind) || typeof b.title != "string" || b.title.length > 100 || b.deviceId !== void 0 && typeof b.deviceId != "string" || b.entityId !== void 0 && typeof b.entityId != "string" || b.text !== void 0 && (typeof b.text != "string" || b.text.length > 400) || b.enabled !== void 0 && typeof b.enabled != "boolean") throw Error("Ungültiger Sidebar-Block");
-      m.add(b.id);
+    for (const p of f.widgets) {
+      if (!p || typeof p.id != "string" || m.has(p.id) || !["device", "sensor", "text", "clock"].includes(p.kind) || typeof p.title != "string" || p.title.length > 100 || p.deviceId !== void 0 && typeof p.deviceId != "string" || p.entityId !== void 0 && typeof p.entityId != "string" || p.text !== void 0 && (typeof p.text != "string" || p.text.length > 400) || p.enabled !== void 0 && typeof p.enabled != "boolean") throw Error("Ungültiger Sidebar-Block");
+      m.add(p.id);
     }
   }
   for (const f of h.devices)
     if (f.parentId) {
-      const m = h.devices.find((b) => b.id === f.parentId);
+      const m = h.devices.find((p) => p.id === f.parentId);
       if (!m || m.type !== "gebaude" || m.id === f.id) throw Error("Gebäudezuordnung fehlt oder ist ungültig");
     }
   const d = /* @__PURE__ */ new Set();
   for (const f of h.lines) {
-    const m = ws(h, f == null ? void 0 : f.fromId, f == null ? void 0 : f.fromPort), b = ws(h, f == null ? void 0 : f.toId, f == null ? void 0 : f.toPort);
-    if (!f || typeof f.id != "string" || d.has(f.id) || f.fromId === f.toId || !m || !b || !c1(m, b) || !["thermal", "electric"].includes(f.medium) || f.medium !== m.medium || !["supply", "return", "neutral"].includes(f.role) || !Ke(f.width) || f.width < 1 || f.width > 24 || !Array.isArray(f.waypoints) || f.waypoints.length > 40 || !Array.isArray(f.sensors) || f.sensors.length > 20) throw Error("Ungültige Leitung");
+    const m = ws(h, f == null ? void 0 : f.fromId, f == null ? void 0 : f.fromPort), p = ws(h, f == null ? void 0 : f.toId, f == null ? void 0 : f.toPort);
+    if (!f || typeof f.id != "string" || d.has(f.id) || f.fromId === f.toId || !m || !p || !c1(m, p) || !["thermal", "electric"].includes(f.medium) || f.medium !== m.medium || !["supply", "return", "neutral"].includes(f.role) || !Ke(f.width) || f.width < 1 || f.width > 24 || !Array.isArray(f.waypoints) || f.waypoints.length > 40 || !Array.isArray(f.sensors) || f.sensors.length > 20) throw Error("Ungültige Leitung");
     d.add(f.id);
-    for (const x of f.waypoints) if (!Ke(x == null ? void 0 : x.x) || !Ke(x == null ? void 0 : x.y)) throw Error("Ungültiger Wegpunkt");
-    for (const x of f.sensors) if (!x || typeof x.id != "string" || !Ke(x.position) || x.position < 0 || x.position > 1 || typeof x.entityId != "string" || typeof x.label != "string" || x.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(x.display)) throw Error("Ungültiger Leitungssensor");
+    for (const b of f.waypoints) if (!Ke(b == null ? void 0 : b.x) || !Ke(b == null ? void 0 : b.y)) throw Error("Ungültiger Wegpunkt");
+    for (const b of f.sensors) if (!b || typeof b.id != "string" || !Ke(b.position) || b.position < 0 || b.position > 1 || typeof b.entityId != "string" || typeof b.label != "string" || b.display !== void 0 && !["value", "dot", "chart", "hidden"].includes(b.display)) throw Error("Ungültiger Leitungssensor");
   }
   return h;
 }
 function Fp(o, h) {
   const y = o.devices.find((R) => R.id === h.fromId), d = o.devices.find((R) => R.id === h.toId), f = y == null ? void 0 : y.ports.find((R) => R.id === h.fromPort), m = d == null ? void 0 : d.ports.find((R) => R.id === h.toPort);
   if (!y || !d || !f || !m) return [];
-  const b = Xa(y, f), x = Xa(d, m);
-  if (h.waypoints.length) return [b, ...h.waypoints, x];
-  const w = (b.x + x.x) / 2;
-  return [b, { x: w, y: b.y }, { x: w, y: x.y }, x];
+  const p = Xa(y, f), b = Xa(d, m);
+  if (h.waypoints.length) return [p, ...h.waypoints, b];
+  const w = (p.x + b.x) / 2;
+  return [p, { x: w, y: p.y }, { x: w, y: b.y }, b];
 }
 function Vm(o, h) {
   if (!o.length) return { x: 0, y: 0 };
-  const y = o.slice(1).map((m, b) => Math.hypot(m.x - o[b].x, m.y - o[b].y)), d = y.reduce((m, b) => m + b, 0);
+  const y = o.slice(1).map((m, p) => Math.hypot(m.x - o[p].x, m.y - o[p].y)), d = y.reduce((m, p) => m + p, 0);
   if (d < 1e-3) return o[0];
   let f = d * Math.max(0, Math.min(1, h));
   for (let m = 0; m < y.length; m++) {
     if (f <= y[m]) {
-      const b = y[m] ? f / y[m] : 0;
-      return { x: o[m].x + (o[m + 1].x - o[m].x) * b, y: o[m].y + (o[m + 1].y - o[m].y) * b };
+      const p = y[m] ? f / y[m] : 0;
+      return { x: o[m].x + (o[m + 1].x - o[m].x) * p, y: o[m].y + (o[m + 1].y - o[m].y) * p };
     }
     f -= y[m];
   }
@@ -13069,7 +13080,7 @@ function ya(o) {
 }
 function Vn({ entityId: o, label: h, display: y = "value", hass: d, onOpen: f, insideTank: m = !1 }) {
   var q, pe, be;
-  const [b, x] = He.useState([]);
+  const [p, b] = He.useState([]);
   if (He.useEffect(() => {
     const P = d == null ? void 0 : d.callApi;
     if (y !== "chart" || !o || !P) return;
@@ -13077,9 +13088,9 @@ function Vn({ entityId: o, label: h, display: y = "value", hass: d, onOpen: f, i
     return (async () => {
       try {
         const Le = /* @__PURE__ */ new Date(), Ze = new Date(Le.getTime() - 6 * 36e5), Je = "history/period/" + encodeURIComponent(Ze.toISOString()) + "?filter_entity_id=" + encodeURIComponent(o) + "&end_time=" + encodeURIComponent(Le.toISOString()) + "&minimal_response&no_attributes", Ae = await P("GET", Je), se = ((Ae == null ? void 0 : Ae[0]) || []).map((re) => Number(re.state)).filter(Number.isFinite);
-        de || x(se.filter((re, We) => We % Math.max(1, Math.floor(se.length / 30)) === 0).slice(-32));
+        de || b(se.filter((re, We) => We % Math.max(1, Math.floor(se.length / 30)) === 0).slice(-32));
       } catch {
-        de || x([]);
+        de || b([]);
       }
     })(), () => {
       de = !0;
@@ -13093,7 +13104,7 @@ function Vn({ entityId: o, label: h, display: y = "value", hass: d, onOpen: f, i
     /* @__PURE__ */ u.jsx("circle", { r: m ? 3 : 5, fill: E })
   ] });
   if (y === "chart") {
-    const P = b.length ? Math.min(...b) : 0, de = b.length ? Math.max(...b) : 1, ve = b.map((Le, Ze) => `${-39 + (b.length === 1 ? 0 : Ze / (b.length - 1)) * 78},${-1 - (Le - P) / (de - P || 1) * 20}`).join(" ");
+    const P = p.length ? Math.min(...p) : 0, de = p.length ? Math.max(...p) : 1, ve = p.map((Le, Ze) => `${-39 + (p.length === 1 ? 0 : Ze / (p.length - 1)) * 78},${-1 - (Le - P) / (de - P || 1) * 20}`).join(" ");
     return /* @__PURE__ */ u.jsxs("g", { className: "es-sensor-hit", onClick: (Le) => {
       Le.stopPropagation(), f == null || f();
     }, role: f ? "button" : void 0, "aria-label": D, children: [
@@ -13120,19 +13131,19 @@ function Vn({ entityId: o, label: h, display: y = "value", hass: d, onOpen: f, i
 }
 const wl = 1100, El = 710, ct = (o, h, y) => Math.max(h, Math.min(y, o));
 function Zm({ device: o, index: h, states: y, hass: d, onOpenSensor: f }) {
-  const m = "es-gradient-" + h, b = o.temperatures.map((R) => ({ height: R.height, value: Bi(y, R.entityId), id: R.id, label: R.label })).sort((R, C) => R.height - C.height), x = b.filter((R) => R.value !== null), w = o.height - 35;
+  const m = "es-gradient-" + h, p = o.temperatures.map((R) => ({ height: R.height, value: Bi(y, R.entityId), id: R.id, label: R.label })).sort((R, C) => R.height - C.height), b = p.filter((R) => R.value !== null), w = o.height - 35;
   return /* @__PURE__ */ u.jsxs("g", { children: [
     /* @__PURE__ */ u.jsxs("defs", { children: [
-      /* @__PURE__ */ u.jsx("linearGradient", { id: m, x1: "0", x2: "0", y1: "0", y2: "1", children: x.length === 0 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
+      /* @__PURE__ */ u.jsx("linearGradient", { id: m, x1: "0", x2: "0", y1: "0", y2: "1", children: b.length === 0 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
         /* @__PURE__ */ u.jsx("stop", { offset: "0%", stopColor: "#526879" }),
         /* @__PURE__ */ u.jsx("stop", { offset: "100%", stopColor: "#32495e" })
-      ] }) : x.length === 1 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
-        /* @__PURE__ */ u.jsx("stop", { offset: "0%", stopColor: ya(x[0].value) }),
-        /* @__PURE__ */ u.jsx("stop", { offset: "100%", stopColor: ya(x[0].value) })
+      ] }) : b.length === 1 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
+        /* @__PURE__ */ u.jsx("stop", { offset: "0%", stopColor: ya(b[0].value) }),
+        /* @__PURE__ */ u.jsx("stop", { offset: "100%", stopColor: ya(b[0].value) })
       ] }) : /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
-        x[0].height > 0 && /* @__PURE__ */ u.jsx("stop", { offset: "0%", stopColor: ya(x[0].value) }),
-        x.map((R) => /* @__PURE__ */ u.jsx("stop", { offset: R.height + "%", stopColor: ya(R.value) }, R.id)),
-        x[x.length - 1].height < 100 && /* @__PURE__ */ u.jsx("stop", { offset: "100%", stopColor: ya(x[x.length - 1].value) })
+        b[0].height > 0 && /* @__PURE__ */ u.jsx("stop", { offset: "0%", stopColor: ya(b[0].value) }),
+        b.map((R) => /* @__PURE__ */ u.jsx("stop", { offset: R.height + "%", stopColor: ya(R.value) }, R.id)),
+        b[b.length - 1].height < 100 && /* @__PURE__ */ u.jsx("stop", { offset: "100%", stopColor: ya(b[b.length - 1].value) })
       ] }) }),
       /* @__PURE__ */ u.jsxs("linearGradient", { id: "es-steel-" + h, children: [
         /* @__PURE__ */ u.jsx("stop", { stopColor: "#475869" }),
@@ -13144,7 +13155,7 @@ function Zm({ device: o, index: h, states: y, hass: d, onOpenSensor: f }) {
     /* @__PURE__ */ u.jsx("rect", { x: o.width * 0.32, y: "16", width: o.width * 0.36, height: w - 8, rx: "4", fill: "url(#" + m + ")" }),
     /* @__PURE__ */ u.jsx("ellipse", { cx: o.width * 0.5, cy: "15", rx: o.width * 0.23, ry: "7", fill: "#9fafbb" }),
     /* @__PURE__ */ u.jsx("ellipse", { cx: o.width * 0.5, cy: 12 + w, rx: o.width * 0.23, ry: "7", fill: "#425b73" }),
-    b.map((R) => {
+    p.map((R) => {
       var C, E, D;
       return /* @__PURE__ */ u.jsxs("g", { transform: `translate(${o.width * 0.5},${16 + R.height / 100 * (w - 8)})`, children: [
         /* @__PURE__ */ u.jsx("path", { d: `M-${o.width * 0.2} 0H${o.width * 0.2}`, stroke: "#fff", strokeOpacity: ".22", strokeDasharray: "3 4" }),
@@ -13158,9 +13169,9 @@ function Zm({ device: o, index: h, states: y, hass: d, onOpenSensor: f }) {
 }
 function qm({ device: o, states: h, index: y, hass: d, onOpenSensor: f, editing: m = !1 }) {
   var R, C, E, D, q, pe, be;
-  const b = o.type === "schichtspeicher" || o.type === "warmwasserspeicher", x = o.type === "gebaude" || o.type === "wohnhaus", w = Bi(h, o.entityId || "");
-  if (x && o.type === "gebaude") return /* @__PURE__ */ u.jsx(zs, { device: o });
-  if (x && o.type === "wohnhaus") return /* @__PURE__ */ u.jsxs("g", { children: [
+  const p = o.type === "schichtspeicher" || o.type === "warmwasserspeicher", b = o.type === "gebaude" || o.type === "wohnhaus", w = Bi(h, o.entityId || "");
+  if (b && o.type === "gebaude") return /* @__PURE__ */ u.jsx(zs, { device: o });
+  if (b && o.type === "wohnhaus") return /* @__PURE__ */ u.jsxs("g", { children: [
     /* @__PURE__ */ u.jsx("svg", { x: "0", y: "0", width: o.width, height: Math.max(1, o.height - 29), viewBox: (R = o.houseImages) != null && R.day || (C = o.houseImages) != null && C.night ? "0 0 480 280" : "0 0 370 280", preserveAspectRatio: "xMidYMid meet", children: /* @__PURE__ */ u.jsx(zs, { device: { ...o, width: 370, height: 280 } }) }),
     m && /* @__PURE__ */ u.jsx("text", { x: o.width / 2, y: o.height - 8, textAnchor: "middle", fill: "#e2ecf2", fontSize: "14", fontWeight: "650", children: o.name })
   ] });
@@ -13175,7 +13186,7 @@ function qm({ device: o, states: h, index: y, hass: d, onOpenSensor: f, editing:
     ] });
   }
   return /* @__PURE__ */ u.jsxs("g", { children: [
-    o.artImage ? /* @__PURE__ */ u.jsx("svg", { x: "0", y: "0", width: o.width, height: Math.max(1, o.height - 29), viewBox: "0 0 140 115", preserveAspectRatio: "xMidYMid meet", overflow: "visible", children: /* @__PURE__ */ u.jsx("image", { href: o.artImage, x: "0", y: "0", width: "140", height: "115", preserveAspectRatio: "xMidYMid meet" }) }) : b ? /* @__PURE__ */ u.jsx(Zm, { device: o, states: h, index: y, hass: d, onOpenSensor: f }) : /* @__PURE__ */ u.jsx(
+    o.artImage ? /* @__PURE__ */ u.jsx("svg", { x: "0", y: "0", width: o.width, height: Math.max(1, o.height - 29), viewBox: "0 0 140 115", preserveAspectRatio: "xMidYMid meet", overflow: "visible", children: /* @__PURE__ */ u.jsx("image", { href: o.artImage, x: "0", y: "0", width: "140", height: "115", preserveAspectRatio: "xMidYMid meet" }) }) : p ? /* @__PURE__ */ u.jsx(Zm, { device: o, states: h, index: y, hass: d, onOpenSensor: f }) : /* @__PURE__ */ u.jsx(
       "svg",
       {
         x: "0",
@@ -13203,8 +13214,8 @@ function d1({
   onOpenSensor: d,
   onOpenDevice: f,
   editing: m = !1,
-  selectedDevice: b,
-  selectedLine: x,
+  selectedDevice: p,
+  selectedLine: b,
   onPickDevice: w,
   onPickPort: R,
   onConnectPorts: C,
@@ -13320,7 +13331,7 @@ function d1({
     z.stopPropagation();
     const X = _e(z);
     if (!X) return;
-    const Y = E && b === A.id;
+    const Y = E && p === A.id;
     ke.current = { type: Y ? "port-adjust" : "port", id: A.id, portId: G.id, start: X, origin: X }, Y || je({ from: Xa(A, G), to: X }), (V = at.current) == null || V.setPointerCapture(z.pointerId);
   }
   function ue(z, A) {
@@ -13410,25 +13421,25 @@ function d1({
         [...o.devices].sort((z, A) => (z.type === "gebaude" ? -1 : 0) - (A.type === "gebaude" ? -1 : 0)).map((z, A) => /* @__PURE__ */ u.jsxs("g", { transform: `translate(${z.x},${z.y})`, className: m ? "es-studio-object-edit" : "es-studio-object-view", opacity: z.visualOpacity ?? 1, onClick: (G) => {
           m || (G.stopPropagation(), f == null || f(z.id));
         }, children: [
-          /* @__PURE__ */ u.jsx("rect", { x: "-3", y: "-3", width: z.width + 6, height: z.height + 6, rx: "14", fill: "none", stroke: b === z.id ? "#e9c27a" : "transparent", strokeWidth: "2" }),
+          /* @__PURE__ */ u.jsx("rect", { x: "-3", y: "-3", width: z.width + 6, height: z.height + 6, rx: "14", fill: "none", stroke: p === z.id ? "#e9c27a" : "transparent", strokeWidth: "2" }),
           z.type !== "gebaude" && /* @__PURE__ */ u.jsx(s1, { width: z.width, height: z.height, style: z.visualStyle || "free" }),
           /* @__PURE__ */ u.jsx("g", { filter: z.visualShadow !== !1 ? "url(#es-object-shadow)" : void 0, children: /* @__PURE__ */ u.jsx(qm, { device: z, states: h, index: A, hass: y, editing: m, onOpenSensor: m ? void 0 : d }) }),
-          m && /* @__PURE__ */ u.jsx("rect", { x: "0", y: "0", width: z.width, height: z.type === "gebaude" ? 87 : z.height, rx: "12", fill: "transparent", style: { cursor: E && b === z.id ? "crosshair" : "grab" }, onPointerDown: (G) => {
-            E && b === z.id || ee(G, z.id, "device");
+          m && /* @__PURE__ */ u.jsx("rect", { x: "0", y: "0", width: z.width, height: z.type === "gebaude" ? 87 : z.height, rx: "12", fill: "transparent", style: { cursor: E && p === z.id ? "crosshair" : "grab" }, onPointerDown: (G) => {
+            E && p === z.id || ee(G, z.id, "device");
           }, onDoubleClick: (G) => {
-            if (!E || b !== z.id) return;
+            if (!E || p !== z.id) return;
             G.stopPropagation();
             const X = _e(G);
             X && (We == null || We(z.id, Math.round(ct((X.x - z.x) / z.width * 100, 0, 100)), Math.round(ct((X.y - z.y) / z.height * 100, 0, 100))));
           } }),
           m && z.ports.map((G) => {
             const X = Xa(z, G);
-            return /* @__PURE__ */ u.jsxs("g", { transform: `translate(${X.x - z.x},${X.y - z.y})`, className: "es-studio-port", style: { cursor: E && b === z.id ? "move" : "crosshair" }, onPointerDown: (Y) => L(Y, z, G), children: [
+            return /* @__PURE__ */ u.jsxs("g", { transform: `translate(${X.x - z.x},${X.y - z.y})`, className: "es-studio-port", style: { cursor: E && p === z.id ? "move" : "crosshair" }, onPointerDown: (Y) => L(Y, z, G), children: [
               /* @__PURE__ */ u.jsx("circle", { r: "11", fill: "transparent" }),
               /* @__PURE__ */ u.jsx("circle", { r: "6", fill: G.medium === "electric" ? "#e1ba72" : G.role === "return" ? "#58a1db" : "#e36c57", stroke: "#122232", strokeWidth: "2" })
             ] }, G.id);
           }),
-          m && b === z.id && /* @__PURE__ */ u.jsxs("g", { style: { cursor: "nwse-resize" }, onPointerDown: (G) => ee(G, z.id, "resize"), children: [
+          m && p === z.id && /* @__PURE__ */ u.jsxs("g", { style: { cursor: "nwse-resize" }, onPointerDown: (G) => ee(G, z.id, "resize"), children: [
             /* @__PURE__ */ u.jsx("rect", { x: z.width - 14, y: z.height - 14, width: "23", height: "23", rx: "4", fill: "#e4bd76", stroke: "#162636", strokeWidth: "2" }),
             /* @__PURE__ */ u.jsx("path", { d: `M${z.width - 9} ${z.height + 2}l11 -11 M${z.width - 2} ${z.height + 2}l4 -4`, stroke: "#162636", strokeWidth: "2" })
           ] })
@@ -13453,7 +13464,7 @@ function d1({
                 m && (me.stopPropagation(), q == null || q(z.id), pe == null || pe(z.id, Y.id));
               }, className: m ? "es-studio-sensor-edit" : "", children: /* @__PURE__ */ u.jsx(Vn, { entityId: Y.entityId, label: Y.label, display: Y.display, hass: y, onOpen: () => d == null ? void 0 : d({ entityId: Y.entityId, label: Y.label, display: Y.display }) }) }, Y.id);
             }),
-            m && x === z.id && z.waypoints.map((Y, V) => /* @__PURE__ */ u.jsx("rect", { x: Y.x - 7, y: Y.y - 7, width: "14", height: "14", rx: "3", fill: "#e9c27a", stroke: "#142233", strokeWidth: "2", style: { cursor: "move" }, onPointerDown: (me) => ee(me, z.id, "waypoint", V) }, V))
+            m && b === z.id && z.waypoints.map((Y, V) => /* @__PURE__ */ u.jsx("rect", { x: Y.x - 7, y: Y.y - 7, width: "14", height: "14", rx: "3", fill: "#e9c27a", stroke: "#142233", strokeWidth: "2", style: { cursor: "move" }, onPointerDown: (me) => ee(me, z.id, "waypoint", V) }, V))
           ] }, z.id);
         }),
         (o.freeLines || []).map((z) => /* @__PURE__ */ u.jsxs("g", { children: [
@@ -13515,7 +13526,7 @@ function d1({
   );
 }
 function Qm({ plant: o, device: h, hass: y, onClose: d, onSensor: f }) {
-  const m = ["schichtspeicher", "warmwasserspeicher"].includes(h.type), b = o.lines.filter((w) => w.fromId === h.id || w.toId === h.id), x = [...h.temperatures].filter((w) => Bi(y == null ? void 0 : y.states, w.entityId) !== null).sort((w, R) => w.height - R.height);
+  const m = ["schichtspeicher", "warmwasserspeicher"].includes(h.type), p = o.lines.filter((w) => w.fromId === h.id || w.toId === h.id), b = [...h.temperatures].filter((w) => Bi(y == null ? void 0 : y.states, w.entityId) !== null).sort((w, R) => w.height - R.height);
   return /* @__PURE__ */ u.jsxs("section", { className: "es-object-sheet", children: [
     /* @__PURE__ */ u.jsxs("header", { className: "es-object-head", children: [
       /* @__PURE__ */ u.jsxs("div", { children: [
@@ -13527,10 +13538,10 @@ function Qm({ plant: o, device: h, hass: y, onClose: d, onSensor: f }) {
     ] }),
     /* @__PURE__ */ u.jsxs("div", { className: "es-object-scroll", children: [
       /* @__PURE__ */ u.jsx("div", { className: "es-object-preview", children: m ? /* @__PURE__ */ u.jsxs("svg", { viewBox: "0 0 170 230", role: "img", "aria-label": "Temperaturspeicher", children: [
-        /* @__PURE__ */ u.jsx("defs", { children: /* @__PURE__ */ u.jsx("linearGradient", { id: "es-object-temp", x1: "0", x2: "0", y1: "0", y2: "1", children: x.length === 0 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
+        /* @__PURE__ */ u.jsx("defs", { children: /* @__PURE__ */ u.jsx("linearGradient", { id: "es-object-temp", x1: "0", x2: "0", y1: "0", y2: "1", children: b.length === 0 ? /* @__PURE__ */ u.jsxs(u.Fragment, { children: [
           /* @__PURE__ */ u.jsx("stop", { offset: "0", stopColor: "#566b7a" }),
           /* @__PURE__ */ u.jsx("stop", { offset: "1", stopColor: "#30485d" })
-        ] }) : x.map((w) => /* @__PURE__ */ u.jsx("stop", { offset: w.height + "%", stopColor: ya(Bi(y == null ? void 0 : y.states, w.entityId)) }, w.id)) }) }),
+        ] }) : b.map((w) => /* @__PURE__ */ u.jsx("stop", { offset: w.height + "%", stopColor: ya(Bi(y == null ? void 0 : y.states, w.entityId)) }, w.id)) }) }),
         /* @__PURE__ */ u.jsx("rect", { x: "44", y: "16", width: "82", height: "196", rx: "26", fill: "#758b9a", stroke: "#b3c2cd", strokeWidth: "2" }),
         /* @__PURE__ */ u.jsx("rect", { x: "51", y: "20", width: "68", height: "184", rx: "21", fill: "url(#es-object-temp)" }),
         /* @__PURE__ */ u.jsx("ellipse", { cx: "85", cy: "17", rx: "41", ry: "12", fill: "#a2b3be" }),
@@ -13579,11 +13590,11 @@ function Qm({ plant: o, device: h, hass: y, onClose: d, onSensor: f }) {
       /* @__PURE__ */ u.jsxs("h3", { children: [
         /* @__PURE__ */ u.jsx(Jp, { size: 16 }),
         " Verbindungen (",
-        b.length,
+        p.length,
         ")"
       ] }),
-      b.length === 0 && /* @__PURE__ */ u.jsx("p", { className: "es-object-note", children: "Noch keine Verbindungen" }),
-      b.map((w) => {
+      p.length === 0 && /* @__PURE__ */ u.jsx("p", { className: "es-object-note", children: "Noch keine Verbindungen" }),
+      p.map((w) => {
         const R = o.devices.find((C) => C.id === (w.fromId === h.id ? w.toId : w.fromId));
         return /* @__PURE__ */ u.jsxs("div", { className: "es-object-stat", children: [
           /* @__PURE__ */ u.jsx("span", { children: w.medium === "electric" ? "Strom" : w.role === "return" ? "Rücklauf" : "Vorlauf" }),
@@ -13600,7 +13611,7 @@ const Es = (o, h) => {
   return y && !["unknown", "unavailable"].includes(y.state) ? y.state + ((d = y.attributes) != null && d.unit_of_measurement ? " " + y.attributes.unit_of_measurement : "") : "—";
 }, Xm = (o) => o === "wohnhaus" ? vm : ["pv_anlage", "wechselrichter"].includes(o) ? Em : o === "batteriespeicher" ? xm : ["schichtspeicher", "warmwasserspeicher"].includes(o) ? n1 : mc, Km = ["wohnhaus", "pv_anlage", "stromnetz", "batteriespeicher", "schichtspeicher", "warmwasserspeicher", "waermepumpe", "wallbox", "pelletheizung", "holzvergaser"];
 function f1({ d: o, title: h, states: y, onSelect: d }) {
-  const f = Xm(o.type), m = o.temperatures.find((b) => b.entityId);
+  const f = Xm(o.type), m = o.temperatures.find((p) => p.entityId);
   return /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => d(o.id), className: "es-flow-sidebar-item", children: [
     /* @__PURE__ */ u.jsx("span", { className: "es-flow-sidebar-icon", children: /* @__PURE__ */ u.jsx(f, { size: 16 }) }),
     /* @__PURE__ */ u.jsxs("span", { className: "es-flow-sidebar-item-title", children: [
@@ -13612,8 +13623,8 @@ function f1({ d: o, title: h, states: y, onSelect: d }) {
 }
 function Jm({ w: o, plant: h, states: y, onSelect: d, onSensor: f, time: m }) {
   if (o.enabled === !1) return null;
-  const b = h.devices.find((x) => x.id === o.deviceId);
-  return o.kind === "device" && b ? /* @__PURE__ */ u.jsx(f1, { d: b, title: o.title || b.name, states: y, onSelect: d }) : o.kind === "clock" ? /* @__PURE__ */ u.jsxs("div", { className: "es-flow-sidebar-time", children: [
+  const p = h.devices.find((b) => b.id === o.deviceId);
+  return o.kind === "device" && p ? /* @__PURE__ */ u.jsx(f1, { d: p, title: o.title || p.name, states: y, onSelect: d }) : o.kind === "clock" ? /* @__PURE__ */ u.jsxs("div", { className: "es-flow-sidebar-time", children: [
     /* @__PURE__ */ u.jsx(i1, { size: 15 }),
     /* @__PURE__ */ u.jsx("span", { children: o.title || "Uhrzeit" }),
     /* @__PURE__ */ u.jsx("strong", { children: m })
@@ -13634,13 +13645,13 @@ function Jm({ w: o, plant: h, states: y, onSelect: d, onSensor: f, time: m }) {
 }
 function Wm({ plant: o, states: h, onSelect: y, onSensor: d, onClose: f }) {
   var E;
-  const [m, b] = He.useState(() => (/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+  const [m, p] = He.useState(() => (/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
   He.useEffect(() => {
-    const D = window.setInterval(() => b((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })), 3e4);
+    const D = window.setInterval(() => p((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })), 3e4);
     return () => window.clearInterval(D);
   }, []);
-  const x = o.sidebar, w = o.devices.filter((D) => Km.includes(D.type)), R = o.devices.filter((D) => D.type === "wohnhaus"), C = (x == null ? void 0 : x.showAuto) !== !1;
-  return /* @__PURE__ */ u.jsxs("aside", { className: "es-flow-sidebar", style: { width: (x == null ? void 0 : x.width) || 205 }, children: [
+  const b = o.sidebar, w = o.devices.filter((D) => Km.includes(D.type)), R = o.devices.filter((D) => D.type === "wohnhaus"), C = (b == null ? void 0 : b.showAuto) !== !1;
+  return /* @__PURE__ */ u.jsxs("aside", { className: "es-flow-sidebar", style: { width: (b == null ? void 0 : b.width) || 205 }, children: [
     /* @__PURE__ */ u.jsxs("div", { className: "es-flow-sidebar-head", children: [
       /* @__PURE__ */ u.jsxs("span", { children: [
         /* @__PURE__ */ u.jsx(jm, { size: 15 }),
@@ -13649,10 +13660,10 @@ function Wm({ plant: o, states: h, onSelect: y, onSensor: d, onClose: f }) {
       /* @__PURE__ */ u.jsx("button", { type: "button", onClick: f, "aria-label": "Seitenleiste schließen", children: /* @__PURE__ */ u.jsx(bm, { size: 17 }) })
     ] }),
     /* @__PURE__ */ u.jsx("p", { className: "es-flow-sidebar-subtitle", children: "Systeme & Livewerte" }),
-    C && w.length === 0 && !((E = x == null ? void 0 : x.widgets) != null && E.length) && /* @__PURE__ */ u.jsx("div", { className: "es-flow-sidebar-empty", children: "Füge links im Editor ein Haus oder ein Energiegerät hinzu." }),
+    C && w.length === 0 && !((E = b == null ? void 0 : b.widgets) != null && E.length) && /* @__PURE__ */ u.jsx("div", { className: "es-flow-sidebar-empty", children: "Füge links im Editor ein Haus oder ein Energiegerät hinzu." }),
     /* @__PURE__ */ u.jsxs("div", { className: "es-flow-sidebar-list", children: [
       C && w.map((D) => /* @__PURE__ */ u.jsx(f1, { d: D, states: h, onSelect: y }, D.id)),
-      ((x == null ? void 0 : x.widgets) || []).map((D) => /* @__PURE__ */ u.jsx(Jm, { w: D, plant: o, states: h, onSelect: y, onSensor: d, time: m }, D.id))
+      ((b == null ? void 0 : b.widgets) || []).map((D) => /* @__PURE__ */ u.jsx(Jm, { w: D, plant: o, states: h, onSelect: y, onSensor: d, time: m }, D.id))
     ] }),
     C && R.some((D) => (D.houseAddons || []).some((q) => q.enabled !== !1 && q.kind !== "pv")) && /* @__PURE__ */ u.jsxs("div", { className: "es-flow-sidebar-block", children: [
       /* @__PURE__ */ u.jsx("h4", { children: "Gebäude" }),
@@ -13717,23 +13728,23 @@ function Pm({ onClose: o, onAdd: h }) {
     ] }),
     /* @__PURE__ */ u.jsxs("div", { className: "studio-gallery-appearance", children: [
       /* @__PURE__ */ u.jsx("span", { children: "Vorschau aller Grafiken:" }),
-      /* @__PURE__ */ u.jsx("div", { className: "studio-gallery-choices", children: [["free", "Freigestellt"], ["platform", "3D-Sockel"], ["frame", "Rahmen"]].map(([b, x]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: y === b ? "active" : "", onClick: () => d(b), children: x }, b)) }),
+      /* @__PURE__ */ u.jsx("div", { className: "studio-gallery-choices", children: [["free", "Freigestellt"], ["platform", "3D-Sockel"], ["frame", "Rahmen"]].map(([p, b]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: y === p ? "active" : "", onClick: () => d(p), children: b }, p)) }),
       /* @__PURE__ */ u.jsxs("label", { children: [
         "Deckkraft ",
         /* @__PURE__ */ u.jsxs("strong", { children: [
           Math.round(f * 100),
           " %"
         ] }),
-        /* @__PURE__ */ u.jsx("input", { type: "range", min: "10", max: "100", step: "5", value: Math.round(f * 100), onChange: (b) => m(Number(b.target.value) / 100) })
+        /* @__PURE__ */ u.jsx("input", { type: "range", min: "10", max: "100", step: "5", value: Math.round(f * 100), onChange: (p) => m(Number(p.target.value) / 100) })
       ] })
     ] }),
-    /* @__PURE__ */ u.jsx("div", { className: "studio-graphics-scroll", children: Im.map((b) => /* @__PURE__ */ u.jsxs("section", { className: "studio-graphics-section", children: [
-      /* @__PURE__ */ u.jsx("h3", { children: b.name }),
-      /* @__PURE__ */ u.jsx("div", { className: "studio-graphics-grid", children: b.ids.map((x) => {
-        const w = Zl.find((R) => R.id === x);
-        return w ? /* @__PURE__ */ u.jsx(Fm, { template: w, onAdd: h, style: y, opacity: f }, x) : null;
+    /* @__PURE__ */ u.jsx("div", { className: "studio-graphics-scroll", children: Im.map((p) => /* @__PURE__ */ u.jsxs("section", { className: "studio-graphics-section", children: [
+      /* @__PURE__ */ u.jsx("h3", { children: p.name }),
+      /* @__PURE__ */ u.jsx("div", { className: "studio-graphics-grid", children: p.ids.map((b) => {
+        const w = Zl.find((R) => R.id === b);
+        return w ? /* @__PURE__ */ u.jsx(Fm, { template: w, onAdd: h, style: y, opacity: f }, b) : null;
       }) })
-    ] }, b.name)) })
+    ] }, p.name)) })
   ] });
 }
 const Qa = () => {
@@ -13743,9 +13754,9 @@ const Qa = () => {
 function e1({ value: o, min: h, max: y, onCommit: d }) {
   const [f, m] = He.useState(String(Math.round(o)));
   He.useEffect(() => m(String(Math.round(o))), [o]);
-  const b = () => {
-    const x = Number(f);
-    Number.isFinite(x) ? d(Math.max(h, Math.min(y, x))) : m(String(Math.round(o)));
+  const p = () => {
+    const b = Number(f);
+    Number.isFinite(b) ? d(Math.max(h, Math.min(y, b))) : m(String(Math.round(o)));
   };
   return /* @__PURE__ */ u.jsx(
     "input",
@@ -13754,38 +13765,38 @@ function e1({ value: o, min: h, max: y, onCommit: d }) {
       min: h,
       max: y,
       value: f,
-      onChange: (x) => m(x.target.value),
-      onBlur: b,
-      onKeyDown: (x) => {
-        x.key === "Enter" && x.currentTarget.blur();
+      onChange: (b) => m(b.target.value),
+      onBlur: p,
+      onKeyDown: (b) => {
+        b.key === "Enter" && b.currentTarget.blur();
       }
     }
   );
 }
 function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
   var Qn, Mt, Xn, qi, Qi, ja, Kn, Xi, Jn, Wn, Ql;
-  const [m, b] = Ce.useState(() => structuredClone(o)), [x, w] = Ce.useState(null), [R, C] = Ce.useState(null), [E, D] = Ce.useState(null), [q, pe] = Ce.useState(!1), [be, P] = Ce.useState([]), [de, ve] = Ce.useState(!1), [Le, Ze] = Ce.useState(!1), [Je, Ae] = Ce.useState(null), [se, re] = Ce.useState(null), [We, ae] = Ce.useState("all"), [Me, Ie] = Ce.useState(""), [et, at] = Ce.useState(!1), [ke, Q] = Ce.useState(!1), [ne, I] = Ce.useState("Objekte und Anschlüsse auswählen. Änderungen wirken erst nach dem Speichern."), [Te, je] = Ce.useState(!0), [At, _e] = Ce.useState(!0), [Jt, S] = Ce.useState(!1), [B, ee] = Ce.useState(!1), te = Ce.useMemo(() => Object.entries(h || {}).filter(([r]) => r.startsWith("sensor.") || r.startsWith("binary_sensor.") || r.startsWith("switch.") || r.startsWith("number.")).slice(0, 2e3), [h]), ye = Ce.useMemo(() => Zl.filter((r) => (We === "all" || rc(r.id, r.kind) === We) && r.label.toLowerCase().includes(Me.toLowerCase())), [We, Me]), L = m.devices.find((r) => r.id === x), ue = m.lines.find((r) => r.id === R), J = (m.freeLines || []).find((r) => r.id === E), W = (r) => {
-    b((g) => r(g)), at(!0);
+  const [m, p] = Ce.useState(() => structuredClone(o)), [b, w] = Ce.useState(null), [R, C] = Ce.useState(null), [E, D] = Ce.useState(null), [q, pe] = Ce.useState(!1), [be, P] = Ce.useState([]), [de, ve] = Ce.useState(!1), [Le, Ze] = Ce.useState(!1), [Je, Ae] = Ce.useState(null), [se, re] = Ce.useState(null), [We, ae] = Ce.useState("all"), [Me, Ie] = Ce.useState(""), [et, at] = Ce.useState(!1), [ke, Q] = Ce.useState(!1), [ne, I] = Ce.useState("Objekte und Anschlüsse auswählen. Änderungen wirken erst nach dem Speichern."), [Te, je] = Ce.useState(!0), [At, _e] = Ce.useState(!0), [Jt, S] = Ce.useState(!1), [B, ee] = Ce.useState(!1), te = Ce.useMemo(() => Object.entries(h || {}).filter(([r]) => r.startsWith("sensor.") || r.startsWith("binary_sensor.") || r.startsWith("switch.") || r.startsWith("number.")).slice(0, 2e3), [h]), ye = Ce.useMemo(() => Zl.filter((r) => (We === "all" || rc(r.id, r.kind) === We) && r.label.toLowerCase().includes(Me.toLowerCase())), [We, Me]), L = m.devices.find((r) => r.id === b), ue = m.lines.find((r) => r.id === R), J = (m.freeLines || []).find((r) => r.id === E), W = (r) => {
+    p((x) => r(x)), at(!0);
   }, z = (r) => {
-    x && W((g) => ({ ...g, devices: g.devices.map((j) => j.id === x ? { ...j, ...r } : j) }));
+    b && W((x) => ({ ...x, devices: x.devices.map((j) => j.id === b ? { ...j, ...r } : j) }));
   }, A = (r) => {
-    R && W((g) => ({ ...g, lines: g.lines.map((j) => j.id === R ? { ...j, ...r } : j) }));
+    R && W((x) => ({ ...x, lines: x.lines.map((j) => j.id === R ? { ...j, ...r } : j) }));
   }, G = (r) => {
-    E && W((g) => ({ ...g, freeLines: (g.freeLines || []).map((j) => j.id === E ? { ...j, ...r } : j) }));
-  }, X = (r) => W((g) => {
+    E && W((x) => ({ ...x, freeLines: (x.freeLines || []).map((j) => j.id === E ? { ...j, ...r } : j) }));
+  }, X = (r) => W((x) => {
     var j, Z, ie;
-    return { ...g, sidebar: { width: ((j = g.sidebar) == null ? void 0 : j.width) || 205, widgets: ((Z = g.sidebar) == null ? void 0 : Z.widgets) || [], showAuto: ((ie = g.sidebar) == null ? void 0 : ie.showAuto) ?? !0, ...r } };
-  }), Y = (r, g) => {
+    return { ...x, sidebar: { width: ((j = x.sidebar) == null ? void 0 : j.width) || 205, widgets: ((Z = x.sidebar) == null ? void 0 : Z.widgets) || [], showAuto: ((ie = x.sidebar) == null ? void 0 : ie.showAuto) ?? !0, ...r } };
+  }), Y = (r, x) => {
     var j;
-    return X({ widgets: (((j = m.sidebar) == null ? void 0 : j.widgets) || []).map((Z) => Z.id === r ? { ...Z, ...g } : Z) });
-  }, V = async (r, g) => {
+    return X({ widgets: (((j = m.sidebar) == null ? void 0 : j.widgets) || []).map((Z) => Z.id === r ? { ...Z, ...x } : Z) });
+  }, V = async (r, x) => {
     if (!(!L || L.type !== "wohnhaus")) {
-      if (!g.type.startsWith("image/")) {
+      if (!x.type.startsWith("image/")) {
         I("Bitte ein Bild (JPEG, PNG oder WebP) auswählen.");
         return;
       }
       try {
-        const j = URL.createObjectURL(g), Z = new Image();
+        const j = URL.createObjectURL(x), Z = new Image();
         try {
           Z.src = j, await Z.decode();
         } finally {
@@ -13805,7 +13816,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
     }
   }, me = async (r) => {
     if (!L) return;
-    const g = L.id;
+    const x = L.id;
     if (!["image/png", "image/webp", "image/jpeg"].includes(r.type)) {
       I("Bitte ein PNG, WebP oder JPG verwenden. Transparenz bleibt bei PNG/WebP erhalten.");
       return;
@@ -13816,26 +13827,26 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
         ge.onerror = () => ie(Error("Lesefehler")), ge.onload = () => Z(String(ge.result || "")), ge.readAsDataURL(r);
       });
       if (j.length > 18e5) throw Error("Maximal 1,3 MB. Bitte als komprimiertes WebP speichern.");
-      W((Z) => ({ ...Z, devices: Z.devices.map((ie) => ie.id === g ? { ...ie, artImage: j } : ie) })), I("3D-Objektbild übernommen. Transparenz und Perspektive bleiben erhalten. Bitte speichern.");
+      W((Z) => ({ ...Z, devices: Z.devices.map((ie) => ie.id === x ? { ...ie, artImage: j } : ie) })), I("3D-Objektbild übernommen. Transparenz und Perspektive bleiben erhalten. Bitte speichern.");
     } catch (j) {
       I("Objektbild konnte nicht übernommen werden: " + (j instanceof Error ? j.message : "Dateifehler"));
     }
-  }, De = (r, g) => {
+  }, De = (r, x) => {
     if (!L) return;
-    const j = L.ports.map((Z) => Z.id === r ? { ...Z, ...g } : Z);
+    const j = L.ports.map((Z) => Z.id === r ? { ...Z, ...x } : Z);
     z({ ports: j });
-  }, nt = (r, g) => {
-    L && z({ temperatures: L.temperatures.map((j) => j.id === r ? { ...j, ...g } : j) });
+  }, nt = (r, x) => {
+    L && z({ temperatures: L.temperatures.map((j) => j.id === r ? { ...j, ...x } : j) });
   }, Ml = (r) => {
-    const g = m.devices.length, j = m.devices.find((ge) => ge.id === x && ge.type === "gebaude"), Z = r !== "gebaude" && r !== "wohnhaus" ? j : void 0, ie = r1(r, Z ? Z.x + 70 : 55 + g % 5 * 170, Z ? Z.y + 95 : 65 + Math.floor(g / 5) % 3 * 160);
+    const x = m.devices.length, j = m.devices.find((ge) => ge.id === b && ge.type === "gebaude"), Z = r !== "gebaude" && r !== "wohnhaus" ? j : void 0, ie = r1(r, Z ? Z.x + 70 : 55 + x % 5 * 170, Z ? Z.y + 95 : 65 + Math.floor(x / 5) % 3 * 160);
     Z && (ie.parentId = Z.id), W((ge) => ({ ...ge, devices: [...ge.devices, ie] })), w(ie.id), C(null), D(null), ve(!1), _e(!0), I("Komponente hinzugefügt. Ziehe sie an den gewünschten Platz.");
-  }, Tl = (r, g) => {
+  }, Tl = (r, x) => {
     if (!se) {
-      re({ device: r, port: g }), I("Verbindung begonnen: Jetzt den passenden Anschluss des Zielobjekts anklicken.");
+      re({ device: r, port: x }), I("Verbindung begonnen: Jetzt den passenden Anschluss des Zielobjekts anklicken.");
       return;
     }
     try {
-      const j = $p(m, se.device, se.port, r, g);
+      const j = $p(m, se.device, se.port, r, x);
       W((Z) => ({ ...Z, lines: [...Z.lines, j] })), C(j.id), D(null), w(null), ve(!1), I("Neue eigenständige Leitung angelegt. Dicke, Sensoren und Wegpunkte rechts bearbeiten.");
     } catch (j) {
       I(j instanceof Error ? j.message : "Verbindung nicht möglich");
@@ -13851,34 +13862,34 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
       Q(!1);
     }
   }, fl = () => {
-    L ? (W((r) => ({ ...r, lines: r.lines.filter((g) => g.fromId !== L.id && g.toId !== L.id), devices: r.devices.filter((g) => g.id !== L.id).map((g) => g.parentId === L.id ? { ...g, parentId: void 0 } : g) })), w(null)) : ue ? (W((r) => ({ ...r, lines: r.lines.filter((g) => g.id !== ue.id) })), C(null)) : J && (W((r) => ({ ...r, freeLines: (r.freeLines || []).filter((g) => g.id !== J.id) })), D(null));
+    L ? (W((r) => ({ ...r, lines: r.lines.filter((x) => x.fromId !== L.id && x.toId !== L.id), devices: r.devices.filter((x) => x.id !== L.id).map((x) => x.parentId === L.id ? { ...x, parentId: void 0 } : x) })), w(null)) : ue ? (W((r) => ({ ...r, lines: r.lines.filter((x) => x.id !== ue.id) })), C(null)) : J && (W((r) => ({ ...r, freeLines: (r.freeLines || []).filter((x) => x.id !== J.id) })), D(null));
   }, ql = () => {
-    const r = new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }), g = URL.createObjectURL(r), j = document.createElement("a");
-    j.href = g, j.download = "energy-studio-anlage.json", j.click(), setTimeout(() => URL.revokeObjectURL(g), 2e3);
+    const r = new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }), x = URL.createObjectURL(r), j = document.createElement("a");
+    j.href = x, j.download = "energy-studio-anlage.json", j.click(), setTimeout(() => URL.revokeObjectURL(x), 2e3);
   }, va = async (r) => {
     var j;
-    const g = (j = r.currentTarget.files) == null ? void 0 : j[0];
-    if (g) {
+    const x = (j = r.currentTarget.files) == null ? void 0 : j[0];
+    if (x) {
       try {
-        const Z = Zn(JSON.parse(await g.text()));
-        b(Z), at(!0), w(null), C(null), re(null), I("JSON importiert. Jetzt speichern, um es zu übernehmen.");
+        const Z = Zn(JSON.parse(await x.text()));
+        p(Z), at(!0), w(null), C(null), re(null), I("JSON importiert. Jetzt speichern, um es zu übernehmen.");
       } catch (Z) {
         I(Z instanceof Error ? Z.message : "Ungültige JSON-Datei");
       }
       r.currentTarget.value = "";
     }
-  }, ft = (r, g) => {
-    ue && A({ sensors: ue.sensors.map((j) => j.id === r ? { ...j, ...g } : j) });
+  }, ft = (r, x) => {
+    ue && A({ sensors: ue.sensors.map((j) => j.id === r ? { ...j, ...x } : j) });
   }, Et = () => {
-    var g;
+    var x;
     if (!L) return;
-    const r = ((g = Zl.find((j) => j.id === L.type)) == null ? void 0 : g.kind) === "electric" ? "electric" : "thermal";
+    const r = ((x = Zl.find((j) => j.id === L.type)) == null ? void 0 : x.kind) === "electric" ? "electric" : "thermal";
     z({ ports: [...L.ports, { id: Qa(), label: "Neuer Anschluss", medium: r, role: "neutral", side: "right", height: 50, x: 50, y: 50 }] });
   }, Gi = (r) => {
-    L && (z({ ports: L.ports.filter((g) => g.id !== r) }), W((g) => ({ ...g, lines: g.lines.filter((j) => !(j.fromId === L.id && j.fromPort === r) && !(j.toId === L.id && j.toPort === r)) })));
-  }, Yi = (r, g, j, Z) => {
+    L && (z({ ports: L.ports.filter((x) => x.id !== r) }), W((x) => ({ ...x, lines: x.lines.filter((j) => !(j.fromId === L.id && j.fromPort === r) && !(j.toId === L.id && j.toPort === r)) })));
+  }, Yi = (r, x, j, Z) => {
     try {
-      const ie = $p(m, r, g, j, Z);
+      const ie = $p(m, r, x, j, Z);
       W((ge) => ({ ...ge, lines: [...ge.lines, ie] })), C(ie.id), w(null), re(null), _e(!0), I("Verbindung erstellt");
     } catch (ie) {
       I(ie instanceof Error ? ie.message : "Verbindung nicht möglich");
@@ -13889,7 +13900,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
     pe(!1), P([]), D(r), C(null), w(null), ve(!1), _e(!0);
   }, Ka = (r) => {
     if (r.length < 2) return;
-    const g = r.slice(0, 40).map((Z) => ({ x: Math.round(Z.x), y: Math.round(Z.y) })), j = { id: Qa(), name: "Neonleitung", color: "#6ad9ff", width: 3, glow: !0, points: g };
+    const x = r.slice(0, 40).map((Z) => ({ x: Math.round(Z.x), y: Math.round(Z.y) })), j = { id: Qa(), name: "Neonleitung", color: "#6ad9ff", width: 3, glow: !0, points: x };
     W((Z) => ({ ...Z, freeLines: [...Z.freeLines || [], j] })), D(j.id), C(null), w(null), pe(!1), P([]), _e(!0), I("Neonleitung direkt im Hausbild gezeichnet. Farbe und Stärke rechts einstellen. Danach Speichern.");
   }, Vi = () => {
     if (be.length < 2) {
@@ -13933,7 +13944,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
         } })
       ] }),
       /* @__PURE__ */ u.jsx("button", { title: "Neue leere Anlage", type: "button", onClick: () => {
-        window.confirm("Arbeitsfläche vollständig leeren? Bestehende Objekte und Leitungen werden entfernt. Erst nach Speichern dauerhaft.") && (b({ schema: 2, name: m.name, devices: [], lines: [] }), at(!0), w(null), C(null), re(null), I("Leere Anlage"));
+        window.confirm("Arbeitsfläche vollständig leeren? Bestehende Objekte und Leitungen werden entfernt. Erst nach Speichern dauerhaft.") && (p({ schema: 2, name: m.name, devices: [], lines: [] }), at(!0), w(null), C(null), re(null), I("Leere Anlage"));
       }, children: "Neu" }),
       /* @__PURE__ */ u.jsx("button", { className: "studio-save", type: "button", onClick: il, disabled: !et && !f || ke, children: ke ? "Speichere …" : "Speichern" }),
       /* @__PURE__ */ u.jsx("button", { className: "studio-close", type: "button", onClick: d, children: "Schließen" })
@@ -13947,10 +13958,10 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
           /* @__PURE__ */ u.jsx("span", { className: "studio-palette-count", children: ye.length })
         ] }),
         /* @__PURE__ */ u.jsx("input", { className: "studio-search", placeholder: "⌕  Suchen …", value: Me, onChange: (r) => Ie(r.target.value) }),
-        /* @__PURE__ */ u.jsx("div", { className: "studio-category-nav", children: Object.entries(oc).map(([r, g]) => /* @__PURE__ */ u.jsxs("button", { type: "button", className: We === r ? "active" : "", onClick: () => ae(r), children: [
+        /* @__PURE__ */ u.jsx("div", { className: "studio-category-nav", children: Object.entries(oc).map(([r, x]) => /* @__PURE__ */ u.jsxs("button", { type: "button", className: We === r ? "active" : "", onClick: () => ae(r), children: [
           r === "all" ? "▦" : cc[r],
           " ",
-          /* @__PURE__ */ u.jsx("span", { children: g })
+          /* @__PURE__ */ u.jsx("span", { children: x })
         ] }, r)) }),
         /* @__PURE__ */ u.jsx("div", { className: "studio-catalog", children: (We === "all" && !Me ? Object.keys(oc).filter((r) => r !== "all") : ["results"]).map((r) => /* @__PURE__ */ u.jsxs("section", { className: "studio-catalog-section", children: [
           r !== "results" && /* @__PURE__ */ u.jsxs("h4", { children: [
@@ -13958,11 +13969,11 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             " ",
             oc[r]
           ] }),
-          /* @__PURE__ */ u.jsx("div", { className: "studio-catalog-items", children: ye.filter((g) => r === "results" || rc(g.id, g.kind) === r).map((g) => /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => Ml(g.id), children: [
-            /* @__PURE__ */ u.jsx("span", { className: "studio-item-symbol", children: cc[rc(g.id, g.kind)] }),
-            /* @__PURE__ */ u.jsx("span", { children: g.label }),
+          /* @__PURE__ */ u.jsx("div", { className: "studio-catalog-items", children: ye.filter((x) => r === "results" || rc(x.id, x.kind) === r).map((x) => /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => Ml(x.id), children: [
+            /* @__PURE__ */ u.jsx("span", { className: "studio-item-symbol", children: cc[rc(x.id, x.kind)] }),
+            /* @__PURE__ */ u.jsx("span", { children: x.label }),
             /* @__PURE__ */ u.jsx("span", { className: "studio-item-add", children: "＋" })
-          ] }, g.id)) })
+          ] }, x.id)) })
         ] }, r)) })
       ] }),
       /* @__PURE__ */ u.jsxs("main", { className: "studio-workspace", children: [
@@ -13972,17 +13983,17 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             "HA-Zoom ",
             (m.canvasZoom ?? 1).toFixed(1),
             "×",
-            /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "2.5", step: ".1", value: m.canvasZoom ?? 1, onChange: (r) => W((g) => ({ ...g, canvasZoom: Number(r.target.value) })) })
+            /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "2.5", step: ".1", value: m.canvasZoom ?? 1, onChange: (r) => W((x) => ({ ...x, canvasZoom: Number(r.target.value) })) })
           ] }),
           /* @__PURE__ */ u.jsx("span", { children: q ? "Zeichnen: klicken = Eckpunkt · Maus ziehen = Freihand" : se ? "● Zielanschluss wählen" : "Objekte · Neonleitungen · Sensoren ziehen" }),
           /* @__PURE__ */ u.jsxs("div", { className: "studio-view-shift", children: [
             /* @__PURE__ */ u.jsxs("label", { children: [
               "Bild X ",
-              /* @__PURE__ */ u.jsx("input", { type: "number", step: "10", value: m.canvasShiftX ?? 0, onChange: (r) => W((g) => ({ ...g, canvasShiftX: Number(r.target.value) || 0 })) })
+              /* @__PURE__ */ u.jsx("input", { type: "number", step: "10", value: m.canvasShiftX ?? 0, onChange: (r) => W((x) => ({ ...x, canvasShiftX: Number(r.target.value) || 0 })) })
             ] }),
             /* @__PURE__ */ u.jsxs("label", { children: [
               "Bild Y ",
-              /* @__PURE__ */ u.jsx("input", { type: "number", step: "10", value: m.canvasShiftY ?? 0, onChange: (r) => W((g) => ({ ...g, canvasShiftY: Number(r.target.value) || 0 })) })
+              /* @__PURE__ */ u.jsx("input", { type: "number", step: "10", value: m.canvasShiftY ?? 0, onChange: (r) => W((x) => ({ ...x, canvasShiftY: Number(r.target.value) || 0 })) })
             ] })
           ] }),
           se && /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => {
@@ -13995,42 +14006,42 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             plant: m,
             states: h,
             editing: !0,
-            selectedDevice: x,
+            selectedDevice: b,
             selectedLine: R,
             selectedFreeLine: E,
             drawing: q,
             drawingPoints: be,
-            onDrawPoint: (r) => P((g) => g.length < 40 ? [...g, r] : g),
+            onDrawPoint: (r) => P((x) => x.length < 40 ? [...x, r] : x),
             onDrawStroke: (r) => Ka(r),
             onPickFreeLine: qn,
-            onMoveFreePoint: (r, g, j) => W((Z) => ({ ...Z, freeLines: (Z.freeLines || []).map((ie) => ie.id === r ? { ...ie, points: ie.points.map((ge, Fe) => Fe === g ? j : ge) } : ie) })),
-            onPickHouseAddon: (r, g) => {
-              w(r), Ae(g), ve(!1), _e(!0);
+            onMoveFreePoint: (r, x, j) => W((Z) => ({ ...Z, freeLines: (Z.freeLines || []).map((ie) => ie.id === r ? { ...ie, points: ie.points.map((ge, Fe) => Fe === x ? j : ge) } : ie) })),
+            onPickHouseAddon: (r, x) => {
+              w(r), Ae(x), ve(!1), _e(!0);
             },
-            onMoveHouseAddon: (r, g, j, Z) => W((ie) => ({ ...ie, devices: ie.devices.map((ge) => ge.id === r ? { ...ge, houseAddons: (ge.houseAddons || []).map((Fe) => Fe.id === g ? { ...Fe, x: j, y: Z } : Fe) } : ge) })),
+            onMoveHouseAddon: (r, x, j, Z) => W((ie) => ({ ...ie, devices: ie.devices.map((ge) => ge.id === r ? { ...ge, houseAddons: (ge.houseAddons || []).map((Fe) => Fe.id === x ? { ...Fe, x: j, y: Z } : Fe) } : ge) })),
             onPickDevice: Ts,
             onPickLine: Ms,
             onPickPort: Tl,
             onConnectPorts: Yi,
-            portEditing: B && !!x,
-            onMovePort: (r, g, j, Z) => W((ie) => ({ ...ie, devices: ie.devices.map((ge) => ge.id === r ? { ...ge, ports: ge.ports.map((Fe) => Fe.id === g ? { ...Fe, x: j, y: Z } : Fe) } : ge) })),
-            onAddPortAt: (r, g, j) => W((Z) => ({ ...Z, devices: Z.devices.map((ie) => {
+            portEditing: B && !!b,
+            onMovePort: (r, x, j, Z) => W((ie) => ({ ...ie, devices: ie.devices.map((ge) => ge.id === r ? { ...ge, ports: ge.ports.map((Fe) => Fe.id === x ? { ...Fe, x: j, y: Z } : Fe) } : ge) })),
+            onAddPortAt: (r, x, j) => W((Z) => ({ ...Z, devices: Z.devices.map((ie) => {
               var ge;
-              return ie.id === r ? { ...ie, ports: [...ie.ports, { id: Qa(), label: "Bildanschluss", medium: ((ge = Zl.find((Fe) => Fe.id === ie.type)) == null ? void 0 : ge.kind) === "electric" ? "electric" : "thermal", role: "neutral", side: "left", height: 50, x: g, y: j }] } : ie;
+              return ie.id === r ? { ...ie, ports: [...ie.ports, { id: Qa(), label: "Bildanschluss", medium: ((ge = Zl.find((Fe) => Fe.id === ie.type)) == null ? void 0 : ge.kind) === "electric" ? "electric" : "thermal", role: "neutral", side: "left", height: 50, x, y: j }] } : ie;
             }) })),
-            onPickLineSensor: (r, g) => {
+            onPickLineSensor: (r, x) => {
               C(r), _e(!0);
             },
-            onMoveDevice: (r, g, j) => W((Z) => {
+            onMoveDevice: (r, x, j) => W((Z) => {
               const ie = Z.devices.find((xt) => xt.id === r);
               if (!ie) return Z;
-              const ge = g - ie.x, Fe = j - ie.y;
-              return { ...Z, devices: Z.devices.map((xt) => xt.id === r ? { ...xt, x: g, y: j } : ie.type === "gebaude" && xt.parentId === r ? { ...xt, x: xt.x + ge, y: xt.y + Fe } : xt) };
+              const ge = x - ie.x, Fe = j - ie.y;
+              return { ...Z, devices: Z.devices.map((xt) => xt.id === r ? { ...xt, x, y: j } : ie.type === "gebaude" && xt.parentId === r ? { ...xt, x: xt.x + ge, y: xt.y + Fe } : xt) };
             }),
-            onAssignParent: (r, g) => W((j) => ({ ...j, devices: j.devices.map((Z) => Z.id === r ? { ...Z, parentId: g } : Z) })),
-            onResizeDevice: (r, g, j) => W((Z) => ({ ...Z, devices: Z.devices.map((ie) => ie.id === r ? { ...ie, width: g, height: j } : ie) })),
-            onMoveWaypoint: (r, g, j) => W((Z) => ({ ...Z, lines: Z.lines.map((ie) => ie.id === r ? { ...ie, waypoints: ie.waypoints.map((ge, Fe) => Fe === g ? j : ge) } : ie) })),
-            onAddWaypoint: (r, g) => W((j) => ({ ...j, lines: j.lines.map((Z) => Z.id === r ? { ...Z, waypoints: [...Z.waypoints, g] } : Z) }))
+            onAssignParent: (r, x) => W((j) => ({ ...j, devices: j.devices.map((Z) => Z.id === r ? { ...Z, parentId: x } : Z) })),
+            onResizeDevice: (r, x, j) => W((Z) => ({ ...Z, devices: Z.devices.map((ie) => ie.id === r ? { ...ie, width: x, height: j } : ie) })),
+            onMoveWaypoint: (r, x, j) => W((Z) => ({ ...Z, lines: Z.lines.map((ie) => ie.id === r ? { ...ie, waypoints: ie.waypoints.map((ge, Fe) => Fe === x ? j : ge) } : ie) })),
+            onAddWaypoint: (r, x) => W((j) => ({ ...j, lines: j.lines.map((Z) => Z.id === r ? { ...Z, waypoints: [...Z.waypoints, x] } : Z) }))
           }
         ) }),
         /* @__PURE__ */ u.jsx("div", { className: "studio-message", children: ne })
@@ -14051,19 +14062,19 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
           ] }),
           /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => {
             const r = ["wohnhaus", "pv_anlage", "stromnetz", "batteriespeicher", "schichtspeicher", "warmwasserspeicher", "waermepumpe", "wallbox", "pelletheizung", "holzvergaser"];
-            X({ showAuto: !1, widgets: m.devices.filter((g) => r.includes(g.type)).map((g) => ({ id: Qa(), kind: "device", title: g.name, deviceId: g.id, enabled: !0 })) });
+            X({ showAuto: !1, widgets: m.devices.filter((x) => r.includes(x.type)).map((x) => ({ id: Qa(), kind: "device", title: x.name, deviceId: x.id, enabled: !0 })) });
           }, children: "Automatische Geräte in bearbeitbare Liste übernehmen" }),
           /* @__PURE__ */ u.jsx("div", { className: "studio-addon-actions", children: ["device", "sensor", "text", "clock"].map((r) => /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => {
-            var g;
-            return X({ widgets: [...((g = m.sidebar) == null ? void 0 : g.widgets) || [], { id: Qa(), kind: r, title: r === "device" ? "Gerät" : r === "sensor" ? "Livewert" : r === "clock" ? "Uhrzeit" : "Notiz", enabled: !0 }] });
+            var x;
+            return X({ widgets: [...((x = m.sidebar) == null ? void 0 : x.widgets) || [], { id: Qa(), kind: r, title: r === "device" ? "Gerät" : r === "sensor" ? "Livewert" : r === "clock" ? "Uhrzeit" : "Notiz", enabled: !0 }] });
           }, children: [
             "＋ ",
             r === "device" ? "Gerät" : r === "sensor" ? "Sensor" : r === "clock" ? "Uhrzeit" : "Text"
           ] }, r)) }),
-          (((qi = m.sidebar) == null ? void 0 : qi.widgets) || []).map((r, g) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel", children: [
+          (((qi = m.sidebar) == null ? void 0 : qi.widgets) || []).map((r, x) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel", children: [
             /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
               /* @__PURE__ */ u.jsxs("strong", { children: [
-                g + 1,
+                x + 1,
                 ". ",
                 r.title
               ] }),
@@ -14093,13 +14104,13 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               /* @__PURE__ */ u.jsx("textarea", { rows: 3, value: r.text || "", maxLength: 400, onChange: (j) => Y(r.id, { text: j.target.value }) })
             ] }),
             /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
-              /* @__PURE__ */ u.jsx("button", { type: "button", disabled: g === 0, onClick: () => {
+              /* @__PURE__ */ u.jsx("button", { type: "button", disabled: x === 0, onClick: () => {
                 const j = [...m.sidebar.widgets];
-                [j[g - 1], j[g]] = [j[g], j[g - 1]], X({ widgets: j });
+                [j[x - 1], j[x]] = [j[x], j[x - 1]], X({ widgets: j });
               }, children: "↑" }),
-              /* @__PURE__ */ u.jsx("button", { type: "button", disabled: g === m.sidebar.widgets.length - 1, onClick: () => {
+              /* @__PURE__ */ u.jsx("button", { type: "button", disabled: x === m.sidebar.widgets.length - 1, onClick: () => {
                 const j = [...m.sidebar.widgets];
-                [j[g], j[g + 1]] = [j[g + 1], j[g]], X({ widgets: j });
+                [j[x], j[x + 1]] = [j[x + 1], j[x]], X({ widgets: j });
               }, children: "↓" })
             ] })
           ] }, r.id))
@@ -14127,8 +14138,8 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               "Helles Tagesbild",
               /* @__PURE__ */ u.jsx("input", { type: "file", accept: "image/jpeg,image/png,image/webp", onChange: (r) => {
                 var j;
-                const g = (j = r.currentTarget.files) == null ? void 0 : j[0];
-                g && V("day", g), r.currentTarget.value = "";
+                const x = (j = r.currentTarget.files) == null ? void 0 : j[0];
+                x && V("day", x), r.currentTarget.value = "";
               } })
             ] }),
             ((ja = L.houseImages) == null ? void 0 : ja.day) && /* @__PURE__ */ u.jsxs("div", { className: "studio-image-loaded", children: [
@@ -14139,8 +14150,8 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               "Dunkleres Abend-/Nachtbild",
               /* @__PURE__ */ u.jsx("input", { type: "file", accept: "image/jpeg,image/png,image/webp", onChange: (r) => {
                 var j;
-                const g = (j = r.currentTarget.files) == null ? void 0 : j[0];
-                g && V("night", g), r.currentTarget.value = "";
+                const x = (j = r.currentTarget.files) == null ? void 0 : j[0];
+                x && V("night", x), r.currentTarget.value = "";
               } })
             ] }),
             ((Kn = L.houseImages) == null ? void 0 : Kn.night) && /* @__PURE__ */ u.jsxs("div", { className: "studio-image-loaded", children: [
@@ -14168,7 +14179,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             /* @__PURE__ */ u.jsx("strong", { children: "⌁ Technikelemente & Messpunkte" }),
             /* @__PURE__ */ u.jsx("small", { children: "PV bleibt fest im hochgeladenen Foto. Die Elemente darunter sind transparente Vektorgrafiken, direkt im Hausbild verschiebbar. Positionen im Bild mit der Maus ziehen." }),
             /* @__PURE__ */ u.jsx("small", { children: "Modulare Elemente liegen perspektivisch im Hausbild. Pro PV-Kreis eigene Sensoren möglich. Positionen gelten relativ zur Illustration." }),
-            /* @__PURE__ */ u.jsx("div", { className: "studio-addon-actions", children: Object.keys(dc).filter((r) => r !== "pv").map((r) => /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => z({ houseAddons: [...L.houseAddons || [], { id: Qa(), kind: r, label: dc[r] + " " + ((L.houseAddons || []).filter((g) => g.kind === r).length + 1), x: r === "sensor" ? 45 : r === "wallbox" ? 79 : r === "klima" ? 65 : r === "grid" ? 10 : 65, y: r === "sensor" ? 48 : r === "wallbox" ? 70 : r === "klima" ? 74 : r === "grid" ? 40 : 74, cols: 4, rows: 2, enabled: !0 }] }), children: [
+            /* @__PURE__ */ u.jsx("div", { className: "studio-addon-actions", children: Object.keys(dc).filter((r) => r !== "pv").map((r) => /* @__PURE__ */ u.jsxs("button", { type: "button", onClick: () => z({ houseAddons: [...L.houseAddons || [], { id: Qa(), kind: r, label: dc[r] + " " + ((L.houseAddons || []).filter((x) => x.kind === r).length + 1), x: r === "sensor" ? 45 : r === "wallbox" ? 79 : r === "klima" ? 65 : r === "grid" ? 10 : 65, y: r === "sensor" ? 48 : r === "wallbox" ? 70 : r === "klima" ? 74 : r === "grid" ? 40 : 74, cols: 4, rows: 2, enabled: !0 }] }), children: [
               "＋ ",
               dc[r]
             ] }, r)) }),
@@ -14179,64 +14190,64 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Bezeichnung",
-                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, label: g.target.value } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, label: x.target.value } : j) }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { className: "studio-setting-row", children: [
                 /* @__PURE__ */ u.jsx("span", { children: "Anzeigen" }),
-                /* @__PURE__ */ u.jsx("input", { type: "checkbox", checked: r.enabled !== !1, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, enabled: g.target.checked } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "checkbox", checked: r.enabled !== !1, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, enabled: x.target.checked } : j) }) })
               ] }),
               /* @__PURE__ */ u.jsxs("div", { className: "studio-columns", children: [
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Position X (%)",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.x, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, x: Math.min(100, Math.max(0, Number(g.target.value) || 0)) } : j) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.x, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, x: Math.min(100, Math.max(0, Number(x.target.value) || 0)) } : j) }) })
                 ] }),
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Position Y (%)",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.y, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, y: Math.min(100, Math.max(0, Number(g.target.value) || 0)) } : j) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.y, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, y: Math.min(100, Math.max(0, Number(x.target.value) || 0)) } : j) }) })
                 ] })
               ] }),
               r.kind !== "sensor" && r.kind !== "pv" && /* @__PURE__ */ u.jsxs("label", { children: [
                 "Symbolgröße ",
                 r.size || 1,
                 "×",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "3", step: ".1", value: r.size || 1, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, size: Number(g.target.value) } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "3", step: ".1", value: r.size || 1, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, size: Number(x.target.value) } : j) }) })
               ] }),
-              r.kind !== "sensor" && /* @__PURE__ */ u.jsx("div", { className: "studio-presentation", children: [["free", "Freigestellt"], ["platform", "Sockel"], ["frame", "Rahmen"]].map(([g, j]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: (r.visualStyle || "free") === g ? "active" : "", onClick: () => z({ houseAddons: L.houseAddons.map((Z) => Z.id === r.id ? { ...Z, visualStyle: g } : Z) }), children: j }, g)) }),
+              r.kind !== "sensor" && /* @__PURE__ */ u.jsx("div", { className: "studio-presentation", children: [["free", "Freigestellt"], ["platform", "Sockel"], ["frame", "Rahmen"]].map(([x, j]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: (r.visualStyle || "free") === x ? "active" : "", onClick: () => z({ houseAddons: L.houseAddons.map((Z) => Z.id === r.id ? { ...Z, visualStyle: x } : Z) }), children: j }, x)) }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Deckkraft: ",
                 Math.round((r.visualOpacity ?? 1) * 100),
                 " %",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: "10", max: "100", step: "5", value: Math.round((r.visualOpacity ?? 1) * 100), onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, visualOpacity: Number(g.target.value) / 100 } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: "10", max: "100", step: "5", value: Math.round((r.visualOpacity ?? 1) * 100), onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, visualOpacity: Number(x.target.value) / 100 } : j) }) })
               ] }),
               r.kind !== "sensor" && /* @__PURE__ */ u.jsxs("label", { className: "studio-setting-row", children: [
                 /* @__PURE__ */ u.jsx("span", { children: "Objektschatten" }),
-                /* @__PURE__ */ u.jsx("input", { type: "checkbox", checked: r.visualShadow !== !1, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, visualShadow: g.target.checked } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "checkbox", checked: r.visualShadow !== !1, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, visualShadow: x.target.checked } : j) }) })
               ] }),
               r.kind === "sensor" && /* @__PURE__ */ u.jsxs("label", { children: [
                 "Sensor-Stil",
-                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, display: g.target.value } : j) }), children: Object.entries(js).map(([g, j]) => /* @__PURE__ */ u.jsx("option", { value: g, children: j }, g)) })
+                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, display: x.target.value } : j) }), children: Object.entries(js).map(([x, j]) => /* @__PURE__ */ u.jsx("option", { value: x, children: j }, x)) })
               ] }),
               r.kind === "pv" && /* @__PURE__ */ u.jsxs("div", { className: "studio-columns", children: [
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Module je Reihe",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "1", max: "12", value: r.cols || 4, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, cols: Math.min(12, Math.max(1, Number(g.target.value) || 1)) } : j) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "1", max: "12", value: r.cols || 4, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, cols: Math.min(12, Math.max(1, Number(x.target.value) || 1)) } : j) }) })
                 ] }),
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Reihen",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "1", max: "8", value: r.rows || 2, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, rows: Math.min(8, Math.max(1, Number(g.target.value) || 1)) } : j) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "1", max: "8", value: r.rows || 2, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, rows: Math.min(8, Math.max(1, Number(x.target.value) || 1)) } : j) }) })
                 ] })
               ] }),
               r.kind === "sensor" && /* @__PURE__ */ u.jsxs("label", { children: [
                 "Sensorgröße ",
                 (r.size || 1).toFixed(1),
                 "×",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "3", step: ".1", value: r.size || 1, onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, size: Number(g.target.value) } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".5", max: "3", step: ".1", value: r.size || 1, onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, size: Number(x.target.value) } : j) }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Home-Assistant-Sensor",
-                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", placeholder: "sensor...", value: r.entityId || "", onChange: (g) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, entityId: g.target.value } : j) }) })
+                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", placeholder: "sensor...", value: r.entityId || "", onChange: (x) => z({ houseAddons: L.houseAddons.map((j) => j.id === r.id ? { ...j, entityId: x.target.value } : j) }) })
               ] }),
-              /* @__PURE__ */ u.jsx("button", { type: "button", className: "studio-danger", onClick: () => z({ houseAddons: L.houseAddons.filter((g) => g.id !== r.id) }), children: "Element entfernen" })
+              /* @__PURE__ */ u.jsx("button", { type: "button", className: "studio-danger", onClick: () => z({ houseAddons: L.houseAddons.filter((x) => x.id !== r.id) }), children: "Element entfernen" })
             ] }, r.id))
           ] }),
           L.type !== "wohnhaus" && L.type !== "gebaude" && /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel", children: [
@@ -14246,8 +14257,8 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               "Eigene 3D-Grafik hochladen",
               /* @__PURE__ */ u.jsx("input", { type: "file", accept: "image/png,image/webp,image/jpeg", onChange: (r) => {
                 var j;
-                const g = (j = r.currentTarget.files) == null ? void 0 : j[0];
-                g && me(g), r.currentTarget.value = "";
+                const x = (j = r.currentTarget.files) == null ? void 0 : j[0];
+                x && me(x), r.currentTarget.value = "";
               } })
             ] }),
             L.artImage && /* @__PURE__ */ u.jsxs("div", { className: "studio-image-loaded", children: [
@@ -14256,7 +14267,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             ] })
           ] }),
           /* @__PURE__ */ u.jsx("h4", { children: "Darstellung" }),
-          /* @__PURE__ */ u.jsx("div", { className: "studio-presentation", children: [["free", "Freigestellt"], ["platform", "3D-Sockel"], ["frame", "Rahmen"]].map(([r, g]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: (L.visualStyle || "free") === r ? "active" : "", onClick: () => z({ visualStyle: r }), children: g }, r)) }),
+          /* @__PURE__ */ u.jsx("div", { className: "studio-presentation", children: [["free", "Freigestellt"], ["platform", "3D-Sockel"], ["frame", "Rahmen"]].map(([r, x]) => /* @__PURE__ */ u.jsx("button", { type: "button", className: (L.visualStyle || "free") === r ? "active" : "", onClick: () => z({ visualStyle: r }), children: x }, r)) }),
           /* @__PURE__ */ u.jsxs("label", { children: [
             "Deckkraft: ",
             Math.round((L.visualOpacity ?? 1) * 100),
@@ -14275,7 +14286,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
           ] }),
           L.entityId && /* @__PURE__ */ u.jsxs("label", { children: [
             "Sensor-Darstellung",
-            /* @__PURE__ */ u.jsx("select", { value: L.display || "value", onChange: (r) => z({ display: r.target.value }), children: Object.entries(js).map(([r, g]) => /* @__PURE__ */ u.jsx("option", { value: r, children: g }, r)) })
+            /* @__PURE__ */ u.jsx("select", { value: L.display || "value", onChange: (r) => z({ display: r.target.value }), children: Object.entries(js).map(([r, x]) => /* @__PURE__ */ u.jsx("option", { value: r, children: x }, r)) })
           ] }),
           L.type === "wohnhaus" && /* @__PURE__ */ u.jsxs("label", { children: [
             "Hausgröße ",
@@ -14330,12 +14341,12 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Bezeichnung",
-                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (g) => De(r.id, { label: g.target.value }) })
+                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (x) => De(r.id, { label: x.target.value }) })
               ] }),
               /* @__PURE__ */ u.jsxs("div", { className: "studio-columns", children: [
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Typ",
-                  /* @__PURE__ */ u.jsxs("select", { value: r.role, disabled: r.medium === "electric", onChange: (g) => De(r.id, { role: g.target.value }), children: [
+                  /* @__PURE__ */ u.jsxs("select", { value: r.role, disabled: r.medium === "electric", onChange: (x) => De(r.id, { role: x.target.value }), children: [
                     /* @__PURE__ */ u.jsx("option", { value: "supply", children: "Vorlauf" }),
                     /* @__PURE__ */ u.jsx("option", { value: "return", children: "Rücklauf" }),
                     /* @__PURE__ */ u.jsx("option", { value: "neutral", children: "Universal" })
@@ -14343,7 +14354,7 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
                 ] }),
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Seite (alte Anschlüsse)",
-                  /* @__PURE__ */ u.jsxs("select", { disabled: r.x !== void 0, value: r.side, onChange: (g) => De(r.id, { side: g.target.value }), children: [
+                  /* @__PURE__ */ u.jsxs("select", { disabled: r.x !== void 0, value: r.side, onChange: (x) => De(r.id, { side: x.target.value }), children: [
                     /* @__PURE__ */ u.jsx("option", { value: "left", children: "Links" }),
                     /* @__PURE__ */ u.jsx("option", { value: "right", children: "Rechts" }),
                     /* @__PURE__ */ u.jsx("option", { value: "top", children: "Oben" }),
@@ -14354,18 +14365,18 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
               r.x !== void 0 && r.y !== void 0 && /* @__PURE__ */ u.jsxs("div", { className: "studio-columns", children: [
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Bild X (%)",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.x, onChange: (g) => De(r.id, { x: Math.min(100, Math.max(0, Number(g.target.value))) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.x, onChange: (x) => De(r.id, { x: Math.min(100, Math.max(0, Number(x.target.value))) }) })
                 ] }),
                 /* @__PURE__ */ u.jsxs("label", { children: [
                   "Bild Y (%)",
-                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.y, onChange: (g) => De(r.id, { y: Math.min(100, Math.max(0, Number(g.target.value))) }) })
+                  /* @__PURE__ */ u.jsx("input", { type: "number", min: "0", max: "100", value: r.y, onChange: (x) => De(r.id, { y: Math.min(100, Math.max(0, Number(x.target.value))) }) })
                 ] })
               ] }),
               r.x === void 0 && /* @__PURE__ */ u.jsxs("label", { children: [
                 "Randposition ",
                 r.height,
                 "%",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", step: "1", value: r.height, onChange: (g) => De(r.id, { height: Number(g.target.value) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", step: "1", value: r.height, onChange: (x) => De(r.id, { height: Number(x.target.value) }) })
               ] }),
               r.x === void 0 && /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => De(r.id, { x: 50, y: 50 }), children: "Im Bild positionieren" })
             ] }, r.id)),
@@ -14380,31 +14391,31 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             L.temperatures.map((r) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel", children: [
               /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
                 /* @__PURE__ */ u.jsx("strong", { children: r.label }),
-                /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => z({ temperatures: L.temperatures.filter((g) => g.id !== r.id) }), title: "Messpunkt entfernen", children: "×" })
+                /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => z({ temperatures: L.temperatures.filter((x) => x.id !== r.id) }), title: "Messpunkt entfernen", children: "×" })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Name",
-                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (g) => nt(r.id, { label: g.target.value }) })
+                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (x) => nt(r.id, { label: x.target.value }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Temperatur-Sensor",
-                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", placeholder: "sensor.speicher_oben", value: r.entityId, onChange: (g) => nt(r.id, { entityId: g.target.value }) })
+                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", placeholder: "sensor.speicher_oben", value: r.entityId, onChange: (x) => nt(r.id, { entityId: x.target.value }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Darstellung",
-                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (g) => nt(r.id, { display: g.target.value }), children: Object.entries(js).map(([g, j]) => /* @__PURE__ */ u.jsx("option", { value: g, children: j }, g)) })
+                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (x) => nt(r.id, { display: x.target.value }), children: Object.entries(js).map(([x, j]) => /* @__PURE__ */ u.jsx("option", { value: x, children: j }, x)) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Sensorgröße ",
                 (r.size ?? L.sensorScale ?? 1).toFixed(1),
                 "×",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".3", max: "3", step: ".1", value: r.size ?? L.sensorScale ?? 1, onChange: (g) => nt(r.id, { size: Number(g.target.value) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: ".3", max: "3", step: ".1", value: r.size ?? L.sensorScale ?? 1, onChange: (x) => nt(r.id, { size: Number(x.target.value) }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Messhöhe ",
                 r.height,
                 "% (0% oben)",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", step: "1", value: r.height, onChange: (g) => nt(r.id, { height: Number(g.target.value) }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", step: "1", value: r.height, onChange: (x) => nt(r.id, { height: Number(x.target.value) }) })
               ] })
             ] }, r.id)),
             /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => z({ temperatures: [...L.temperatures, { id: Qa(), label: "Zusätzlicher Messpunkt", height: 50, entityId: "" }] }), children: "＋ Temperaturmesspunkt" })
@@ -14432,18 +14443,18 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
           ] }),
           /* @__PURE__ */ u.jsx("strong", { children: "Leitungsführung" }),
           /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => G({ points: [...J.points, { x: Math.round(J.points.at(-1).x + 40), y: Math.round(J.points.at(-1).y + 25) }] }), children: "＋ Weiteren Punkt hinzufügen" }),
-          J.points.map((r, g) => /* @__PURE__ */ u.jsx("div", { className: "studio-subpanel", children: /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
+          J.points.map((r, x) => /* @__PURE__ */ u.jsx("div", { className: "studio-subpanel", children: /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
             /* @__PURE__ */ u.jsxs("span", { children: [
               "Punkt ",
-              g + 1,
+              x + 1,
               " (",
               Math.round(r.x),
               " / ",
               Math.round(r.y),
               ")"
             ] }),
-            /* @__PURE__ */ u.jsx("button", { type: "button", disabled: J.points.length <= 2, onClick: () => G({ points: J.points.filter((j, Z) => Z !== g) }), children: "×" })
-          ] }) }, g)),
+            /* @__PURE__ */ u.jsx("button", { type: "button", disabled: J.points.length <= 2, onClick: () => G({ points: J.points.filter((j, Z) => Z !== x) }), children: "×" })
+          ] }) }, x)),
           /* @__PURE__ */ u.jsx("small", { children: "Punkte direkt auf der Grafik ziehen. Leitung verbindet keine HA-Entitäten automatisch." }),
           /* @__PURE__ */ u.jsx("button", { type: "button", className: "studio-danger", onClick: fl, children: "Leitung entfernen" })
         ] }) : ue ? /* @__PURE__ */ u.jsxs("div", { className: "studio-inspector-form", children: [
@@ -14467,20 +14478,20 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
           ] }),
           /* @__PURE__ */ u.jsx("h4", { children: "Leitungsführung" }),
           /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => {
-            const r = m.devices.find((j) => j.id === ue.fromId), g = m.devices.find((j) => j.id === ue.toId);
-            A({ waypoints: [...ue.waypoints, { x: (((r == null ? void 0 : r.x) || 0) + ((g == null ? void 0 : g.x) || 400)) / 2, y: (((r == null ? void 0 : r.y) || 0) + ((g == null ? void 0 : g.y) || 200)) / 2 }] });
+            const r = m.devices.find((j) => j.id === ue.fromId), x = m.devices.find((j) => j.id === ue.toId);
+            A({ waypoints: [...ue.waypoints, { x: (((r == null ? void 0 : r.x) || 0) + ((x == null ? void 0 : x.x) || 400)) / 2, y: (((r == null ? void 0 : r.y) || 0) + ((x == null ? void 0 : x.y) || 200)) / 2 }] });
           }, children: "＋ Wegpunkt" }),
           /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => A({ waypoints: [] }), children: "Wegpunkte zurücksetzen" }),
-          ue.waypoints.map((r, g) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel studio-subhead", children: [
+          ue.waypoints.map((r, x) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel studio-subhead", children: [
             /* @__PURE__ */ u.jsxs("span", { children: [
-              g + 1,
+              x + 1,
               ": ",
               Math.round(r.x),
               " / ",
               Math.round(r.y)
             ] }),
-            /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => A({ waypoints: ue.waypoints.filter((j, Z) => Z !== g) }), children: "×" })
-          ] }, g)),
+            /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => A({ waypoints: ue.waypoints.filter((j, Z) => Z !== x) }), children: "×" })
+          ] }, x)),
           /* @__PURE__ */ u.jsxs("details", { className: "studio-accordion", children: [
             /* @__PURE__ */ u.jsxs("summary", { children: [
               "◎ Sensoren (",
@@ -14491,33 +14502,33 @@ function ex({ plant: o, states: h, onSave: y, onClose: d, forceSave: f = !1 }) {
             ue.sensors.map((r) => /* @__PURE__ */ u.jsxs("div", { className: "studio-subpanel", children: [
               /* @__PURE__ */ u.jsxs("div", { className: "studio-subhead", children: [
                 /* @__PURE__ */ u.jsx("strong", { children: r.label }),
-                /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => A({ sensors: ue.sensors.filter((g) => g.id !== r.id) }), children: "×" })
+                /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => A({ sensors: ue.sensors.filter((x) => x.id !== r.id) }), children: "×" })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Bezeichnung",
-                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (g) => ft(r.id, { label: g.target.value }) })
+                /* @__PURE__ */ u.jsx("input", { value: r.label, onChange: (x) => ft(r.id, { label: x.target.value }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "HA-Sensor",
-                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", value: r.entityId, placeholder: "sensor.vorlauf", onChange: (g) => ft(r.id, { entityId: g.target.value }) })
+                /* @__PURE__ */ u.jsx("input", { list: "studio-entities", value: r.entityId, placeholder: "sensor.vorlauf", onChange: (x) => ft(r.id, { entityId: x.target.value }) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Darstellung",
-                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (g) => ft(r.id, { display: g.target.value }), children: Object.entries(js).map(([g, j]) => /* @__PURE__ */ u.jsx("option", { value: g, children: j }, g)) })
+                /* @__PURE__ */ u.jsx("select", { value: r.display || "value", onChange: (x) => ft(r.id, { display: x.target.value }), children: Object.entries(js).map(([x, j]) => /* @__PURE__ */ u.jsx("option", { value: x, children: j }, x)) })
               ] }),
               /* @__PURE__ */ u.jsxs("label", { children: [
                 "Position auf Leitung ",
                 Math.round(r.position * 100),
                 "%",
-                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", value: Math.round(r.position * 100), onChange: (g) => ft(r.id, { position: Number(g.target.value) / 100 }) })
+                /* @__PURE__ */ u.jsx("input", { type: "range", min: "0", max: "100", value: Math.round(r.position * 100), onChange: (x) => ft(r.id, { position: Number(x.target.value) / 100 }) })
               ] })
             ] }, r.id))
           ] }),
           /* @__PURE__ */ u.jsx("button", { type: "button", className: "studio-danger", onClick: fl, children: "✕ Löschen" })
         ] }) : /* @__PURE__ */ u.jsx("p", { className: "studio-empty", children: "Wähle ein Objekt oder eine Leitung. Klicke für eine neue Verbindung erst auf einen Anschluss und danach auf einen passenden zweiten Anschluss." }),
-        /* @__PURE__ */ u.jsx("datalist", { id: "studio-entities", children: te.map(([r, g]) => {
+        /* @__PURE__ */ u.jsx("datalist", { id: "studio-entities", children: te.map(([r, x]) => {
           var j;
-          return /* @__PURE__ */ u.jsx("option", { value: r, label: ((j = g.attributes) == null ? void 0 : j.friendly_name) || r }, r);
+          return /* @__PURE__ */ u.jsx("option", { value: r, label: ((j = x.attributes) == null ? void 0 : j.friendly_name) || r }, r);
         }) }),
         Jt && /* @__PURE__ */ u.jsxs("div", { className: "studio-legend", children: [
           /* @__PURE__ */ u.jsx("h4", { children: "Speichertemperaturen" }),
@@ -14539,7 +14550,7 @@ function lx(o) {
       const h = Rm(o.plant);
       return h.devices.length === 7 && h.pipes.length === 5 && h.devices.every((d) => {
         var m;
-        const f = o1.devices.find((b) => b.id === d.id);
+        const f = o1.devices.find((p) => p.id === d.id);
         return f && f.type === d.type && f.name === d.name && f.x === d.x && f.y === d.y && !((m = d.bindings) != null && m.primary);
       }) ? structuredClone(fc) : Ym(h);
     }
@@ -14553,8 +14564,8 @@ function t1(o) {
     if (h) {
       const y = Zn(JSON.parse(h));
       return y.devices.length === 7 && y.lines.length === 5 && y.devices.every((f) => {
-        const m = o1.devices.find((b) => b.id === f.id);
-        return m && m.name === f.name && m.x === f.x && m.y === f.y && !f.entityId && !f.parentId && f.temperatures.every((b) => !b.entityId);
+        const m = o1.devices.find((p) => p.id === f.id);
+        return m && m.name === f.name && m.x === f.x && m.y === f.y && !f.entityId && !f.parentId && f.temperatures.every((p) => !p.entityId);
       }) ? structuredClone(fc) : y;
     }
   } catch (h) {
@@ -14570,7 +14581,7 @@ function l1(o, h) {
 }
 function ax({ config: o, hass: h }) {
   var We;
-  const [y, d] = He.useState(null), [f, m] = He.useState(null), b = He.useRef(null), [x, w] = He.useState(() => t1(o)), [R, C] = He.useState(!1), [E, D] = He.useState(!0), [q, pe] = He.useState(""), [be, P] = He.useState("loading"), [de, ve] = He.useState(!1), Le = He.useRef(0), Ze = He.useRef(null), Je = o.project_id || "main";
+  const [y, d] = He.useState(null), [f, m] = He.useState(null), p = He.useRef(null), [b, w] = He.useState(() => t1(o)), [R, C] = He.useState(!1), [E, D] = He.useState(!0), [q, pe] = He.useState(""), [be, P] = He.useState("loading"), [de, ve] = He.useState(!1), Le = He.useRef(0), Ze = He.useRef(null), Je = o.project_id || "main";
   He.useEffect(() => {
     let ae = !0;
     const Me = t1(o);
@@ -14591,10 +14602,10 @@ function ax({ config: o, hass: h }) {
     const ae = Ze.current;
     ae && (R && !ae.open && ae.showModal(), !R && ae.open && ae.close());
   }, [R]), He.useEffect(() => {
-    const ae = b.current;
+    const ae = p.current;
     ae && (f && !ae.open && ae.showModal(), !f && ae.open && ae.close());
   }, [f]);
-  const Ae = x, se = async (ae) => {
+  const Ae = b, se = async (ae) => {
     const Me = Zn(ae), Ie = h == null ? void 0 : h.callWS;
     if (Ie && be === "connected") {
       const et = await Ie({
@@ -14625,7 +14636,7 @@ function ax({ config: o, hass: h }) {
           " ",
           h ? "Home Assistant" : "Vorschau"
         ] }),
-        x.devices.length > 0 && /* @__PURE__ */ u.jsxs("button", { type: "button", className: "es-flow-sidebar-toggle", onClick: () => D((ae) => !ae), title: E ? "Seitenleiste schließen" : "Seitenleiste öffnen", children: [
+        b.devices.length > 0 && /* @__PURE__ */ u.jsxs("button", { type: "button", className: "es-flow-sidebar-toggle", onClick: () => D((ae) => !ae), title: E ? "Seitenleiste schließen" : "Seitenleiste öffnen", children: [
           /* @__PURE__ */ u.jsx(Sm, { size: 15 }),
           /* @__PURE__ */ u.jsx("span", { children: "Übersicht" })
         ] }),
@@ -14639,28 +14650,28 @@ function ax({ config: o, hass: h }) {
       "Anlagenübersicht ",
       /* @__PURE__ */ u.jsx("span", { className: "es-storage-state es-storage-" + be, children: be === "connected" ? "● HA verbunden" : be === "loading" ? "● Verbinde …" : "● Nur lokal" })
     ] }),
-    x.devices.length === 0 && /* @__PURE__ */ u.jsxs("div", { className: "es-empty es-start-empty", children: [
+    b.devices.length === 0 && /* @__PURE__ */ u.jsxs("div", { className: "es-empty es-start-empty", children: [
       /* @__PURE__ */ u.jsx("div", { className: "es-empty-symbol", children: "＋" }),
       /* @__PURE__ */ u.jsx("strong", { children: "Deine Anlage beginnt hier" }),
       /* @__PURE__ */ u.jsx("span", { children: "Füge Gebäude, Speicher oder Erzeuger hinzu." }),
       /* @__PURE__ */ u.jsx("button", { type: "button", onClick: () => C(!0), children: "Anlage erstellen" })
     ] }),
-    x.devices.length > 0 && /* @__PURE__ */ u.jsxs("div", { className: "es-flow-layout", children: [
-      E && /* @__PURE__ */ u.jsx(Wm, { plant: x, states: h == null ? void 0 : h.states, onSelect: m, onSensor: d, onClose: () => D(!1) }),
+    b.devices.length > 0 && /* @__PURE__ */ u.jsxs("div", { className: "es-flow-layout", children: [
+      E && /* @__PURE__ */ u.jsx(Wm, { plant: b, states: h == null ? void 0 : h.states, onSelect: m, onSensor: d, onClose: () => D(!1) }),
       /* @__PURE__ */ u.jsx("div", { className: "es-flow-canvas", children: /* @__PURE__ */ u.jsx("div", { className: "es-diagram es-studio-diagram", children: /* @__PURE__ */ u.jsx(d1, { plant: Ae, states: h == null ? void 0 : h.states, hass: h, onOpenSensor: d, onOpenDevice: m }) }) })
     ] }),
-    x.devices.length > 0 && /* @__PURE__ */ u.jsx("div", { className: "es-mobile", children: x.devices.map((ae) => /* @__PURE__ */ u.jsxs("div", { className: "es-mobile-row", children: [
+    b.devices.length > 0 && /* @__PURE__ */ u.jsx("div", { className: "es-mobile", children: b.devices.map((ae) => /* @__PURE__ */ u.jsxs("div", { className: "es-mobile-row", children: [
       /* @__PURE__ */ u.jsx("span", { children: ae.name }),
       /* @__PURE__ */ u.jsx("small", { children: ae.entityId ? l1(h, ae.entityId) : ae.temperatures.find((Me) => Me.entityId) ? l1(h, ae.temperatures.find((Me) => Me.entityId).entityId) : "–" })
     ] }, ae.id)) }),
     q && /* @__PURE__ */ u.jsx("div", { className: "es-hint", children: q }),
-    /* @__PURE__ */ u.jsx("dialog", { ref: b, className: "es-object-dialog", onClose: () => m(null), onClick: (ae) => {
+    /* @__PURE__ */ u.jsx("dialog", { ref: p, className: "es-object-dialog", onClose: () => m(null), onClick: (ae) => {
       ae.target === ae.currentTarget && m(null);
-    }, children: f && x.devices.find((ae) => ae.id === f) && /* @__PURE__ */ u.jsx(
+    }, children: f && b.devices.find((ae) => ae.id === f) && /* @__PURE__ */ u.jsx(
       Qm,
       {
-        plant: x,
-        device: x.devices.find((ae) => ae.id === f),
+        plant: b,
+        device: b.devices.find((ae) => ae.id === f),
         hass: h,
         onClose: () => m(null),
         onSensor: (ae) => {
@@ -14669,7 +14680,7 @@ function ax({ config: o, hass: h }) {
       }
     ) }),
     y && /* @__PURE__ */ u.jsx(Nm, { sensor: y, hass: h, onClose: () => d(null) }),
-    /* @__PURE__ */ u.jsx("dialog", { ref: Ze, className: "es-modal-dialog", onClose: () => C(!1), children: R && /* @__PURE__ */ u.jsx(ex, { plant: x, states: h == null ? void 0 : h.states, forceSave: de, onSave: se, onClose: () => C(!1) }, Je) })
+    /* @__PURE__ */ u.jsx("dialog", { ref: Ze, className: "es-modal-dialog", onClose: () => C(!1), children: R && /* @__PURE__ */ u.jsx(ex, { plant: b, states: h == null ? void 0 : h.states, forceSave: de, onSave: se, onClose: () => C(!1) }, Je) })
   ] }));
 }
 class ix extends HTMLElement {
@@ -14728,15 +14739,15 @@ class nx extends HTMLElement {
     d.className = "es-editor";
     const f = document.createElement("strong");
     f.textContent = "Energy Studio – Kartenoptionen", d.append(f);
-    const m = (x, w, R, C) => {
+    const m = (b, w, R, C) => {
       const E = document.createElement("label");
-      E.textContent = x, d.append(E);
+      E.textContent = b, d.append(E);
       const D = document.createElement("input");
       D.value = w, D.addEventListener("change", () => C(D.value)), d.append(D);
     };
-    m("Titel", this.config.title || "Energy Studio", void 0, (x) => this.update({ title: x })), m("Anlagen-ID (für jede Karte verschieden)", this.config.project_id || "main", void 0, (x) => this.update({ project_id: x }));
-    const b = document.createElement("small");
-    b.textContent = "Der Editor öffnet sich direkt in der Karte. Mit installierter Energy-Studio-HA-Integration werden Änderungen zentral in Home Assistant gespeichert.", d.append(b), this.append(d);
+    m("Titel", this.config.title || "Energy Studio", void 0, (b) => this.update({ title: b })), m("Anlagen-ID (für jede Karte verschieden)", this.config.project_id || "main", void 0, (b) => this.update({ project_id: b }));
+    const p = document.createElement("small");
+    p.textContent = "Der Editor öffnet sich direkt in der Karte. Mit installierter Energy-Studio-HA-Integration werden Änderungen zentral in Home Assistant gespeichert.", d.append(p), this.append(d);
   }
 }
 customElements.get("energy-studio-card") || customElements.define("energy-studio-card", ix);
