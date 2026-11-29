@@ -288,3 +288,13 @@ ha-card{background:linear-gradient(140deg,#171927,#141725 65%,#131825);border-co
 @container(max-width:650px){.es-bottom-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.es-glass-tile-medium,.es-glass-tile-wide{grid-column:span 2}.es-head-clean{padding:9px 13px}.es-card-identity{font-size:9px}.es-bottom-panel{margin:9px 11px 17px}}
 @container(max-width:380px){.es-bottom-tile-grid{grid-template-columns:minmax(0,1fr)}.es-glass-tile,.es-glass-tile-medium,.es-glass-tile-wide{grid-column:span 1}.es-glass-tile{min-height:115px;padding:14px}}
 @media(prefers-reduced-motion:reduce){.es-glass-tile-action{transition:none}.es-glass-tile-action:hover{transform:none}}
+
+/* Subtle live energy movement — independent from the flow line thickness/color */
+.es-flow-pulse{
+  animation:es-flow-dash 2.8s linear infinite;
+  stroke-linecap:round;
+}
+@keyframes es-flow-dash{to{stroke-dashoffset:-84}}
+@media(prefers-reduced-motion:reduce){
+  .es-flow-pulse{animation:none;stroke-opacity:.18}
+}
