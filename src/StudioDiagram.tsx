@@ -363,8 +363,10 @@ export function StudioDiagram({
       const stroke=line.medium==="electric"?"#69d6fc":line.role==="return"?"#5aa5ff":"#ff9b76";
       return <g key={line.id} className={editing?"es-studio-line-edit":""}>
         {editing&&<polyline points={coords} fill="none" stroke="transparent" strokeWidth={Math.max(18,line.width+13)} strokeLinejoin="round" strokeLinecap="round" onPointerDown={e=>{e.stopPropagation();onPickLine?.(line.id);}} onDoubleClick={e=>{if(!onAddWaypoint)return;const p=point(e as unknown as React.PointerEvent<SVGSVGElement>);if(p)onAddWaypoint(line.id,p);}}/>}
-        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width*2.7} strokeOpacity=".40" filter="url(#es-flow-glow)" strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        <polyline points={coords} fill="none" stroke="#071625" strokeOpacity=".62" strokeWidth={line.width+4} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width*3} strokeOpacity=".37" filter="url(#es-flow-glow)" strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
         <polyline points={coords} fill="none" stroke={stroke} strokeWidth={line.width} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>
+        {!editing&&<polyline className="es-flow-pulse" points={coords} fill="none" stroke="#eaffff" strokeOpacity=".68" strokeWidth={Math.max(1.3,line.width*.51)} strokeDasharray="2 19" strokeLinejoin="round" strokeLinecap="round" pointerEvents="none"/>}
         {line.sensors.map(s=>{
           const p=nearestFraction(points,s.position);
           const val=readTemperature(states,s.entityId);
@@ -377,8 +379,10 @@ export function StudioDiagram({
     })}
 
     {(plant.freeLines||[]).map(line=><g key={line.id}>
+      <polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke="#071625" strokeWidth={line.width+3} strokeOpacity=".55" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
       <polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke={line.color} strokeWidth={line.width*3} strokeOpacity={line.glow===false?0:.45} filter="url(#es-flow-glow)" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
       <polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke={line.color} strokeWidth={line.width} fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
+      {!editing&&line.glow!==false&&<polyline className="es-flow-pulse" points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke="#e8ffff" strokeOpacity=".65" strokeWidth={Math.max(1.2,line.width*.5)} strokeDasharray="2 20" fill="none" strokeLinecap="round" pointerEvents="none"/>}
       {editing&&<polyline points={line.points.map(p=>p.x+","+p.y).join(" ")} stroke="transparent" strokeWidth="18" fill="none" onPointerDown={e=>{e.stopPropagation();onPickFreeLine?.(line.id);}}/>}
       {editing&&line.points.map((p,i)=><g key={i} onPointerDown={e=>beginFreePoint(e,line.id,i)} className="es-studio-sensor-edit">
         <circle cx={p.x} cy={p.y} r={selectedFreeLine===line.id?9:6} fill={line.color} stroke="#152336" strokeWidth="2"/>
