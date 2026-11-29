@@ -247,3 +247,44 @@ ha-card{background:linear-gradient(140deg,#171927,#141725 65%,#131825);border-co
  .es-flow-canvas{align-self:stretch}
  .es-flow-canvas .es-studio-svg{max-height:60vh}
 }
+
+/* v0.10 — clean Home Assistant header: no duplicated dashboard "Home" title */
+.es-head-clean{padding:10px 19px 10px;min-height:50px;justify-content:space-between}
+.es-card-identity{font-family:inherit;font-size:10px;color:#7897a9;font-weight:800;letter-spacing:1.75px;white-space:nowrap}
+.es-head-clean .es-head-right{gap:10px}
+.es-head-clean .es-storage-state{font-size:11px;white-space:nowrap;color:#97c5bd}
+.es-head-clean .es-storage-local{color:#ebc484}
+.es-head-clean .es-storage-loading{color:#adc0cd}
+/* Editable glass dashboard tiles, separated from the illustration stage */
+.es-bottom-panel{margin:8px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.es-bottom-panel-head{display:flex;justify-content:space-between;align-items:center;color:#e9f1f5;font-weight:700;font-size:15px;letter-spacing:-.15px;padding:2px 3px}
+.es-bottom-panel-head span:last-child{font-size:11px;color:#7899a9;font-weight:500;letter-spacing:.3px}
+.es-bottom-tile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.es-glass-tile{--es-tile-accent:#89cabc;position:relative;min-width:0;min-height:135px;padding:16px 18px 17px;border-radius:17px;border:1px solid #718a9a42;box-shadow:0 10px 27px #03081626,inset 0 1px 0 #ffffff17;background:linear-gradient(133deg,#6e87931c,#465a6812 48%,#101b2825),#1a263382;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#eaf3f7;display:flex;flex-direction:column;gap:6px;font:inherit;text-decoration:none;text-align:left;overflow:hidden}
+.es-glass-tile::before{content:"";position:absolute;inset:0 auto auto 15px;height:2px;width:55px;background:var(--es-tile-accent);opacity:.85;box-shadow:0 0 12px var(--es-tile-accent);border-radius:8px}
+.es-glass-tile-action{cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.es-glass-tile-action:hover{border-color:#9bd3c285;background-color:#243547c9;transform:translateY(-2px)}
+.es-glass-tile-action:focus-visible{outline:2px solid #7fdcc6;outline-offset:3px}
+.es-glass-tile-medium{grid-column:span 2}
+.es-glass-tile-wide{grid-column:span 4}
+.es-glass-tile-top{display:flex;gap:9px;align-items:center;color:#abc1ca;min-height:23px}
+.es-glass-tile-icon{display:inline-flex;color:var(--es-tile-accent)}
+.es-glass-tile-category{font-size:10px;text-transform:uppercase;letter-spacing:1.05px;font-weight:650}
+.es-glass-tile-link-icon{margin-left:auto;color:var(--es-tile-accent)}
+.es-glass-tile-heading{font-size:14px;line-height:1.45;font-weight:660;letter-spacing:-.1px;overflow-wrap:anywhere}
+.es-glass-tile-reading{font-size:25px;line-height:1.25;color:#eff8f8;letter-spacing:-.8px;font-weight:730;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:3px}
+.es-glass-tile-chart{min-height:175px}
+.es-glass-tile-chart .es-glass-tile-reading{font-size:22px}
+.es-tile-sparkline{width:100%;height:auto;max-height:72px;margin-top:auto;overflow:visible}
+.es-tile-chart-placeholder{font-size:12px;color:#93acbc;padding:15px 0}
+.es-glass-tile-foot{font-size:10px;color:#83a2b0;margin-top:0}
+.es-glass-tile-description{font-size:12px;line-height:1.55;color:#b8cbd3;white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 0}
+.es-glass-tile-group{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.es-glass-tile-group>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid #7192a41f;padding:5px 0}
+.es-glass-tile-group span{font-size:12px;color:#b4cad4;min-width:0;overflow-wrap:anywhere}
+.es-glass-tile-group b{color:#e8f4f4;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.es-glass-tile-group small{font-size:12px;color:#8daabc}
+@container(max-width:900px){.es-bottom-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.es-glass-tile-wide{grid-column:span 3}}
+@container(max-width:650px){.es-bottom-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.es-glass-tile-medium,.es-glass-tile-wide{grid-column:span 2}.es-head-clean{padding:9px 13px}.es-card-identity{font-size:9px}.es-bottom-panel{margin:9px 11px 17px}}
+@container(max-width:380px){.es-bottom-tile-grid{grid-template-columns:minmax(0,1fr)}.es-glass-tile,.es-glass-tile-medium,.es-glass-tile-wide{grid-column:span 1}.es-glass-tile{min-height:115px;padding:14px}}
+@media(prefers-reduced-motion:reduce){.es-glass-tile-action{transition:none}.es-glass-tile-action:hover{transform:none}}
