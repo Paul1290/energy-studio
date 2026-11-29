@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { TEMPLATES } from "./model";
 import {
-  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle, type HouseAddon, type SidebarWidget, type FreeFlowLine,
+  type StudioPlant, type StudioDevice, type StudioPort, type StudioLine, type TemperaturePoint, type XY, type SensorStyle, type HouseAddon, type SidebarWidget, type FreeFlowLine, type BottomTile, type BottomPanel,
   createDevice, createLine, addSensor, parseStudioPlant
 } from "./studio-model";
 import { StudioDiagram } from "./StudioDiagram";
@@ -41,6 +41,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const [drawing,setDrawing]=useState(false);
   const [drawingPoints,setDrawingPoints]=useState<XY[]>([]);
   const [sidebarEditing,setSidebarEditing]=useState(false);
+  const [bottomEditing,setBottomEditing]=useState(false);
   const [showGallery,setShowGallery]=useState(false);
   const [selectedAddon,setSelectedAddon]=useState<string|null>(null);
   const [pending,setPending]=useState<{device:string;port:string}|null>(null);
@@ -64,6 +65,25 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
   const patchFreeLine=(patch:Partial<FreeFlowLine>)=>{if(selectedFreeLine)update(p=>({...p,freeLines:(p.freeLines||[]).map(l=>l.id===selectedFreeLine?{...l,...patch}:l)}));};
   const patchSidebar=(patch:Partial<NonNullable<StudioPlant["sidebar"]>>)=>update(p=>({...p,sidebar:{width:p.sidebar?.width||205,widgets:p.sidebar?.widgets||[],showAuto:p.sidebar?.showAuto??true,...patch}}));
   const patchSidebarWidget=(key:string,patch:Partial<SidebarWidget>)=>patchSidebar({widgets:(draft.sidebar?.widgets||[]).map(w=>w.id===key?{...w,...patch}:w)});
+  const patchBottom=(patch:Partial<BottomPanel>)=>update(p=>({...p,bottomPanel:{tiles:p.bottomPanel?.tiles||[],showHeading:p.bottomPanel?.showHeading??true,heading:p.bottomPanel?.heading||"Auf einen Blick",...patch}}));
+  const patchTile=(key:string,patch:Partial<BottomTile>)=>update(p=>({...p,bottomPanel:{...p.bottomPanel,tiles:(p.bottomPanel?.tiles||[]).map(t=>t.id===key?{...t,...patch}:t)}}));
+  const addTile=(kind:BottomTile["kind"])=>{
+    const names:Record<BottomTile["kind"],string>={sensor:"Sensorwert",chart:"Verlaufsdiagramm",group:"Mehrere Messwerte",text:"Infotext",link:"Dashboard öffnen"};
+    const tile:BottomTile={id:id(),kind,title:names[kind],category:kind==="link"?"gebaeude":"energie",size:kind==="group"||kind==="chart"?"medium":"small",enabled:true,
+      ...(kind==="chart"?{hours:24}:{}),
+      ...(kind==="group"?{entityIds:[]}:{}),
+      ...(kind==="text"?{text:"Meine Information"}:{}),
+      ...(kind==="link"?{path:"/lovelace/0",text:"Zur Übersicht"}:{})};
+    patchBottom({tiles:[...(draft.bottomPanel?.tiles||[]),tile]});
+    setMessage("Neue Glaskachel hinzugefügt. Entität, Größe und Anzeige rechts konfigurieren, dann speichern.");
+  };
+  const reorderTile=(index:number,delta:number)=>{
+    const original=draft.bottomPanel?.tiles||[],target=index+delta;
+    if(target<0||target>=original.length)return;
+    const reordered=[...original];
+    [reordered[index],reordered[target]]=[reordered[target],reordered[index]];
+    patchBottom({tiles:reordered});
+  };
   const uploadHouseImage=async(which:"day"|"night",file:File)=>{
     if(!device||device.type!=="wohnhaus")return;
     if(!file.type.startsWith("image/")){setMessage("Bitte ein Bild (JPEG, PNG oder WebP) auswählen.");return;}
@@ -182,8 +202,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       setMessage("Verbindung erstellt");
     }catch(error){setMessage(error instanceof Error?error.message:"Verbindung nicht möglich");}
   };
-  const selectLine=(lineId:string)=>{setDrawing(false);setDrawingPoints([]);setSelectedLine(lineId);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
-  const selectFreeLine=(id:string)=>{setDrawing(false);setDrawingPoints([]);setSelectedFreeLine(id);setSelectedLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const selectLine=(lineId:string)=>{setBottomEditing(false);setDrawing(false);setDrawingPoints([]);setSelectedLine(lineId);setSelectedFreeLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
+  const selectFreeLine=(id:string)=>{setBottomEditing(false);setDrawing(false);setDrawingPoints([]);setSelectedFreeLine(id);setSelectedLine(null);setSelected(null);setSidebarEditing(false);setShowInspector(true);};
   const storeDrawnLine=(points:XY[])=>{
     if(points.length<2)return;
     const valid=points.slice(0,40).map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));
@@ -202,7 +222,7 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
     setPending(null);setSidebarEditing(false);
     setMessage("ZEICHNEN: Auf das Hausbild klicken für Eckpunkte oder mit gedrückter Maustaste eine Linie frei ziehen. Anschließend „Fertig“.");
   };
-  const chooseDevice=(deviceId:string)=>{setDrawing(false);setDrawingPoints([]);setSelected(deviceId);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);setShowInspector(true);};
+  const chooseDevice=(deviceId:string)=>{setBottomEditing(false);setDrawing(false);setDrawingPoints([]);setSelected(deviceId);setSelectedLine(null);setSelectedFreeLine(null);setSidebarEditing(false);setShowInspector(true);};
   return <div className="studio-editor">
     <div className="studio-toolbar">
       <div className="studio-toolbar-title"><strong>ENERGY STUDIO</strong><span>EDITOR</span></div>
@@ -210,7 +230,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <button title="Komponenten" onClick={()=>setShowPalette(v=>!v)} type="button">＋</button>
       <button type="button" className={showGallery?"studio-active":""} onClick={()=>setShowGallery(v=>!v)} title="Alle 3D-Komponentengrafiken ansehen">▦ Grafikübersicht</button>
       <button title="Eigenschaften" onClick={()=>setShowInspector(v=>!v)} type="button">⚙</button>
-      <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
+      <button title="Sidebar bearbeiten" className={sidebarEditing?"studio-active":""} onClick={()=>{setSidebarEditing(true);setBottomEditing(false);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setShowInspector(true);}} type="button">☷ Sidebar</button>
+      <button title="Untere Glas-Kacheln bearbeiten" className={bottomEditing?"studio-active":""} onClick={()=>{setBottomEditing(true);setSidebarEditing(false);setSelected(null);setSelectedLine(null);setSelectedFreeLine(null);setDrawing(false);setDrawingPoints([]);setShowInspector(true);}} type="button">▦ Untere Kacheln</button>
       <button title="Im Hausbild frei zeichnen" className={drawing?"studio-active":""} onClick={drawing?()=>{setDrawing(false);setDrawingPoints([]);setMessage("Zeichnen abgebrochen.");}:enterDrawing} type="button">{drawing?"✕ Zeichnen abbrechen":"✎ Leitung zeichnen"}</button>
       {drawing&&<button type="button" className="studio-save" onClick={finishDrawing} disabled={drawingPoints.length<2}>✓ Leitung fertig</button>}
       {drawing&&drawingPoints.length>0&&<button type="button" onClick={()=>setDrawingPoints(p=>p.slice(0,-1))}>↶ Letzter Punkt</button>}
@@ -269,11 +290,56 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             onAddWaypoint={(lineId,xy)=>update(p=>({...p,lines:p.lines.map(l=>l.id===lineId?{...l,waypoints:[...l.waypoints,xy]}:l)}))}
           />
         </div>
+        {bottomEditing&&<div className="studio-bottom-preview">
+          <strong>Vorschau der unteren Kacheln</strong>
+          <div className="studio-bottom-preview-grid">{(draft.bottomPanel?.tiles||[]).filter(t=>t.enabled!==false).map(t=><div key={t.id} className={"studio-bottom-preview-tile "+(t.size||"small")}>
+            <span>{t.category||"energie"}</span><b>{t.title}</b><small>{t.kind==="link"?t.path||"Dashboard":t.kind==="text"?t.text||"Infotext":t.kind==="group"?(t.entityIds||[]).filter(Boolean).length+" Sensoren":t.entityId||"Sensor auswählen"}</small>
+          </div>)}{!(draft.bottomPanel?.tiles||[]).some(t=>t.enabled!==false)&&<span>Füge rechts eine Kachel hinzu.</span>}</div>
+        </div>}
         <div className="studio-message">{message}</div>
       </main>
       {showInspector&&<aside className="studio-inspector">
-        <h3>{sidebarEditing?"Seitenleiste": "Eigenschaften"}</h3>
-        {sidebarEditing?<div className="studio-inspector-form studio-sidebar-editor">
+        <h3>{bottomEditing?"Glas-Kacheln":sidebarEditing?"Seitenleiste":"Eigenschaften"}</h3>
+        {bottomEditing?<div className="studio-inspector-form studio-bottom-editor">
+          <p className="studio-kind">Zusätzliche Kacheln unter dem Anlagenbild · individuell pro Energy-Studio-Karte</p>
+          <label className="studio-setting-row"><span>Überschrift anzeigen</span><input type="checkbox" checked={draft.bottomPanel?.showHeading!==false} onChange={e=>patchBottom({showHeading:e.target.checked})}/></label>
+          {draft.bottomPanel?.showHeading!==false&&<label>Bereichstitel<input value={draft.bottomPanel?.heading||"Auf einen Blick"} onChange={e=>patchBottom({heading:e.target.value})}/></label>}
+          <strong>Neue Kachel hinzufügen</strong>
+          <div className="studio-bottom-add-buttons">
+            {([["sensor","Livewert"],["chart","Diagramm"],["group","Mehrfachwerte"],["text","Text"],["link","Navigation"]] as const).map(([kind,label])=><button type="button" key={kind} onClick={()=>addTile(kind)}>＋ {label}</button>)}
+          </div>
+          <small>Sensor- und Diagrammkacheln öffnen beim Anklicken ihre Details. Navigationskacheln wechseln zu einer HA-Dashboard-Adresse.</small>
+          {(draft.bottomPanel?.tiles||[]).map((tile,i)=><details className="studio-accordion studio-bottom-tile-editor" key={tile.id} open={undefined}>
+            <summary><span className="studio-bottom-tile-index">{i+1}</span> {tile.title||"Unbenannt"} <span className="studio-tile-meta">{tile.kind}</span></summary>
+            <div className="studio-bottom-edit-controls">
+              <button type="button" disabled={i===0} onClick={()=>reorderTile(i,-1)}>↑ Nach oben</button>
+              <button type="button" disabled={i===(draft.bottomPanel?.tiles||[]).length-1} onClick={()=>reorderTile(i,1)}>↓ Nach unten</button>
+              <button type="button" className="studio-danger" onClick={()=>patchBottom({tiles:draft.bottomPanel!.tiles.filter(t=>t.id!==tile.id)})}>Entfernen</button>
+            </div>
+            <label className="studio-setting-row"><span>Kachel anzeigen</span><input type="checkbox" checked={tile.enabled!==false} onChange={e=>patchTile(tile.id,{enabled:e.target.checked})}/></label>
+            <label>Titel<input value={tile.title} onChange={e=>patchTile(tile.id,{title:e.target.value})}/></label>
+            <label>Bereich<select value={tile.category||"energie"} onChange={e=>patchTile(tile.id,{category:e.target.value as BottomTile["category"]})}>
+              <option value="energie">Energie</option><option value="heizung">Heizung</option><option value="wasser">Wasser</option><option value="gebaeude">Gebäude</option><option value="sonstiges">Sonstiges</option>
+            </select></label>
+            <label>Breite<select value={tile.size||"small"} onChange={e=>patchTile(tile.id,{size:e.target.value as BottomTile["size"]})}>
+              <option value="small">Klein</option><option value="medium">Mittel</option><option value="wide">Breit</option>
+            </select></label>
+            {(tile.kind==="sensor"||tile.kind==="chart")&&<label>Home-Assistant-Entität<input list="studio-entities" placeholder="sensor..." value={tile.entityId||""} onChange={e=>patchTile(tile.id,{entityId:e.target.value})}/></label>}
+            {tile.kind==="sensor"&&<label>Einheit überschreiben (optional)<input placeholder="Automatisch" value={tile.unit||""} maxLength={20} onChange={e=>patchTile(tile.id,{unit:e.target.value})}/></label>}
+            {tile.kind==="chart"&&<label>Diagramm-Zeitraum<select value={tile.hours||24} onChange={e=>patchTile(tile.id,{hours:Number(e.target.value)})}><option value={6}>6 Stunden</option><option value={24}>24 Stunden</option><option value={168}>7 Tage</option></select></label>}
+            {tile.kind==="group"&&<div className="studio-bottom-group-inputs"><strong>Messwerte (bis zu 6)</strong>
+              {Array.from({length:Math.max(3,tile.entityIds?.length||0)},(_,k)=><label key={k}>Sensor {k+1}
+                <input list="studio-entities" placeholder="sensor..." value={tile.entityIds?.[k]||""} onChange={e=>{
+                  const ids=[...(tile.entityIds||[])];while(ids.length<=k)ids.push("");ids[k]=e.target.value;patchTile(tile.id,{entityIds:ids});
+                }}/></label>)}
+              {(tile.entityIds?.length||0)<6&&<button type="button" onClick={()=>patchTile(tile.id,{entityIds:[...(tile.entityIds||[]),""]})}>＋ Weiterer Sensor</button>}
+            </div>}
+            {(tile.kind==="text"||tile.kind==="link")&&<label>{tile.kind==="text"?"Infotext":"Beschreibung"}<textarea rows={3} value={tile.text||""} maxLength={1000} onChange={e=>patchTile(tile.id,{text:e.target.value})}/></label>}
+            {tile.kind==="link"&&<label>HA-Dashboard-Pfad (z. B. /lovelace/heizung)<input placeholder="/lovelace/heizung" value={tile.path||""} onChange={e=>patchTile(tile.id,{path:e.target.value})}/></label>}
+            <label>Akzentfarbe<input type="color" value={tile.color||"#89cabc"} onChange={e=>patchTile(tile.id,{color:e.target.value})}/></label>
+          </details>)}
+          {!(draft.bottomPanel?.tiles||[]).length&&<p className="studio-empty">Hier erscheinen deine zusätzlichen Karten, zum Beispiel PV-Ertrag, Speichertemperatur oder der Link zur Heizungsseite.</p>}
+        </div>:sidebarEditing?<div className="studio-inspector-form studio-sidebar-editor">
           <p className="studio-kind">Sidebar · eigene Einstellungen pro Dashboard-Karte</p>
           <label>Breite: {draft.sidebar?.width||205} px
             <input type="range" min="150" max="380" step="5" value={draft.sidebar?.width||205} onChange={e=>patchSidebar({width:Number(e.target.value)})}/>
