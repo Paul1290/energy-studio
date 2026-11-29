@@ -27,8 +27,8 @@ function Graphic({template,onAdd,style,opacity}:{template:Template;onAdd:(id:str
   return <div className="studio-graphic-card">
     <div className="studio-graphic-art">
       <svg viewBox="0 0 140 115" role="img" aria-label={template.label}>
-        <EquipmentBackdrop width={140} height={115} style={style}/>
-        <g opacity={opacity}>{special?tankArt(template.id):<Equipment3D type={template.id}/>}</g>
+        <g opacity={opacity}><EquipmentBackdrop width={140} height={115} style={style}/>
+        {special?tankArt(template.id):<Equipment3D type={template.id}/>}</g>
       </svg>
     </div>
     <div className="studio-graphic-name">{template.label}</div>
