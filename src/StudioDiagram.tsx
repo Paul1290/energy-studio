@@ -129,7 +129,7 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
 export function StudioDiagram({
   plant,states,hass,onOpenSensor,onOpenDevice,editing=false,selectedDevice,selectedLine,
   onPickDevice,onPickPort,onConnectPorts,portEditing=false,onMovePort,onPickLine,onPickLineSensor,onMoveDevice,onAssignParent,onResizeDevice,onMoveWaypoint,onAddWaypoint,
-  onMoveHouseAddon,onPickHouseAddon,onPickFreeLine,selectedFreeLine,onMoveFreePoint,
+  onMoveHouseAddon,onPickHouseAddon,onPickFreeLine,selectedFreeLine,onMoveFreePoint,onAddPortAt,
   drawing=false,drawingPoints=[],onDrawPoint,onDrawStroke
 }:Props){
   const svgRef=useRef<SVGSVGElement|null>(null);
