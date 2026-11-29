@@ -111,7 +111,11 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
   }
   return <g>
     {/* Presentation modes are rendered separately by EquipmentBackdrop. */}
-    {tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:
+    {device.artImage?
+      <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox="0 0 140 115" preserveAspectRatio="xMidYMid meet" overflow="visible">
+        <image href={device.artImage} x="0" y="0" width="140" height="115" preserveAspectRatio="xMidYMid meet"/>
+      </svg>:
+      tank?<TemperatureTank device={device} states={states} index={index} hass={hass} onOpenSensor={onOpenSensor}/>:
       <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)}
         viewBox="0 0 140 115" preserveAspectRatio="xMidYMid meet" overflow="visible">
         <EquipmentArt device={{...device,width:140,height:130}}/>

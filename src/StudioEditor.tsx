@@ -82,6 +82,24 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       setMessage((which==="day"?"Tag-":"Nacht-")+"bild übernommen. Änderungen noch speichern.");
     }catch(error){setMessage("Bild konnte nicht geladen werden: "+(error instanceof Error?error.message:"Dateifehler"));}
   };
+  const uploadArtImage=async(file:File)=>{
+    if(!device)return;
+    const targetId=device.id;
+    if(!["image/png","image/webp","image/jpeg"].includes(file.type)){
+      setMessage("Bitte ein PNG, WebP oder JPG verwenden. Transparenz bleibt bei PNG/WebP erhalten.");return;
+    }
+    try{
+      const data=await new Promise<string>((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onerror=()=>reject(Error("Lesefehler"));
+        reader.onload=()=>resolve(String(reader.result||""));
+        reader.readAsDataURL(file);
+      });
+      if(data.length>1800000)throw Error("Maximal 1,3 MB. Bitte als komprimiertes WebP speichern.");
+      update(p=>({...p,devices:p.devices.map(d=>d.id===targetId?{...d,artImage:data}:d)}));
+      setMessage("3D-Objektbild übernommen. Transparenz und Perspektive bleiben erhalten. Bitte speichern.");
+    }catch(error){setMessage("Objektbild konnte nicht übernommen werden: "+(error instanceof Error?error.message:"Dateifehler"));}
+  };
   const patchPort=(key:string,patch:Partial<StudioPort>)=>{
     if(!device)return;
     const updated=device.ports.map(p=>p.id===key?{...p,...patch}:p);
@@ -334,6 +352,14 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               <button type="button" className="studio-danger" onClick={()=>patchDevice({houseAddons:device.houseAddons!.filter(o=>o.id!==a.id)})}>Element entfernen</button>
             </details>)}
           </div>}
+          {device.type!=="wohnhaus"&&device.type!=="gebaude"&&<div className="studio-subpanel">
+            <strong>Gerendertes 3D-Objekt</strong>
+            <small>Hier kannst du eine freigestellte PNG- oder WebP-Grafik nutzen. Sie ersetzt die bisherige SVG-Zeichnung und bleibt zusammen mit der Anlage gespeichert.</small>
+            <label>Eigene 3D-Grafik hochladen
+              <input type="file" accept="image/png,image/webp,image/jpeg" onChange={e=>{const f=e.currentTarget.files?.[0];if(f)void uploadArtImage(f);e.currentTarget.value="";}}/>
+            </label>
+            {device.artImage&&<div className="studio-image-loaded"><span>✓ Gerenderte Grafik aktiv</span><button type="button" onClick={()=>patchDevice({artImage:undefined})}>SVG verwenden</button></div>}
+          </div>}
           <h4>Darstellung</h4>
           <div className="studio-presentation">
             {([["free","Freigestellt"],["platform","3D-Sockel"],["frame","Rahmen"]] as const).map(([v,n])=><button type="button" key={v} className={(device.visualStyle||"free")===v?"active":""} onClick={()=>patchDevice({visualStyle:v})}>{n}</button>)}
@@ -374,7 +400,8 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
               </select></label>
             </div>
             {p.x!==undefined&&p.y!==undefined&&<div className="studio-columns"><label>Bild X (%)<input type="number" min="0" max="100" value={p.x} onChange={e=>patchPort(p.id,{x:Math.min(100,Math.max(0,Number(e.target.value)))})}/></label><label>Bild Y (%)<input type="number" min="0" max="100" value={p.y} onChange={e=>patchPort(p.id,{y:Math.min(100,Math.max(0,Number(e.target.value)))})}/></label></div>}
-            <label>Position {p.height}%<input type="range" min="0" max="100" step="1" value={p.height} onChange={e=>patchPort(p.id,{height:Number(e.target.value)})}/></label>
+            {p.x===undefined&&<label>Randposition {p.height}%<input type="range" min="0" max="100" step="1" value={p.height} onChange={e=>patchPort(p.id,{height:Number(e.target.value)})}/></label>}
+            {p.x===undefined&&<button type="button" onClick={()=>patchPort(p.id,{x:50,y:50})}>Im Bild positionieren</button>}
           </div>)}
           <button type="button" onClick={addPort}>＋ Anschluss</button></div>}
           {isTank(device.type)&&<details className="studio-accordion"><summary>🌡 Temperaturen ({device.temperatures.length})</summary>
