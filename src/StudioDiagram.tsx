@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { EquipmentArt } from "./EquipmentArt";
 import { EquipmentBackdrop } from "./EquipmentBackdrop";
+import { StudioInfoPanel } from "./StudioInfoPanel";
 import { HouseOverlayArt } from "./HouseOverlayArt";
 import { SensorMark } from "./SensorMark";
 import type { SensorFocus, SensorHass } from "./SensorDetails";
@@ -76,12 +77,24 @@ function TemperatureTank({device,index,states,hass,onOpenSensor}:{device:StudioD
             {known.map(t=><stop key={t.id} offset={t.height+"%"} stopColor={temperatureColor(t.value!)}/>)}
             {known[known.length-1].height<100&&<stop offset="100%" stopColor={temperatureColor(known[known.length-1].value!)}/>}</>}
       </linearGradient>
-      <linearGradient id={"es-steel-"+index}><stop stopColor="#475869"/><stop offset=".45" stopColor="#a1b0bd"/><stop offset="1" stopColor="#485968"/></linearGradient>
+      <linearGradient id={"es-steel-"+index}><stop stopColor="#283e50"/><stop offset=".18" stopColor="#6c8797"/><stop offset=".45" stopColor="#c0d0d1"/><stop offset=".66" stopColor="#698291"/><stop offset="1" stopColor="#253b4d"/></linearGradient>
+      <linearGradient id={"es-tank-face-"+index}><stop stopColor="#071524" stopOpacity=".4"/><stop offset=".28" stopColor="#ffffff" stopOpacity=".05"/><stop offset=".72" stopColor="#ffffff" stopOpacity=".17"/><stop offset="1" stopColor="#0d2035" stopOpacity=".5"/></linearGradient>
     </defs>
-    <rect x={device.width*.27} y="12" width={device.width*.46} height={tankHeight} rx="9" fill={"url(#es-steel-"+index+")"}/>
-    <rect x={device.width*.32} y="16" width={device.width*.36} height={tankHeight-8} rx="4" fill={"url(#"+grad+")"}/>
-    <ellipse cx={device.width*.5} cy="15" rx={device.width*.23} ry="7" fill="#9fafbb"/>
-    <ellipse cx={device.width*.5} cy={12+tankHeight} rx={device.width*.23} ry="7" fill="#425b73"/>
+    {/* Three-dimensional stratified vessel, reactive to live temperature sensors. */}
+    <ellipse cx={device.width*.5} cy={tankHeight+23} rx={device.width*.29} ry="9" fill="#050d17" opacity=".27"/>
+    <rect x={device.width*.255} y="17" width={device.width*.49} height={tankHeight-4} rx={device.width*.105} fill={"url(#es-steel-"+index+")"} stroke="#b6c8c9" strokeWidth="1.5"/>
+    <rect x={device.width*.335} y="23" width={device.width*.33} height={tankHeight-17} rx={device.width*.065} fill={"url(#"+grad+")"} stroke="#b4d1d1" strokeOpacity=".33"/>
+    <rect x={device.width*.335} y="23" width={device.width*.33} height={tankHeight-17} rx={device.width*.065} fill={"url(#es-tank-face-"+index+")"}/>
+    <path d={`M${device.width*.315} 42V${tankHeight-12}`} stroke="#fff" strokeWidth={Math.max(3,device.width*.028)} opacity=".15" strokeLinecap="round"/>
+    <path d={`M${device.width*.70} 43V${tankHeight-14}`} stroke="#0c2538" strokeWidth={Math.max(2,device.width*.04)} opacity=".24" strokeLinecap="round"/>
+    {[.33,.66].map(v=><path key={v} d={`M${device.width*.32} ${23+v*(tankHeight-17)}H${device.width*.68}`} stroke="#e9f4f3" strokeOpacity=".18" strokeDasharray="3 4"/>)}
+    <ellipse cx={device.width*.5} cy="20" rx={device.width*.245} ry="11" fill="#9aafb9" stroke="#d4e4e0" strokeWidth="1.5"/>
+    <ellipse cx={device.width*.5} cy="20" rx={device.width*.15} ry="5.6" fill="#567386" stroke="#afc7c9" strokeWidth=".8"/>
+    <ellipse cx={device.width*.5} cy={tankHeight+13} rx={device.width*.245} ry="8" fill="#334e63" stroke="#7d9aab" strokeWidth="1.2"/>
+    {[.29,.74].map(v=><g key={v} opacity=".82">
+      <path d={`M${device.width*.27} ${tankHeight*v+5}H${device.width*.13}`} stroke="#97afb8" strokeWidth="7" strokeLinecap="round"/>
+      <path d={`M${device.width*.73} ${tankHeight*v+5}H${device.width*.86}`} stroke="#7696a5" strokeWidth="7" strokeLinecap="round"/>
+    </g>)}
     {readings.map(t=><g key={t.id} transform={`translate(${device.width*.5},${16+t.height/100*(tankHeight-8)})`}>
       <path d={`M-${device.width*.2} 0H${device.width*.2}`} stroke="#fff" strokeOpacity=".22" strokeDasharray="3 4"/>
       <g transform={`translate(0,-4) scale(${device.temperatures.find(p=>p.id===t.id)?.size||device.sensorScale||1})`}><SensorMark entityId={device.temperatures.find(p=>p.id===t.id)?.entityId||""} label={t.label} display={device.temperatures.find(p=>p.id===t.id)?.display||"value"} hass={hass} insideTank onOpen={()=>onOpenSensor?.({entityId:device.temperatures.find(p=>p.id===t.id)?.entityId||"",label:device.name+" · "+t.label})}/></g>
@@ -93,6 +106,7 @@ function Equipment({device,states,index,hass,onOpenSensor,editing=false}:{device
   const building=device.type==="gebaude"||device.type==="wohnhaus";
   const value=readTemperature(states,device.entityId||"");
   if(building&&device.type==="gebaude")return <EquipmentArt device={device}/>;
+  if(device.type==="textfeld"||device.type==="diagramm")return <StudioInfoPanel device={device} hass={hass}/>;
   if(building&&device.type==="wohnhaus")return <g>
     <svg x="0" y="0" width={device.width} height={Math.max(1,device.height-29)} viewBox={device.houseImages?.day||device.houseImages?.night?"0 0 480 280":"0 0 370 280"} preserveAspectRatio="xMidYMid meet"><EquipmentArt device={{...device,width:370,height:280}}/></svg>
     {editing&&<text x={device.width/2} y={device.height-8} textAnchor="middle" fill="#e2ecf2" fontSize="14" fontWeight="650">{device.name}</text>}
@@ -324,7 +338,7 @@ export function StudioDiagram({
     {wire&&<path d={`M${wire.from.x} ${wire.from.y} L${wire.to.x} ${wire.to.y}`} stroke="#eacb8a" strokeWidth="3" strokeDasharray="7 5" fill="none" pointerEvents="none"/>}
     {[...plant.devices].sort((a,b)=>(a.type==="gebaude"?-1:0)-(b.type==="gebaude"?-1:0)).map((d,i)=><g key={d.id} transform={`translate(${d.x},${d.y})`} className={editing?"es-studio-object-edit":"es-studio-object-view"} opacity={d.visualOpacity??1} onClick={e=>{if(!editing){e.stopPropagation();onOpenDevice?.(d.id);}}}>
       <rect x="-3" y="-3" width={d.width+6} height={d.height+6} rx="14" fill="none" stroke={selectedDevice===d.id?"#e9c27a":"transparent"} strokeWidth="2"/>
-      {d.type!=="gebaude"&&<EquipmentBackdrop width={d.width} height={d.height} style={d.visualStyle||"free"}/>}
+      {d.type!=="gebaude"&&!["diagramm","textfeld"].includes(d.type)&&<EquipmentBackdrop width={d.width} height={d.height} style={d.visualStyle||"free"}/>}
       <g filter={d.visualShadow!==false?"url(#es-object-shadow)":undefined}>
         <Equipment device={d} states={states} index={i} hass={hass} editing={editing} onOpenSensor={editing?undefined:onOpenSensor}/>
       </g>
