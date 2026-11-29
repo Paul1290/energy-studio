@@ -126,6 +126,10 @@ export function createPorts(type:string):StudioPort[] {
     {id:"electric_out",label:"Ausgang",medium:"electric",role:"neutral",side:"right",height:50}
   ];
   if(!hydraulic) return [];
+  if(type==="wassertank")return [
+    {id:"water_in",label:"Zulauf",medium:"thermal",role:"neutral",side:"top",height:35},
+    {id:"water_out",label:"Entnahme",medium:"thermal",role:"neutral",side:"right",height:78}
+  ];
   if(type==="schichtspeicher"||type==="warmwasserspeicher") return [
     {id:"left_top",label:"Anschluss oben links",medium:"thermal",role:"supply",side:"left",height:18},
     {id:"left_bottom",label:"Anschluss unten links",medium:"thermal",role:"return",side:"left",height:84},
@@ -141,11 +145,12 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
   const tpl=TEMPLATES.find(t=>t.id===type);
   if(!tpl) throw Error("Unbekannter Komponententyp");
   const isTank=type==="schichtspeicher"||type==="warmwasserspeicher";
+  const waterTank=type==="wassertank";
   const isBuilding=type==="gebaude";
   const isHouse=type==="wohnhaus";
   return {
-    id:uid(),type,name:name||tpl.label,x,y,width:isHouse?440:isBuilding?360:isTank?118:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
-    height:isHouse?315:isBuilding?290:isTank?190:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
+    id:uid(),type,name:name||tpl.label,x,y,width:isHouse?440:isBuilding?360:isTank?118:waterTank?144:type==="pumpe"?96:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?106:140,
+    height:isHouse?315:isBuilding?290:isTank?190:waterTank?152:type==="pumpe"?105:["temperatursensor","messwertanzeige","statusanzeige"].includes(type)?77:130,
     ports:createPorts(type),
     temperatures:isTank?[
       {id:"top",label:"Oben",height:8,entityId:""},
@@ -154,7 +159,7 @@ export function createDevice(type:string,x=120,y=100,name?:string):StudioDevice 
     ]:[],
     houseAddons:isHouse?[]:undefined,
     houseImages:isHouse?{mode:"auto",nightFrom:19,dayFrom:7}:undefined,
-    volumeLiters:isTank?1000:undefined
+    volumeLiters:isTank?1000:waterTank?3000:undefined
   };
 }
 export function portOf(plant:StudioPlant,deviceId:string,portId:string):StudioPort|undefined {

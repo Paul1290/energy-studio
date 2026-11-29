@@ -335,10 +335,11 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
             <label>Breite (px)<SizeInput key={device.id+"-w"} value={device.width} min={65} max={800} onCommit={width=>patchDevice({width})}/></label>
             <label>Höhe (px)<SizeInput key={device.id+"-h"} value={device.height} min={70} max={650} onCommit={height=>patchDevice({height})}/></label>
           </div>
-          {isTank(device.type)&&<label>Speichervolumen (L)<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
+          {(isTank(device.type)||device.type==="wassertank")&&<label>{device.type==="wassertank"?"Tankvolumen (L)":"Speichervolumen (L)"}<input type="number" min="1" value={device.volumeLiters||0} onChange={e=>patchDevice({volumeLiters:Number(e.target.value)||0})}/></label>}
           {["pumpe","mischventil","absperrventil","heizkreis","pelletheizung","holzvergaser","waermepumpe"].includes(device.type)&&
             <label className="studio-setting-row"><span>Statuspunkt</span><input type="checkbox" checked={device.showStatus!==false} onChange={e=>patchDevice({showStatus:e.target.checked})}/></label>}
-          <label>Hauptsensor <input list="studio-entities" placeholder="sensor..." value={device.entityId||""} onChange={e=>patchDevice({entityId:e.target.value})}/></label>
+          {device.type==="wassertank"&&<small>Regenwasser-/Brauchwassertank. Der Hauptsensor kann z. B. sensor.regenwasser_fuellstand (%, L oder m³) sein.</small>}
+          <label>{device.type==="wassertank"?"Füllstandsensor":"Hauptsensor"} <input list="studio-entities" placeholder="sensor..." value={device.entityId||""} onChange={e=>patchDevice({entityId:e.target.value})}/></label>
           <button type="button" className={"studio-section-toggle"+(portMenu?" active":"")} onClick={()=>setPortMenu(v=>!v)}>◎ Anschlüsse ({device.ports.length}) {portMenu?"· Ziehen aktiv":"⌄"}</button>
           {portMenu&&<div className="studio-collapsible">
           {device.ports.map(p=><div key={p.id} className="studio-subpanel">

@@ -1,7 +1,7 @@
 export type Kind = "heat" | "hydraulic" | "electric" | "general";
 export interface Template { id:string; label:string; kind:Kind; inPort?:string; outPort?:string }
 const heat = ["Pelletheizung","Holzvergaser","Gasheizung","Ölheizung","Wärmepumpe","Solarthermie","Heizstab"];
-const hydraulic = ["Schichtspeicher","Warmwasserspeicher","Pumpe","Mischventil","Absperrventil","T-Stück","Wärmetauscher","Heizkreis","Wärmemengenzähler"];
+const hydraulic = ["Schichtspeicher","Warmwasserspeicher","Wassertank","Pumpe","Mischventil","Absperrventil","T-Stück","Wärmetauscher","Heizkreis","Wärmemengenzähler"];
 const electric = ["PV-Anlage","Windkraftanlage","Wasserkraftanlage","Wechselrichter","Batteriespeicher","Stromnetz","Stromzähler","Wallbox","Verbraucher"];
 const general = ["Wohnhaus","Gruppe","Temperatursensor","Messwertanzeige","Textfeld","Statusanzeige","Diagramm"];
 const identifier = (v:string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");

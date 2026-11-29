@@ -42,7 +42,7 @@ export function EquipmentDrawer({plant,device,hass,onClose,onSensor}:Props) {
         {(device.houseAddons||[]).filter(a=>a.enabled!==false).length===0&&<p className="es-object-note">Noch keine PV-Felder oder Geräte platziert.</p>}
         {(device.houseAddons||[]).filter(a=>a.enabled!==false).map(a=>a.entityId?<button key={a.id} type="button" className="es-object-stat es-object-open" onClick={()=>onSensor({entityId:a.entityId!,label:device.name+" · "+a.label})}><span>{a.label}</span><strong>{formatReading(hass,a.entityId)}</strong><span>›</span></button>:<div key={a.id} className="es-object-stat"><span>{a.label}</span><strong>{a.kind==="pv"?((a.cols||4)*(a.rows||2))+" Module":"–"}</strong></div>)}
       </>}
-      {tank&&device.volumeLiters!==undefined&&<div className="es-object-stat"><span>Speichervolumen</span><strong>{device.volumeLiters.toLocaleString("de-DE")} L</strong></div>}
+      {(tank||device.type==="wassertank")&&device.volumeLiters!==undefined&&<div className="es-object-stat"><span>{device.type==="wassertank"?"Tankvolumen":"Speichervolumen"}</span><strong>{device.volumeLiters.toLocaleString("de-DE")} L</strong></div>}
       {device.entityId&&<button type="button" className="es-object-stat es-object-open" onClick={()=>onSensor({entityId:device.entityId!,label:device.name})}>
         <span>Messwert</span><strong>{formatReading(hass,device.entityId)}</strong><span>›</span>
       </button>}
