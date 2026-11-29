@@ -159,7 +159,9 @@ export function StudioDiagram({
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     const spanX=Math.max(300,maxX-minX),spanY=Math.max(240,maxY-minY);
     const padX=Math.max(45,spanX*.11),padY=Math.max(44,spanY*.14);
-    return `${minX-padX} ${minY-padY} ${spanX+padX*2} ${spanY+padY*2}`;
+    const zoom=plant.canvasZoom||1, vw=(spanX+padX*2)/zoom,vh=(spanY+padY*2)/zoom;
+    const cx=(minX+maxX)/2+(plant.canvasShiftX||0),cy=(minY+maxY)/2+(plant.canvasShiftY||0);
+    return `${cx-vw/2} ${cy-vh/2} ${vw} ${vh}`;
   },[editing,plant]);
   function point(evt:React.PointerEvent<SVGSVGElement>):XY|null{
     const matrix=svgRef.current?.getScreenCTM();

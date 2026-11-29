@@ -234,7 +234,12 @@ export function StudioEditor({plant,states,onSave,onClose,forceSave=false}:Edito
       <main className="studio-workspace">
         <div className="studio-work-header">
           <strong>{draft.name}</strong>
+          <label className="studio-zoom-control" title="Darstellungszoom in Home Assistant">HA-Zoom {(draft.canvasZoom??1).toFixed(1)}×
+            <input type="range" min=".5" max="2.5" step=".1" value={draft.canvasZoom??1} onChange={e=>update(p=>({...p,canvasZoom:Number(e.target.value)}))}/>
+          </label>
           <span>{drawing?"Zeichnen: klicken = Eckpunkt · Maus ziehen = Freihand":pending?"● Zielanschluss wählen":"Objekte · Neonleitungen · Sensoren ziehen"}</span>
+          <div className="studio-view-shift"><label>Bild X <input type="number" step="10" value={draft.canvasShiftX??0} onChange={e=>update(p=>({...p,canvasShiftX:Number(e.target.value)||0}))}/></label>
+          <label>Bild Y <input type="number" step="10" value={draft.canvasShiftY??0} onChange={e=>update(p=>({...p,canvasShiftY:Number(e.target.value)||0}))}/></label></div>
           {pending&&<button type="button" onClick={()=>{setPending(null);setMessage("Verbindung abgebrochen");}}>Verbindung abbrechen</button>}
         </div>
         <div className="studio-canvas">

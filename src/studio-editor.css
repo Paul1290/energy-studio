@@ -272,3 +272,10 @@
 .studio-editor .studio-gallery-choices button.active{background:#356158;color:#e1fff5;border-color:#76c0b5}
 .studio-gallery-appearance label{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:12px}
 .studio-gallery-appearance input[type=range]{width:130px;accent-color:#79d9be}
+
+.studio-zoom-control{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9d1db;white-space:nowrap;margin-left:auto}
+.studio-zoom-control input[type=range]{width:105px;accent-color:#74c9b8}
+.studio-view-shift{display:flex;align-items:center;gap:7px}
+.studio-view-shift label{display:flex;align-items:center;gap:4px;color:#b6c8d7;font-size:11px}
+.studio-view-shift input{width:63px;height:30px;font-size:12px;padding:4px 5px;background:#1a2939;border:1px solid #435b6d;color:#e8f4f9;border-radius:6px}
+@media(max-width:1100px){.studio-view-shift{display:none}}

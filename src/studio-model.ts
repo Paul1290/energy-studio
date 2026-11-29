@@ -120,6 +120,9 @@ export interface StudioPlant {
   lines: StudioLine[];
   sidebar?:StudioSidebarConfig;
   freeLines?:FreeFlowLine[];
+  canvasZoom?:number; // 1=auto fit; >1 enlarged HA view
+  canvasShiftX?:number;
+  canvasShiftY?:number;
 }
 const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2);
 export function createPorts(type:string):StudioPort[] {
@@ -310,6 +313,9 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
       sensorIds.add(sensor.id);
     }
   }
+  if(p.canvasZoom!==undefined&&(!valid(p.canvasZoom)||p.canvasZoom<.5||p.canvasZoom>3))throw Error("Ungültiger Ansichtszoom");
+  if(p.canvasShiftX!==undefined&&(!valid(p.canvasShiftX)||Math.abs(p.canvasShiftX)>1000))throw Error("Ungültige Ansichtsverschiebung");
+  if(p.canvasShiftY!==undefined&&(!valid(p.canvasShiftY)||Math.abs(p.canvasShiftY)>1000))throw Error("Ungültige Ansichtsverschiebung");
   if(p.freeLines!==undefined){
     if(!Array.isArray(p.freeLines)||p.freeLines.length>200)throw Error("Ungültige freie Leitungen");
     const freeIds=new Set<string>();
