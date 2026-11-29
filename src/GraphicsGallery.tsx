@@ -1,6 +1,8 @@
 import React from "react";
 import { TEMPLATES, type Template } from "./model";
 import { Equipment3D } from "./Equipment3D";
+import { EquipmentBackdrop } from "./EquipmentBackdrop";
+import type { VisualStyle } from "./studio-model";
 import { X, Plus } from "lucide-react";
 
 const sections:{name:string;ids:string[]}[]=[
@@ -20,28 +22,38 @@ const tankArt=(type:string)=><svg viewBox="0 0 140 115" aria-label={type}>
   <path d="M47 52H34V63M93 85H106V92" stroke="#90b3bd" strokeWidth="5" fill="none"/>
 </svg>;
 
-function Graphic({template,onAdd}:{template:Template;onAdd:(id:string)=>void}){
+function Graphic({template,onAdd,style,opacity}:{template:Template;onAdd:(id:string)=>void;style:VisualStyle;opacity:number}){
   const special=["schichtspeicher","warmwasserspeicher"].includes(template.id);
   return <div className="studio-graphic-card">
     <div className="studio-graphic-art">
-      {special?tankArt(template.id):<svg viewBox="0 0 140 115" role="img" aria-label={template.label}><Equipment3D type={template.id}/></svg>}
+      <svg viewBox="0 0 140 115" role="img" aria-label={template.label}>
+        <EquipmentBackdrop width={140} height={115} style={style}/>
+        <g opacity={opacity}>{special?tankArt(template.id):<Equipment3D type={template.id}/>}</g>
+      </svg>
     </div>
     <div className="studio-graphic-name">{template.label}</div>
     <button type="button" onClick={()=>onAdd(template.id)} title={template.label+" zur Anlage hinzufügen"}><Plus size={14}/> Einfügen</button>
   </div>;
 }
 export function GraphicsGallery({onClose,onAdd}:{onClose:()=>void;onAdd:(id:string)=>void}){
+  const [style,setStyle]=React.useState<VisualStyle>("free");
+  const [opacity,setOpacity]=React.useState(1);
   return <section className="studio-graphics-gallery" role="region" aria-label="Alle Energy Studio Komponentengrafiken">
     <header className="studio-graphics-head">
       <div><small>ENERGY STUDIO · KOMPONENTEN</small><h2>Grafikübersicht</h2><p>Skalierbare 2,5D-Vektorgrafiken. Alle Bauteile kannst du direkt einfügen und später positionieren.</p></div>
       <button type="button" onClick={onClose}><X size={18}/> Zurück zum Editor</button>
     </header>
+    <div className="studio-gallery-appearance">
+      <span>Vorschau aller Grafiken:</span>
+      <div className="studio-gallery-choices">{([["free","Freigestellt"],["platform","3D-Sockel"],["frame","Rahmen"]] as const).map(([v,n])=><button type="button" className={style===v?"active":""} key={v} onClick={()=>setStyle(v)}>{n}</button>)}</div>
+      <label>Deckkraft <strong>{Math.round(opacity*100)} %</strong><input type="range" min="10" max="100" step="5" value={Math.round(opacity*100)} onChange={e=>setOpacity(Number(e.target.value)/100)}/></label>
+    </div>
     <div className="studio-graphics-scroll">
       {sections.map(section=><section className="studio-graphics-section" key={section.name}>
         <h3>{section.name}</h3>
         <div className="studio-graphics-grid">{section.ids.map(id=>{
           const item=TEMPLATES.find(t=>t.id===id);
-          return item?<Graphic key={id} template={item} onAdd={onAdd}/>:null;
+          return item?<Graphic key={id} template={item} onAdd={onAdd} style={style} opacity={opacity}/>:null;
         })}</div>
       </section>)}
     </div>
