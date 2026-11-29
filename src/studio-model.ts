@@ -78,6 +78,7 @@ export interface StudioDevice {
   display?: SensorStyle;
   showStatus?: boolean;
   sensorScale?:number;
+  textContent?:string; // optional rich information text, for UI text fields
   artImage?:string; // locally uploaded transparent rendered 3D object
   visualStyle?:VisualStyle;
   visualOpacity?:number;
@@ -286,6 +287,7 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
     if(d.display!==undefined&&!["value","dot","chart","hidden"].includes(d.display))throw Error("Ungültige Sensor-Darstellung");
     if(d.showStatus!==undefined&&typeof d.showStatus!=="boolean")throw Error("Ungültiger Statuspunkt");
     if(d.sensorScale!==undefined&&(!valid(d.sensorScale)||d.sensorScale<.3||d.sensorScale>3))throw Error("Ungültige Sensorgröße");
+    if(d.textContent!==undefined&&(typeof d.textContent!=="string"||d.textContent.length>1000))throw Error("Ungültiger Textfeldinhalt");
     if(d.artImage!==undefined&&(!/^data:image\/(?:png|webp|jpeg);base64,/.test(d.artImage)||d.artImage.length>1800000))
       throw Error("Ungültige Objektgrafik");
     if(d.visualStyle!==undefined&&!["free","platform","frame"].includes(d.visualStyle))throw Error("Ungültiger Objektrahmen");
