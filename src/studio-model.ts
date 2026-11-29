@@ -113,6 +113,29 @@ export interface FreeFlowLine {
   width:number;
   glow?:boolean;
 }
+export type BottomTileKind = "sensor" | "chart" | "group" | "text" | "link";
+export type BottomTileSize = "small" | "medium" | "wide";
+export interface BottomTile {
+  id:string;
+  kind:BottomTileKind;
+  title:string;
+  category?:"energie"|"heizung"|"wasser"|"gebaeude"|"sonstiges";
+  size?:BottomTileSize;
+  enabled?:boolean;
+  entityId?:string;
+  entityIds?:string[]; // up to six HA entities in the grouped reading
+  text?:string;
+  path?:string; // HA dashboard pathname, same-origin
+  icon?:string; // optional preset id
+  unit?:string; // optional custom display unit
+  color?:string; // hex colour of small glass-card accent
+  hours?:number; // chart 6h, 24h, 7d
+}
+export interface BottomPanel {
+  tiles:BottomTile[];
+  showHeading?:boolean;
+  heading?:string;
+}
 export interface StudioPlant {
   schema: 2;
   name: string;
@@ -123,6 +146,7 @@ export interface StudioPlant {
   canvasZoom?:number; // 1=auto fit; >1 enlarged HA view
   canvasShiftX?:number;
   canvasShiftY?:number;
+  bottomPanel?:BottomPanel;
 }
 const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2);
 export function createPorts(type:string):StudioPort[] {
@@ -327,6 +351,33 @@ export function parseStudioPlant(raw:unknown):StudioPlant{
         !valid(l.width)||l.width<1||l.width>24||
         (l.glow!==undefined&&typeof l.glow!=="boolean"))throw Error("Ungültige freie Leitung");
       freeIds.add(l.id);
+    }
+  }
+  if(p.bottomPanel!==undefined){
+    const panel=p.bottomPanel;
+    if(!panel||typeof panel!=="object"||!Array.isArray(panel.tiles)||panel.tiles.length>60||
+      (panel.showHeading!==undefined&&typeof panel.showHeading!=="boolean")||
+      (panel.heading!==undefined&&(typeof panel.heading!=="string"||panel.heading.length>80)))
+      throw Error("Ungültige untere Glas-Kacheln");
+    const tileIds=new Set<string>();
+    for(const t of panel.tiles){
+      if(!t||typeof t.id!=="string"||tileIds.has(t.id)||
+        !["sensor","chart","group","text","link"].includes(t.kind)||
+        typeof t.title!=="string"||t.title.length>100||
+        (t.category!==undefined&&!["energie","heizung","wasser","gebaeude","sonstiges"].includes(t.category))||
+        (t.size!==undefined&&!["small","medium","wide"].includes(t.size))||
+        (t.enabled!==undefined&&typeof t.enabled!=="boolean")||
+        (t.entityId!==undefined&&(typeof t.entityId!=="string"||t.entityId.length>200))||
+        (t.entityIds!==undefined&&(!Array.isArray(t.entityIds)||t.entityIds.length>6||t.entityIds.some(id=>typeof id!=="string"||id.length>200)))||
+        (t.text!==undefined&&(typeof t.text!=="string"||t.text.length>1000))||
+        (t.path!==undefined&&(typeof t.path!=="string"||t.path.length>300||
+          !t.path.startsWith("/")||t.path.startsWith("//")||t.path.includes("\\")||/\s/.test(t.path)))||
+        (t.unit!==undefined&&(typeof t.unit!=="string"||t.unit.length>20))||
+        (t.icon!==undefined&&(typeof t.icon!=="string"||t.icon.length>30))||
+        (t.color!==undefined&&(typeof t.color!=="string"||!/^#[0-9a-fA-F]{6}$/.test(t.color)))||
+        (t.hours!==undefined&&![6,24,168].includes(t.hours)))
+        throw Error("Ungültige Glas-Kachel");
+      tileIds.add(t.id);
     }
   }
   if(p.sidebar!==undefined){
